@@ -1,0 +1,571 @@
+{
+ "endpoint": "spring-update",
+ "arm": "apiwitness",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "88302e2b7b1f79829e5c04e18108339fde1580538a316f3526c1cf7b60bb08f6",
+ "task_sha256": "794d521b46435e0f0d056a73e70c75b9a10fa78387724e48bbb732b327f70f98",
+ "status": "ok",
+ "estimated_usage_usd": 0.1491516,
+ "seconds": 22.8370558,
+ "turns": 18,
+ "tool_calls": {
+  "Grep": 1,
+  "mcp__apiwitness__get_operation": 1,
+  "mcp__apiwitness__get_source": 9,
+  "mcp__apiwitness__search_symbols": 6
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title, description and body; slug is regenerated from the new title\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.favorited\",\"article.favoritesCount\",\"article.createdAt\",\"article.updatedAt\",\"article.tagList\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"Partial update: omitted, empty or null fields keep their old values\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"New title produces the slug of another article (unique slug column, exception not handled)\",\"condition\":\"conflict\",\"status\":500,\"response_fields\":[]},{\"name\":\"Body is malformed JSON\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"Fields sent without the article wrapper object\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"No token, or a token that does not resolve to a user\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"Authenticated user is not allowed to write this article (not its author)\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[]},{\"name\":\"No article has the given slug\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [
+    {
+     "name": "apiwitness",
+     "status": "connected"
+    }
+   ],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read",
+    "mcp__apiwitness__get_operation",
+    "mcp__apiwitness__get_project",
+    "mcp__apiwitness__get_scenario",
+    "mcp__apiwitness__get_source",
+    "mcp__apiwitness__list_gaps",
+    "mcp__apiwitness__list_operations",
+    "mcp__apiwitness__list_scenarios",
+    "mcp__apiwitness__search_symbols",
+    "mcp__apiwitness__validate_scenario"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_operation",
+      "id": "toolu_017mncU9DYvifr7AoKMDEaj5",
+      "input": {
+       "operation": "PUT /articles/{slug}"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_017mncU9DYvifr7AoKMDEaj5",
+      "content": "[7527 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_013gDEtAbRSLNS56ew6seSCo",
+      "input": {
+       "path": "src/main/java/io/spring/api/ArticleApi.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01GhbUBaK8cgiQ9bSmjeoNiZ",
+      "input": {
+       "path": "src/main/java/io/spring/application/article/ArticleCommandService.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_013gDEtAbRSLNS56ew6seSCo",
+      "content": "[3683 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01GhbUBaK8cgiQ9bSmjeoNiZ",
+      "content": "[1407 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01RMr92vWb35tS9c5gfETJHT",
+      "input": {
+       "path": "src/main/java/io/spring/api/exception/CustomizeExceptionHandler.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01RMr92vWb35tS9c5gfETJHT",
+      "content": "[4571 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01HAnEn7D1ZconTSsjVYSKWY",
+      "input": {
+       "query": "Article"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01HAnEn7D1ZconTSsjVYSKWY",
+      "content": "[10815 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01JGxq9LeYgySjArmaRJicpX",
+      "input": {
+       "query": "Security"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01JGxq9LeYgySjArmaRJicpX",
+      "content": "[2894 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01KaT8BdXJJBC8XuZWhLcpWT",
+      "input": {
+       "path": "src/main/java/io/spring/application/article/UpdateArticleParam.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01HzqwjLp2C3S9hQRmYhhwSs",
+      "input": {
+       "path": "src/main/java/io/spring/core/article/Article.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01KaT8BdXJJBC8XuZWhLcpWT",
+      "content": "[617 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01HzqwjLp2C3S9hQRmYhhwSs",
+      "content": "[2247 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01DnPKxa33qHf2GqdAXzD2QL",
+      "input": {
+       "path": "src/main/java/io/spring/api/security/WebSecurityConfig.java",
+       "start_line": 35,
+       "end_line": 66
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01DnPKxa33qHf2GqdAXzD2QL",
+      "content": "[1269 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Sh8XCHpqe6jcmcRwC1Am3R",
+      "input": {
+       "path": "src/main/java/io/spring/api/security/JwtTokenFilter.java",
+       "start_line": 24
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Sh8XCHpqe6jcmcRwC1Am3R",
+      "content": "[1697 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Y9UnjyFTJ3DcZoE4ZgePBM",
+      "input": {
+       "path": "src/main/java/io/spring/application/data/ArticleData.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01P9MsSw7jXN43G24fGFQTUx",
+      "input": {
+       "query": "ProfileData"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Y9UnjyFTJ3DcZoE4ZgePBM",
+      "content": "[1060 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01P9MsSw7jXN43G24fGFQTUx",
+      "content": "[3463 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01WyRkuAdJjf9h9UgVf5cB3j",
+      "input": {
+       "query": "canWriteArticle"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01WyRkuAdJjf9h9UgVf5cB3j",
+      "content": "[265 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01TWW5V3RRRgkDXESFAbAFPU",
+      "input": {
+       "query": "Mybatis"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01UrM34RgKNHFqeJSaPNpXWq",
+      "input": {
+       "query": "Jackson"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01TWW5V3RRRgkDXESFAbAFPU",
+      "content": "[13096 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01UrM34RgKNHFqeJSaPNpXWq",
+      "content": "[1106 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_017n3mrHksDfMzPSDggtC3Qu",
+      "input": {
+       "path": "src/main/java/io/spring/application/data/ProfileData.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_017n3mrHksDfMzPSDggtC3Qu",
+      "content": "[587 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01WSTNcr3zbRPEs5qZ66uWWH",
+      "input": {
+       "pattern": "UNWRAP|unwrap|deserialization|slug.*(unique|UNIQUE)|update articles|\u003cupdate id=\"update\"",
+       "path": "src/main",
+       "output_mode": "content",
+       "-i": true,
+       "-A": 12
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01WSTNcr3zbRPEs5qZ66uWWH",
+      "content": "[4908 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title, description and body; slug is regenerated from the new title\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.favorited\",\"article.favoritesCount\",\"article.createdAt\",\"article.updatedAt\",\"article.tagList\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"Partial update: omitted, empty or null fields keep their old values\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"New title produces the slug of another article (unique slug column, exception not handled)\",\"condition\":\"conflict\",\"status\":500,\"response_fields\":[]},{\"name\":\"Body is malformed JSON\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"Fields sent without the article wrapper object\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"No token, or a token that does not resolve to a user\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"Authenticated user is not allowed to write this article (not its author)\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[]},{\"name\":\"No article has the given slug\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 18,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title, description and body; slug is regenerated from the new title\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.favorited\",\"article.favoritesCount\",\"article.createdAt\",\"article.updatedAt\",\"article.tagList\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"Partial update: omitted, empty or null fields keep their old values\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"New title produces the slug of another article (unique slug column, exception not handled)\",\"condition\":\"conflict\",\"status\":500,\"response_fields\":[]},{\"name\":\"Body is malformed JSON\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"Fields sent without the article wrapper object\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"No token, or a token that does not resolve to a user\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"Authenticated user is not allowed to write this article (not its author)\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[]},{\"name\":\"No article has the given slug\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.1491516,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 28485,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 28485,
+    "cache_read_input_tokens": 69716,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2650,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2650,
+      "cache_read_input_tokens": 30464,
+      "input_tokens": 2,
+      "output_tokens": 1370,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2822,
+    "output_tokens_details": {
+     "thinking_tokens": 903
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

@@ -1,0 +1,471 @@
+{
+ "endpoint": "spring-register",
+ "arm": "alone",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "cd655970530b6b1d35269ad7a3d7150fb723a3a4a81dfc681dcb43ef0b183594",
+ "task_sha256": "a16ec80d3c46f69807f34e960e405aff96d1c6a144499701ac2814d05d95a60c",
+ "status": "ok",
+ "estimated_usage_usd": 0.0899827,
+ "seconds": 18.4026583,
+ "turns": 15,
+ "tool_calls": {
+  "Glob": 1,
+  "Grep": 1,
+  "Read": 12
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\"]}],\"tests\":[{\"name\":\"registers a new user with valid data\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.email\",\"user.username\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects missing email, username and password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\",\"errors.username\",\"errors.password\"]},{\"name\":\"rejects blank email, username and password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\",\"errors.username\",\"errors.password\"]},{\"name\":\"rejects an invalid email format\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\"]},{\"name\":\"rejects an email that is already registered\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.email\"]},{\"name\":\"rejects a username that is already taken\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.username\"]},{\"name\":\"rejects a body without the user wrapper\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"rejects malformed JSON\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01L4uj3m6KPh4aBw8CBpzC3q",
+      "input": {
+       "pattern": "users|PostMapping|RequestMapping|\\.post\\(|@Post",
+       "glob": "!{**/node_modules/**,**/*.lock,**/package-lock.json}",
+       "head_limit": 40
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01L4uj3m6KPh4aBw8CBpzC3q",
+      "content": "[1049 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_018n1YzGFVpFNhDX8qrjFiFd",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\UsersApi.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_018n1YzGFVpFNhDX8qrjFiFd",
+      "content": "[3255 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01WU3SefnQC3QaDRtMqtXs2r",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\security\\WebSecurityConfig.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01WU3SefnQC3QaDRtMqtXs2r",
+      "content": "[3789 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_01BwpYL6SJETdG9ugSVQKmo6",
+      "input": {
+       "pattern": "src/main/**/*.{java,properties,yml}"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01BwpYL6SJETdG9ugSVQKmo6",
+      "content": "[6541 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_0123vqsNqryXp4fFnFH924SS",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\user\\RegisterParam.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0123vqsNqryXp4fFnFH924SS",
+      "content": "[809 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_012EcXkMuoNUbT46hwYgdqLn",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\exception\\CustomizeExceptionHandler.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_012EcXkMuoNUbT46hwYgdqLn",
+      "content": "[4710 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_015uAxbLDPrqiyCrssY9f4Tb",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\user\\DuplicatedEmailValidator.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_015uAxbLDPrqiyCrssY9f4Tb",
+      "content": "[679 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01FhyPTytjGUbd5iC9g69FLE",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\user\\DuplicatedUsernameValidator.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01FhyPTytjGUbd5iC9g69FLE",
+      "content": "[681 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01DHikWkf1BupES9gupc2kqo",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\user\\UserService.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01DHikWkf1BupES9gupc2kqo",
+      "content": "[3933 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_016xmTd8CZYuXBG7VdzEtMLA",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\data\\UserWithToken.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_016xmTd8CZYuXBG7VdzEtMLA",
+      "content": "[558 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01NrsHbEMad8o2YeLhqYcszR",
+      "input": {
+       "file_path": "<repo>\\src\\main\\resources\\application.properties"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01NrsHbEMad8o2YeLhqYcszR",
+      "content": "[937 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01THYg1BkdT1FswBExMSMSdV",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\security\\JwtTokenFilter.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01THYg1BkdT1FswBExMSMSdV",
+      "content": "[2756 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_018bZm2pgL7e4BPx6y8U7jo8",
+      "input": {
+       "file_path": "<repo>\\src\\main\\resources\\db\\migration\\V1__create_tables.sql",
+       "limit": 12
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_018bZm2pgL7e4BPx6y8U7jo8",
+      "content": "[305 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01MXLs9bhdUfkjkudKTwD21k",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\exception\\ErrorResourceSerializer.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01MXLs9bhdUfkjkudKTwD21k",
+      "content": "[1717 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\"]}],\"tests\":[{\"name\":\"registers a new user with valid data\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.email\",\"user.username\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects missing email, username and password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\",\"errors.username\",\"errors.password\"]},{\"name\":\"rejects blank email, username and password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\",\"errors.username\",\"errors.password\"]},{\"name\":\"rejects an invalid email format\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\"]},{\"name\":\"rejects an email that is already registered\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.email\"]},{\"name\":\"rejects a username that is already taken\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.username\"]},{\"name\":\"rejects a body without the user wrapper\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"rejects malformed JSON\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 15,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\"]}],\"tests\":[{\"name\":\"registers a new user with valid data\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.email\",\"user.username\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects missing email, username and password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\",\"errors.username\",\"errors.password\"]},{\"name\":\"rejects blank email, username and password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\",\"errors.username\",\"errors.password\"]},{\"name\":\"rejects an invalid email format\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors.email\"]},{\"name\":\"rejects an email that is already registered\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.email\"]},{\"name\":\"rejects a username that is already taken\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.username\"]},{\"name\":\"rejects a body without the user wrapper\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"rejects malformed JSON\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.0899827,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 15577,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 15577,
+    "cache_read_input_tokens": 21187,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 8098,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 8098,
+      "cache_read_input_tokens": 10187,
+      "input_tokens": 2,
+      "output_tokens": 939,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2554,
+    "output_tokens_details": {
+     "thinking_tokens": 448
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}
