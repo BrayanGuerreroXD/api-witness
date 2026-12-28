@@ -1,6 +1,8 @@
 # Desktop app (Windows)
 
-The desktop app and the command line use the same data, so what one analyses or
+The app is one program, `ApiWitness.exe`, from a zip: nothing is installed. It is
+also the MCP server that coding agents start. It and the separate command line
+use the same data, so what one analyses or
 changes shows in the other. There is no desktop app for Linux or macOS in
 version 0.1.0.
 
@@ -23,6 +25,14 @@ cancel a running analysis.
 
 The **API description** view of the API screen compares an
 [OpenAPI file](openapi.md) with the code.
+
+## Connect a coding agent
+
+**Settings**, **Connect an agent to this project**. For Claude Code and OpenCode
+the app shows the entry and the file of the project it changes, and writes it
+only after you confirm. For Codex it shows the text to copy. The path of
+`ApiWitness.exe` is stored: after moving the program, connect again. The app
+says when a stored program no longer exists.
 
 ## Gaps and investigations
 

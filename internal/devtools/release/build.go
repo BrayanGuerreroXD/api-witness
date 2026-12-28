@@ -35,14 +35,19 @@ type binary struct {
 	description string
 	ldflags     string
 	tags        string
+	readme      string // the README.txt of its zip
+	archive     string // the name of its zip, without the version
 }
 
 func binaries() []binary {
 	return []binary{
-		{pkg: "cmd/apiwitness", file: "apiwitness.exe", description: "ApiWitness command line and MCP server"},
 		{
-			pkg: "desktop", file: "apiwitness-desktop.exe", description: "ApiWitness",
-			ldflags: "-H windowsgui", tags: "production",
+			pkg: "desktop", file: "ApiWitness.exe", description: "ApiWitness",
+			ldflags: "-H windowsgui", tags: "production", readme: appReadme, archive: "ApiWitness",
+		},
+		{
+			pkg: "cmd/apiwitness", file: cliName + ".exe", description: "ApiWitness command line and MCP server",
+			readme: cliReadme, archive: "apiwitness-cli",
 		},
 	}
 }
@@ -62,12 +67,9 @@ func (r *release) build(ctx context.Context) error {
 		return err
 	}
 	dist := filepath.Join(r.root, "dist")
-	stage := filepath.Join(dist, "stage")
-	if err := os.RemoveAll(stage); err != nil {
-		return fmt.Errorf("clear the staging folder: %w", err)
-	}
-	if err := os.MkdirAll(stage, 0o750); err != nil {
-		return fmt.Errorf("create the staging folder: %w", err)
+	// Nothing of an earlier release stays to be taken for part of this one.
+	if err := os.RemoveAll(dist); err != nil {
+		return fmt.Errorf("clear the release folder: %w", err)
 	}
 
 	frontend := filepath.Join(r.root, "desktop", "frontend")
@@ -76,27 +78,22 @@ func (r *release) build(ctx context.Context) error {
 			return err
 		}
 	}
+	var artifacts []string
 	for _, b := range binaries() {
+		stage := filepath.Join(dist, "stage-"+b.archive)
 		if err := r.compile(ctx, b, stage); err != nil {
 			return err
 		}
-	}
-	if err := r.documents(ctx, stage); err != nil {
-		return err
-	}
-
-	artifacts := []string{fmt.Sprintf("apiwitness-%s-windows-amd64.zip", r.opts.version)}
-	if err := writeZip(filepath.Join(dist, artifacts[0]), stage, r.stamp); err != nil {
-		return err
-	}
-	if r.opts.nsis != "" {
-		setup := fmt.Sprintf("apiwitness-%s-windows-amd64-setup.exe", r.opts.version)
-		if err := r.installer(ctx, stage, filepath.Join(dist, setup)); err != nil {
+		if err := r.documents(ctx, stage, "windows/amd64", readme(b.readme, r.opts.version)); err != nil {
 			return err
 		}
-		artifacts = append(artifacts, setup)
+		name := fmt.Sprintf("%s-%s-windows-amd64.zip", b.archive, r.opts.version)
+		if err := writeZip(filepath.Join(dist, name), stage, r.stamp); err != nil {
+			return err
+		}
+		artifacts = append(artifacts, name)
 	}
-	linux := fmt.Sprintf("apiwitness-%s-linux-amd64", r.opts.version)
+	linux := fmt.Sprintf("apiwitness-cli-%s-linux-amd64", r.opts.version)
 	if err := r.linuxArchive(ctx, dist, linux); err != nil {
 		return err
 	}
@@ -152,6 +149,9 @@ func (r *release) inspect(ctx context.Context) error {
 // compile builds one binary with its Windows resources, which exist in the
 // package folder only for the duration of the build.
 func (r *release) compile(ctx context.Context, b binary, stage string) (err error) {
+	if err := os.MkdirAll(stage, 0o750); err != nil {
+		return fmt.Errorf("create the staging folder: %w", err)
+	}
 	work, err := os.MkdirTemp("", "apiwitness-resources-")
 	if err != nil {
 		return fmt.Errorf("create a temporary folder: %w", err)
@@ -203,9 +203,9 @@ func (r *release) ldflags() string {
 }
 
 // documents adds the licence, the third-party notices and the README.
-func (r *release) documents(ctx context.Context, stage string) error {
+func (r *release) documents(ctx context.Context, stage, platform, readmeFile string) error {
 	if _, err := r.step(ctx, command{dir: r.root, name: "go", args: []string{
-		"run", "./internal/devtools/licenses", "-notices", filepath.Join(stage, noticesName),
+		"run", "./internal/devtools/licenses", "-platforms", platform, "-notices", filepath.Join(stage, noticesName),
 	}}); err != nil {
 		return err
 	}
@@ -213,23 +213,10 @@ func (r *release) documents(ctx context.Context, stage string) error {
 	if err != nil {
 		return fmt.Errorf("read the licence: %w", err)
 	}
-	for name, data := range map[string][]byte{"LICENSE": licence, "README.txt": []byte(readme(r.opts.version))} {
+	for name, data := range map[string][]byte{"LICENSE": licence, "README.txt": []byte(readmeFile)} {
 		if err := os.WriteFile(filepath.Join(stage, name), data, 0o600); err != nil {
 			return fmt.Errorf("write %s: %w", name, err)
 		}
 	}
 	return nil
-}
-
-func (r *release) installer(ctx context.Context, stage, out string) error {
-	quad, _, _ := strings.Cut(r.opts.version, "-")
-	// makensis takes /D options on Windows and -D options everywhere.
-	_, err := r.step(ctx, command{
-		dir: filepath.Join(r.root, "desktop", "build", "installer"), name: r.opts.nsis,
-		args: []string{
-			"-WX", "-DVERSION=" + r.opts.version, "-DVERSION_QUAD=" + quad + ".0",
-			"-DSTAGE=" + stage, "-DOUTFILE=" + out, "apiwitness.nsi",
-		},
-	})
-	return err
 }

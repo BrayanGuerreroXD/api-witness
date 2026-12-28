@@ -38,7 +38,7 @@ func (s *Service) runnable(ctx context.Context, projectID, scenarioID, environme
 	}
 	env, ok := p.cfg.Environments[environment]
 	if !ok {
-		return none, notFound("no environment is called "+environment, "apiwitness env list shows the environments")
+		return none, notFound("no environment is called "+environment, environmentsHint)
 	}
 	w, err := s.workspace(ctx, projectID)
 	if err != nil {
@@ -50,7 +50,7 @@ func (s *Service) runnable(ctx context.Context, projectID, scenarioID, environme
 	}
 	for _, issue := range file.Document.CheckEnvironment(environment, declaredNames(env)) {
 		return none, failure(app.CodeValidationFailed, fmt.Sprintf("line %d: %s", issue.Line, issue.Message),
-			"declare it with apiwitness env add --var name=value")
+			"declare it in the environment under Settings, or with apiwitness env add --var name=value")
 	}
 	return runnable{w: w, file: file, report: report, env: env}, nil
 }
@@ -65,7 +65,7 @@ func (w workspace) valid(ctx context.Context, id string) (scenario.File, scenari
 	if err != nil {
 		return file, report, err
 	}
-	const hint = "apiwitness scenario validate shows every problem"
+	const hint = "the scenario in the app, or apiwitness scenario validate, shows every problem"
 	if file.Problem != nil || file.Document == nil {
 		return file, report, failure(app.CodeValidationFailed, fmt.Sprintf("the file cannot be read: %v", file.Problem), hint)
 	}

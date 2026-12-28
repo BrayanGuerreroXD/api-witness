@@ -45,7 +45,7 @@ export function TraceDialog({ client, projectId, traceId, onOpenSource, onClose 
               {conclusion?.map(([key, value]) => (
                 <div key={key} className="contents">
                   <dt className="text-muted">{key}</dt>
-                  <dd className="break-all">{String(value)}</dd>
+                  <dd className="wrap-anywhere">{String(value)}</dd>
                 </div>
               ))}
             </dl>

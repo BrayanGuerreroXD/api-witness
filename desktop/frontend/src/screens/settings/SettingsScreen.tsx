@@ -4,6 +4,7 @@ import { type ApiError, toApiError } from "../../api/errors";
 import { ErrorState, Loading } from "../../components/States";
 import { messages } from "../../messages";
 import { useResource } from "../../state/useResource";
+import { ConnectSection } from "./ConnectSection";
 import { EnvironmentsSection } from "./EnvironmentsSection";
 import { FolderSection } from "./FolderSection";
 import { AgentsSection, GeneralSection, HistorySection } from "./GeneralSections";
@@ -76,6 +77,7 @@ export function SettingsScreen({ client, projectId, revision, onChanged }: Props
           run={run}
         />
         <AgentsSection client={client} projectId={projectId} settings={view} run={run} />
+        <ConnectSection client={client} projectId={projectId} />
       </div>
     </div>
   );

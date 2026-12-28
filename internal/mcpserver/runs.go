@@ -47,8 +47,8 @@ func (s *Server) addRunTools() {
 				return runRequest{}, "", err
 			}
 			out := runRequest{ApprovalID: view.ID, Status: view.State, ExpiresAt: view.ExpiresAt, Plan: view.Plan}
-			return out, fmt.Sprintf("Nothing was sent. Ask the user to run apiwitness approvals approve %s "+
-				"before it expires.", view.ID), nil
+			return out, fmt.Sprintf("Nothing was sent. Ask the user to approve it under Approvals in the ApiWitness window, "+
+				"or with apiwitness approvals approve %s, before it expires.", view.ID), nil
 		})
 
 	addTool(s, "get_run",

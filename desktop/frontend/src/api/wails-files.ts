@@ -1,6 +1,12 @@
 /* The bindings of scenario files and settings. */
 import type { ScenarioClient, SettingsClient } from "./client";
-import type { AgentStatus, ScenarioSummary, ScenarioView, SettingsView } from "./types";
+import type {
+  AgentConfigView,
+  AgentStatus,
+  ScenarioSummary,
+  ScenarioView,
+  SettingsView,
+} from "./types";
 import { all, call, pageSize, services } from "./wails-call";
 
 export function createScenarioClient(): ScenarioClient {
@@ -78,5 +84,9 @@ export function createSettingsClient(): SettingsClient {
       call(async () => (await services()).Settings.SetSecret({ name, value })),
     listAgents: () =>
       call(async () => (await services()).Settings.ListAgents()) as Promise<AgentStatus[]>,
+    agentConfig: (id, agent, write) =>
+      call(async () =>
+        (await services()).Settings.AgentConfig({ project_id: id, agent, write }),
+      ) as Promise<AgentConfigView>,
   };
 }

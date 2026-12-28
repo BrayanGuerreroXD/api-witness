@@ -10,6 +10,8 @@ export interface FakeState {
   runs: Run[];
   approvals: ApprovalView[];
   settings: SettingsView;
+  /** The program each project file of an agent starts. */
+  connected: Map<string, { program: string; missing: boolean }>;
   /** Names of the stored secrets; their values are not kept. */
   secrets: Set<string>;
   looseGaps: GapView[];
@@ -52,6 +54,7 @@ export function createFakeState(workspace: Workspace, stepMs: number): FakeState
       theme: "system",
     },
     secrets: new Set(),
+    connected: new Map(),
     rejectTraces: false,
     looseGaps: [
       {

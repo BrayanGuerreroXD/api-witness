@@ -19,10 +19,14 @@ scenario format and the MCP tools may change.
 - Comparison of an OpenAPI file with the code.
 - Linux (WSL 2, Ubuntu 24.04) build of the command line and MCP server.
 
+- Packages: `ApiWitness.exe` (app and MCP server), and the command line for
+  Windows and Linux as separate downloads.
+
 ### Known limits
 
 - macOS is not supported. There is no Linux desktop app.
-- The release files are not signed, and the authors have not run the installer.
+- The release files are not signed. There is no installer: the Windows app is one
+  program in a zip.
 - Routes were compared with source code, not with running applications.
 - A comparison of an agent with and without ApiWitness found no difference in
   accuracy, on a small sample.

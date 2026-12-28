@@ -39,13 +39,13 @@ function FrameworkEntry({ group }: { group: FrameworkGroup }) {
   return (
     <li>
       <span className="font-semibold">{group.label}</span>
-      <span className="block break-all font-mono text-muted text-sm">
+      <span className="block wrap-anywhere font-mono text-muted text-sm">
         {at ? m.detectedAt(at) : m.detectionUnknown}
       </span>
       {rest.length > 0 && (
         <details className="text-muted text-sm">
           <summary className="cursor-pointer">{m.moreModules(rest.length)}</summary>
-          <ul className="break-all font-mono">
+          <ul className="wrap-anywhere font-mono">
             {rest.map((f) => (
               <li key={f.module}>{`${f.module}: ${place(f) ?? m.detectionUnknown}`}</li>
             ))}

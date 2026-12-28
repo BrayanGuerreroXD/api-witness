@@ -1,6 +1,7 @@
 # Desktop app
 
-A Wails v3 window over the Go core. `services/` holds the bindings,
+A Wails v3 window over the Go core, and with the argument `mcp` the MCP server
+of a project. `services/` holds the bindings,
 `frontend/` the React and TypeScript interface.
 
 Requires Go 1.27, Node 24, pnpm 12 and WebView2. No C compiler is needed.
@@ -61,7 +62,7 @@ otherwise the window has nothing to show.
 
 ```sh
 pnpm --dir desktop/frontend build
-go build -o bin/apiwitness-desktop.exe -ldflags "-H windowsgui" ./desktop
+go build -o bin/ApiWitness.exe -ldflags "-H windowsgui" ./desktop
 ```
 
 ## Package
@@ -72,10 +73,9 @@ From the repository root:
 go run ./internal/devtools/release -version 0.1.0
 ```
 
-It builds the frontend and both binaries with their icon, version and manifest,
-and writes the zip and `SHA256SUMS` to `dist/`. With `-nsis <makensis>` it also
-builds the installer from `build/installer/`. A tree with uncommitted changes is
-refused unless `--allow-dirty` is given.
+It builds the frontend, `ApiWitness.exe` with its icon, version and manifest, and
+the command line, and writes the three packages and `SHA256SUMS` to `dist/`. A
+tree with uncommitted changes is refused unless `--allow-dirty` is given.
 
 The icon is drawn in `build/icon.svg`. After changing it, run
 `go run ./internal/devtools/icon` and commit `build/icon.ico`.

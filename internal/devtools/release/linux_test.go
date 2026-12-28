@@ -20,7 +20,7 @@ func TestReleaseBuildsTheLinuxArchive(t *testing.T) {
 		if err := run(context.Background(), []string{"-version", "1.2.3"}, io.Discard, f.run); err != nil {
 			t.Fatal(err)
 		}
-		data, err := os.ReadFile(f.file("apiwitness-1.2.3-linux-amd64.tar.gz"))
+		data, err := os.ReadFile(f.file("apiwitness-cli-1.2.3-linux-amd64.tar.gz"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -42,7 +42,7 @@ func TestReleaseBuildsTheLinuxArchive(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		name := strings.TrimPrefix(header.Name, "apiwitness-1.2.3-linux-amd64/")
+		name := strings.TrimPrefix(header.Name, "apiwitness-cli-1.2.3-linux-amd64/")
 		names = append(names, name)
 		if want := map[bool]int64{true: 0o755, false: 0o644}[name == cliName]; header.Mode != want {
 			t.Errorf("%s has mode %o, want %o", name, header.Mode, want)

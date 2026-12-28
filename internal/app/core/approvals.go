@@ -67,7 +67,7 @@ func (s *Service) RequestRun(ctx context.Context, req app.RunRequestByAgent) (ap
 	}
 	if summary.Draft || !summary.Approved {
 		return none, failure(app.CodeApprovalRequired, "the scenario is not approved",
-			"ask the user to review it with apiwitness drafts approve "+req.ScenarioID)
+			"ask the user to approve it under Scenarios in the app, or with apiwitness drafts approve "+req.ScenarioID)
 	}
 	hash, err := environmentHash(r.env)
 	if err != nil {
@@ -174,7 +174,7 @@ func expired(message string) error {
 }
 
 func decided() error {
-	return failure(app.CodeConflict, "the run request was already decided", "apiwitness approvals list shows its state")
+	return failure(app.CodeConflict, "the run request was already decided", approvalsHint+" its state")
 }
 
 // unchanged voids a request whose scenario or environment differs from what

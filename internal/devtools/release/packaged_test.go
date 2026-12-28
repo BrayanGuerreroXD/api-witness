@@ -1,6 +1,6 @@
 //go:build packaged && windows
 
-// The tests here run the binaries of a release that is already in dist/:
+// The tests here run the programs of a release that is already in dist/:
 //
 //	go run ./internal/devtools/release
 //	go test -tags packaged ./internal/devtools/release
@@ -20,14 +20,12 @@ import (
 	"time"
 )
 
-// startupTime is how long the desktop app has to stay up to count as started.
+// startupTime is how long the window has to stay up to count as started.
 const startupTime = 10 * time.Second
 
+// Each program is unpacked alone into a folder and started with a PATH that
+// holds no development tool.
 func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
-	zips, err := filepath.Glob("../../../dist/*-windows-amd64.zip")
-	if err != nil || len(zips) != 1 {
-		t.Fatalf("want one release zip in dist/, found %v (%v)", zips, err)
-	}
 	// Not t.TempDir: WebView2 may hold its files briefly after the app ends,
 	// which must not fail the test.
 	root, err := os.MkdirTemp("", "apiwitness-packaged-")
@@ -35,12 +33,9 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { removeWhenFree(t, root) })
-	app := filepath.Join(root, "app")
-	unzip(t, zips[0], app)
-	empty := filepath.Join(root, "empty")
-	if err := os.Mkdir(empty, 0o750); err != nil {
-		t.Fatal(err)
-	}
+	app, cli := filepath.Join(root, "app"), filepath.Join(root, "cli")
+	unzip(t, released(t, "ApiWitness-*-windows-amd64.zip"), app)
+	unzip(t, released(t, "apiwitness-cli-*-windows-amd64.zip"), cli)
 
 	system := os.Getenv("SystemRoot")
 	env := []string{
@@ -52,7 +47,7 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 		"ProgramFiles(x86)=" + os.Getenv("ProgramFiles(x86)"),
 		"APIWITNESS_HOME=" + filepath.Join(root, "home"),
 	}
-	// The desktop app keeps its browser data under APPDATA.
+	// The window keeps its browser data under APPDATA.
 	for _, name := range []string{"APPDATA", "LOCALAPPDATA", "USERPROFILE", "TEMP", "TMP"} {
 		dir := filepath.Join(root, name)
 		if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -60,21 +55,61 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 		}
 		env = append(env, name+"="+dir)
 	}
-	start := func(ctx context.Context, file string, args ...string) *exec.Cmd {
-		cmd := exec.CommandContext(ctx, filepath.Join(app, file), args...)
-		cmd.Dir, cmd.Env, cmd.WaitDelay = empty, env, 5*time.Second
+	start := func(ctx context.Context, program string, args ...string) *exec.Cmd {
+		cmd := exec.CommandContext(ctx, program, args...)
+		cmd.Dir, cmd.Env, cmd.WaitDelay = root, env, 5*time.Second
 		return cmd
 	}
+	ctx, stop := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer stop()
+	command := filepath.Join(cli, "apiwitness.exe")
+	window := filepath.Join(app, "ApiWitness.exe")
 
-	out, err := start(context.Background(), "apiwitness.exe", "--version").CombinedOutput()
+	out, err := start(ctx, command, "--version").CombinedOutput()
 	if err != nil || !strings.Contains(string(out), "commit ") {
 		t.Fatalf("apiwitness --version: %v\n%s", err, out)
 	}
 	t.Logf("%s", out)
 
-	ctx, stop := context.WithCancel(context.Background())
-	defer stop()
-	desktop := start(ctx, "apiwitness-desktop.exe")
+	// ApiWitness.exe serves MCP on its pipes over what the command line analysed.
+	project := filepath.Join(root, "users")
+	if err := os.CopyFS(project, os.DirFS("../../../testdata/spring/users-mvc")); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := start(ctx, command, "analyze", project).CombinedOutput(); err != nil {
+		t.Fatalf("analyze: %v\n%s", err, out)
+	}
+	mcp := start(ctx, window, "mcp", "--project", project)
+	input, err := mcp.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var answers strings.Builder
+	mcp.Stdout = &answers
+	if err := mcp.Start(); err != nil {
+		t.Fatal(err)
+	}
+	for _, message := range []string{
+		`{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18",` +
+			`"capabilities":{},"clientInfo":{"name":"test","version":"1"}}}`,
+		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
+		`{"jsonrpc":"2.0","id":2,"method":"tools/list"}`,
+	} {
+		if _, err := io.WriteString(input, message+"\n"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	time.Sleep(3 * time.Second) // the answers are written before the input ends
+	if err := input.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := mcp.Wait(); err != nil || !strings.Contains(answers.String(), "list_operations") {
+		t.Fatalf("ApiWitness.exe mcp: %v\n%s", err, answers.String())
+	}
+
+	running, end := context.WithCancel(ctx)
+	defer end()
+	desktop := start(running, window)
 	if err := desktop.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -82,11 +117,26 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 	go func() { ended <- desktop.Wait() }()
 	select {
 	case err := <-ended:
-		t.Fatalf("the desktop app ended by itself: %v", err)
+		t.Fatalf("the window ended by itself: %v", err)
 	case <-time.After(startupTime):
-		stop()
-		t.Logf("stopped the desktop app: %v", <-ended)
 	}
+	// A message box would keep the program up too; browser data says that the
+	// window itself started.
+	if _, err := os.Stat(filepath.Join(root, "APPDATA", "ApiWitness.exe")); err != nil {
+		t.Errorf("the window did not start its browser: %v", err)
+	}
+	end()
+	t.Logf("stopped the window: %v", <-ended)
+}
+
+// released returns the one file of dist/ that matches.
+func released(t *testing.T, pattern string) string {
+	t.Helper()
+	found, err := filepath.Glob(filepath.Join("..", "..", "..", "dist", pattern))
+	if err != nil || len(found) != 1 {
+		t.Fatalf("want one %s in dist/, found %v (%v)", pattern, found, err)
+	}
+	return found[0]
 }
 
 func unzip(t *testing.T, path, dir string) {

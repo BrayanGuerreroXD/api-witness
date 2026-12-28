@@ -131,7 +131,7 @@ export function ScenarioPane(props: PaneProps) {
             {problems > 0 && <span className="text-sm text-warning">{e.problems(problems)}</span>}
           </div>
           {scenario.purpose && <p>{scenario.purpose}</p>}
-          <p className="break-all text-muted text-sm">
+          <p className="wrap-anywhere text-muted text-sm">
             <span className="font-mono">
               <Breakable text={base.file} />
             </span>

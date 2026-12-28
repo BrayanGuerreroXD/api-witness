@@ -90,6 +90,7 @@ export type SettingsView = Wire<app.SettingsView>;
 export type EnvironmentView = Wire<app.EnvironmentView>;
 export type AuthView = Wire<app.AuthView>;
 export type AgentStatus = Wire<app.AgentStatus>;
+export type AgentConfigView = Wire<app.AgentConfigView>;
 /** The settings to change; absent fields stay. */
 export type SettingsPatch = Partial<Omit<Wire<app.UpdateSettingsRequest>, "project_id">>;
 

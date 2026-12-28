@@ -52,6 +52,12 @@ func (s *Settings) SetSecret(ctx context.Context, req app.SetSecretRequest) erro
 	return s.service.SetSecret(ctx, req)
 }
 
+// AgentConfig shows, and with Write adds, what connects an agent to the MCP
+// server of the project. The window asks before it sets Write.
+func (s *Settings) AgentConfig(ctx context.Context, req app.AgentConfigRequest) (app.AgentConfigView, error) {
+	return s.service.AgentConfig(ctx, req)
+}
+
 // ListAgents says which agents can be launched.
 func (s *Settings) ListAgents(ctx context.Context) ([]app.AgentStatus, error) {
 	return s.service.ListAgents(ctx)

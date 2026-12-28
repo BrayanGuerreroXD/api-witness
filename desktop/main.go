@@ -1,4 +1,5 @@
-// Command desktop is the ApiWitness desktop app.
+// Command desktop is ApiWitness for Windows: the window, and with the argument
+// mcp the MCP server of a project.
 package main
 
 import (
@@ -30,8 +31,18 @@ func init() {
 }
 
 func main() {
+	// An agent starts the program like this; nothing of the window may run.
+	if len(os.Args) > 1 && os.Args[1] == mcpArgument {
+		os.Exit(serveMCP(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+	}
+	// Any other argument opens the window, so that nothing waits unseen.
+	if missing := missingRuntime(); missing != "" {
+		tell(missing)
+		os.Exit(1)
+	}
 	if err := run(); err != nil {
-		fmt.Fprintln(os.Stderr, "apiwitness-desktop:", err)
+		fmt.Fprintln(os.Stderr, "apiwitness:", err)
+		tell("ApiWitness could not start: " + err.Error())
 		os.Exit(1)
 	}
 }

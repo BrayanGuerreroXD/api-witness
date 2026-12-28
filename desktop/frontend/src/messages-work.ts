@@ -172,6 +172,27 @@ export const workMessages = {
     themes: { system: "Follow the system", light: "Light", dark: "Dark" },
     save: "Save settings",
   },
+  connect: {
+    title: "Connect an agent to this project",
+    hint:
+      "The agent starts this program to read the project. The path of the program is stored: " +
+      "if you move ApiWitness.exe, connect the agent again.",
+    file: (path: string) => `Changes the file ${path}`,
+    copyOnly: "Copy this into your Codex configuration. ApiWitness does not change it.",
+    show: (name: string) => `Configuration for ${name}`,
+    write: (name: string) => `Connect ${name}`,
+    writeAgain: (name: string) => `Connect ${name} again`,
+    copy: (name: string) => `Copy for ${name}`,
+    copied: "Copied.",
+    confirmTitle: (name: string) => `Connect ${name}`,
+    confirm: (path: string) =>
+      `This adds the entry below to ${path}. What else the file holds is kept.`,
+    writeFile: "Write the file",
+    written: "Written. Restart the agent in the project folder.",
+    stored: (program: string) => `Connected to ${program}`,
+    missing: (program: string) =>
+      `The file starts a program that is not there any more: ${program}. Connect again to fix it.`,
+  },
   gaps: {
     outside: (n: number) => `Gaps without an operation (${n})`,
     outsideTitle: "Gaps without an operation",

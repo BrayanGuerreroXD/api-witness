@@ -21,21 +21,21 @@ check. No run of the GitHub workflows is recorded here.
 
 | State | Criteria | Which |
 |---|---|---|
-| met | 70 | see below |
-| partly met | 7 | AC-AR-1, AC-AR-6, AC-IN-6, AC-DK-1, AC-DK-4, AC-PR-1, AC-QR-2 |
+| met | 72 | see below |
+| partly met | 6 | AC-AR-1, AC-AR-6, AC-IN-6, AC-DK-1, AC-PR-1, AC-QR-2 |
 | not met | 1 | AC-RD-3 |
-| owner | 3 | AC-RN-6, AC-DK-8, AC-QR-5 |
+| owner | 2 | AC-RN-6, AC-QR-5 |
 
 ## Architecture
 
 | Criterion | Meaning | Proof | State |
 |---|---|---|---|
-| AC-AR-1 | A clean Windows checkout builds both binaries | CI job `windows` in .github/workflows/ci.yml; built by hand on the development machine, which is not clean | partly met |
+| AC-AR-1 | A clean Windows checkout builds both binaries | CI job `test` on windows-2025; its steps were run by hand in a clean clone of the development machine. No run of GitHub is recorded | partly met |
 | AC-AR-2 | A forbidden import fails a test | `TestAC_AR_2_ForbiddenImportIsReported`<br>`TestAC_AR_2_FrameworkNameInModelIsReported` | met |
 | AC-AR-3 | Analysing changes nothing in the project | `TestAC_RD_5_AC_AR_3_NothingRunsOrChanges` | met |
 | AC-AR-4 | Two writing processes lose nothing and see no lock error | `TestAC_AR_4_TwoProcessesWriteWithoutLoss` | met |
 | AC-AR-5 | A change made by the CLI shows in the open app within two seconds | `TestAC_AR_5_AChangeByAnotherProcessIsSeenInTime`<br>`TestAC_AR_5_reads the project again without losing the selection`<br>By hand in the real window: [MVP record](#mvp-record) | met |
-| AC-AR-6 | Released binaries start on Windows without development tools | `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`<br>The release workflow runs it; no run is recorded, and no clean machine was used | partly met |
+| AC-AR-6 | Released programs start on Windows without development tools | `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`<br>Run by hand against the packaged programs with a minimal PATH, and by the `package` job; no clean machine was used | partly met |
 | AC-AR-7 | A database of a newer version is refused and left unchanged | `TestAC_AR_7_NewerSchemaIsRefusedAndUnchanged` | met |
 
 ## Knowledge model
@@ -125,11 +125,11 @@ check. No run of the GitHub workflows is recorded here.
 | AC-DK-1 | The MVP path works in the app alone | `TestAC_DK_1_goes from a folder to a run and an export`<br>By hand on two real projects with stand-in APIs: [MVP record](#mvp-record). No agent trace was accepted on a real project | partly met |
 | AC-DK-2 | Selecting a fact shows the right file and lines | `TestAC_DK_2_shows the evidence of a selected fact`<br>`TestAC_DK_2_shows the file and lines of every`<br>`TestAC_DK_2_shows the file and the cited lines of a rule` | met |
 | AC-DK-3 | A run request of an agent appears within two seconds and runs when approved | `TestAC_DK_3_ARequestOfAnAgentAppearsInTimeAndRunsWhenApproved`<br>`TestAC_DK_3_shows a request of an agent within two seconds and runs it`<br>Also by hand: [MVP record](#mvp-record) | met |
-| AC-DK-4 | Playwright covers the main path on fakes; a smoke test starts the packaged app | Playwright suite in desktop/frontend/e2e. The smoke test is in the release workflow; no run is recorded | partly met |
+| AC-DK-4 | Playwright covers the main path on fakes; a smoke test starts the packaged app | Playwright suite in desktop/frontend/e2e. The smoke test of the packaged app is `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`, run by hand and by the `package` job | met |
 | AC-DK-5 | No serious accessibility issue; the main path works by keyboard | `TestAC_DK_5_`<br>`TestAC_DK_5_a cut comparison has no serious issue`<br>`TestAC_DK_5_every flow works with the keyboard alone`<br>`TestAC_DK_5_gives each label its own icon and text`<br>`TestAC_DK_5_investigation states have no serious issue in`<br>`TestAC_DK_5_moves the selection with the keyboard`<br>`TestAC_DK_5_the contract comparison has no serious issue in`<br>`TestAC_DK_5_walks every screen in the` | met |
 | AC-DK-6 | 1,000 operations list within a second | `TestAC_DK_6_1000 operations and 5000 scenarios stay responsive`<br>`TestAC_DK_6_a comparison of thousands of statements stays responsive`<br>`TestAC_DK_6_builds only the visible rows of 1000 operations` | met |
 | AC-DK-7 | A script in a response is shown, not run | `TestAC_DK_7_shows a response that holds a script as text`<br>`TestAC_DK_7_shows markup as text and never as elements`<br>Also by hand: [MVP record](#mvp-record) | met |
-| AC-DK-8 | Install, use and uninstall as a standard user; scenarios remain | The installer was not run by the authors. The release workflow has the steps | owner |
+| AC-DK-8 | The packaged program runs from any folder as a standard user; after deleting it the scenarios remain | By hand: [one program record](#one-program-record) | met |
 
 ## Security and privacy
 
@@ -171,6 +171,9 @@ check. No run of the GitHub workflows is recorded here.
 | RD-12 | RD-12: what a detected project does not let the reader read is never left out in silence | `TestAC_RD_12_ADepthLimitIsNeverSilent`<br>`TestAC_RD_12_MutualRecursionLosesNoError`<br>`TestAC_RD_12_MutualRecursionLosesNoException` | met |
 | RD-17 | RD-17: a path from a setting uses its literal default, with a gap | `TestAC_RD_17_PrefixFromConfiguration` | met |
 | OA-5 | OA-5: a gap next to a difference is shown with it | `TestAC_OA_5_GapsNextToDifferences` | met |
+| DK-16 | DK-16: one program, `ApiWitness.exe`, that is the window and the MCP server | `TestDK_16_TheWindowProgramServesMCPTwiceAtOnce`<br>By hand: [one program record](#one-program-record) | met |
+| DK-17 | DK-17: without WebView2 the program says so and gives the address | `TestDK_17_TheWebViewRuntimeIsDetected`<br>By hand: a build overlay reported the runtime as missing, the message showed, the program ended with code 1 and `mcp` still answered. The runtime itself was not removed | met |
+| DK-18 | DK-18: deleting the program keeps scenarios; the README lists every folder | `TestReadmeListsEveryFolderTheProductWritesIn`<br>By hand: [one program record](#one-program-record) | met |
 
 ## Investigation behaviour added after the MVP
 
@@ -203,5 +206,20 @@ window by automation, not by a person's mouse and keyboard.
 - A scenario folder changed in the window showed in the command line and the
   reverse. A run request through MCP appeared in under a second. A script in a
   response was shown as text.
-- Not checked: the installer and uninstaller, real Windows scaling, a screen
-  reader, import into the Postman app.
+- Not checked: real Windows scaling, a screen reader, import into the Postman
+  app.
+
+## One program record
+
+By hand on Windows 11, 2026-12-28, with the packaged `ApiWitness.exe` alone in an
+empty folder, a process without elevation, driven through UI Automation.
+
+- A project analysed beforehand with the command line was opened from the list;
+  the folder picker was not used.
+- A gap was investigated with a fake agent standing for Claude Code; the trace
+  was accepted.
+- **Connect Claude Code** wrote `.mcp.json` only after the confirmation. The
+  command in that file, the same `ApiWitness.exe`, listed 15 tools.
+- Two MCP servers ran at once. Ending one left the window open; closing the
+  window left the other answering.
+- After deleting `ApiWitness.exe` the scenario file was still there.

@@ -108,7 +108,7 @@ func (s *Service) AcceptConsent(ctx context.Context, req app.ConsentRequest) (ap
 	}
 	if view.Billing == "" {
 		return view, failure(app.CodeAgentUnavailable, view.Agent+" cannot be launched",
-			"apiwitness agents shows what can be launched")
+			agentsHint)
 	}
 	_, db, err := s.open(ctx, req.ProjectID)
 	if err != nil {

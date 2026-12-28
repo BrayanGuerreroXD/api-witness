@@ -93,7 +93,7 @@ func scanApproval(row interface{ Scan(...any) error }) (approval, error) {
 func (db *projectDB) approval(ctx context.Context, id string) (approval, error) {
 	a, err := scanApproval(db.SQL().QueryRowContext(ctx, selectApprovals+` AND id = ?`, id))
 	if errors.Is(err, sql.ErrNoRows) {
-		return a, notFound("no run request has the id "+id, "apiwitness approvals list shows the requests")
+		return a, notFound("no run request has the id "+id, approvalsHint+" the requests")
 	}
 	return a, wrap(err)
 }

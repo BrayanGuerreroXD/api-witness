@@ -203,6 +203,10 @@ type AgentConfigView struct {
 	Content string `json:"content"`
 	Path    string `json:"path,omitempty"`
 	Written bool   `json:"written"`
+	// Stored is the program the file starts now, "" when it connects none.
+	Stored string `json:"stored,omitempty"`
+	// StoredMissing says that this program no longer exists.
+	StoredMissing bool `json:"stored_missing,omitempty"`
 }
 
 // DoctorCheck is one diagnosis.

@@ -1,5 +1,8 @@
 # Command line
 
+The command line is a separate, optional download (`apiwitness-cli-...`). On
+Windows the desktop app does the same work without it.
+
 `apiwitness` works on one analysed project. Run it inside the project folder, or
 name the project with `--project`. ApiWitness never starts your API and writes
 nothing into the project unless you put a scenario folder or an export there.
