@@ -33,7 +33,7 @@ func shopTrace(gap string) string {
 		"steps": []any{
 			step("OrderService.create", "StandardOrderService.create", "implements",
 				cite("StandardOrderService.java", 8, 8,
-					"public class StandardOrderService implements OrderService")),
+					"public class StandardOrderService implements OrderService {")),
 			step("StandardOrderService.create", "CreditLimitException", "throws",
 				cite("StandardOrderService.java", 13, 13, "throw new CreditLimitException();")),
 			step("CreditLimitException", "ApiErrors.creditLimit", "handled_by",

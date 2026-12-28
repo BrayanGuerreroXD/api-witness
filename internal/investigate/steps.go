@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/reader"
 	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
@@ -32,6 +33,10 @@ func inside(t target, f *reader.File, q span) (reader.Symbol, bool) {
 func header(t target, f *reader.File, q span) (reader.Symbol, bool) {
 	for _, s := range t.decls {
 		all, end := declaration(s)
+		// A quoted header often ends with the brace that opens the body.
+		if strings.HasPrefix(s.Node.Field("body").Text(), "{") {
+			end++
+		}
 		if s.File == f.Path && (span{all.start, end}).holds(q) {
 			return s, true
 		}
