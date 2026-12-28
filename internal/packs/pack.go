@@ -12,6 +12,7 @@ import (
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
 )
 
 // Support is how far a pack handles a capability.
@@ -66,6 +67,23 @@ func (r *Registry) Register(p Pack) error {
 	}
 	r.packs = slices.Insert(r.packs, i, p)
 	return nil
+}
+
+// Languages returns the source languages the packs read, to be passed to
+// reader.Options. It is nil, meaning every language, when there is no pack or
+// one of them does not say which it reads with a method
+// "Languages() []syntax.Language".
+func (r *Registry) Languages() []syntax.Language {
+	var out []syntax.Language
+	for _, p := range r.packs {
+		stated, ok := p.(interface{ Languages() []syntax.Language })
+		if !ok {
+			return nil
+		}
+		out = append(out, stated.Languages()...)
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // All returns the packs sorted by name.

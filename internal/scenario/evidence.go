@@ -18,6 +18,9 @@ func (v *validator) assertions() {
 				v.fail(CodeInvalidPath, path+".body", "%v", err)
 			}
 		}
+		if a.Type != "" && !validAssertedType(a.Type) {
+			v.fail(CodeUnknownType, path+".type", "%q is not a type; use a neutral type such as string or array<integer>", a.Type)
+		}
 		label := v.label(a, path)
 		v.report.Labels = append(v.report.Labels,
 			AssertionLabel{StepID: v.step.ID, Index: i, Label: label, Evidence: a.Evidence})

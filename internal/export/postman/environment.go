@@ -1,6 +1,7 @@
 package postman
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
@@ -76,9 +77,20 @@ func (b *builder) environment(name string) Environment {
 	case config.AuthAPIKey:
 		add(varAPIKey, "", "secret")
 	}
-	slices.Sort(b.env)
-	for _, ref := range slices.Compact(b.env) {
-		add("env."+ref, "", "default")
+	// Declared variables keep their literal values; references stay empty.
+	names := slices.AppendSeq(b.env, maps.Keys(e.Vars))
+	slices.Sort(names)
+	for _, ref := range slices.Compact(names) {
+		value, declared := e.Vars[ref]
+		switch {
+		case declared && !config.IsSecretReference(value):
+			add("env."+ref, value, "default")
+			continue
+		case declared:
+			add("env."+ref, "", "secret")
+		default:
+			add("env."+ref, "", "default")
+		}
 		b.note("", "environment variable", "set env."+ref+" in the Postman environment; its value is not exported")
 	}
 	return out

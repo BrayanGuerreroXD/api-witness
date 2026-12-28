@@ -14,7 +14,10 @@ that exercise it. Paths are relative to the fixture root.
 | `Mono<T>`, `Flux<T>`, `ResponseEntity<T>` unwrapped | orders-webflux `api/OrderController.java`; ambiguous `OrderController.java` |
 | Classes, records, enums, nested and generic DTOs | users-mvc `web/dto/`, `domain/Role.java`; edge-cases `model/` (Lombok `@Data`) |
 | Generic response envelopes around lists, maps, arrays and wildcards | envelope `MenuController.java` |
-| Test sources and test classes are not part of the API, nor implementations of it | test-code `src/test/`, `src/integrationTest/`, `SmokeTest.java` |
+| Test sources and test classes are not part of the API, nor implementations of it | test-code `src/test/`, `src/integrationTest/`, `src/main/.../ABTest.java` (real) |
+| Several applications in one repository, shared library module | multi-app `admin/`, `portal/`, `common/` |
+| Single `*` path segments as unnamed parameters; `**` stays a gap | routes-mappers `web/PetController.java` |
+| Mappers found by `@MapperScan` or by a mapper XML namespace | routes-mappers `ClinicApplication.java`, `mapper/VisitMapper.xml` |
 | Bean Validation, nested `@Valid` | users-mvc `web/dto/CreateUserRequest.java`, `AddressRequest.java`; ambiguous `CreateOrderRequest.java` |
 | `ResponseEntity` status | orders-webflux `api/OrderController.java`; ambiguous `OrderController.java`, `ApiErrors.java` |
 | `@ResponseStatus` (method and exception class) | users-mvc `web/UserController.java`; ambiguous `OrderNotFoundException.java`; orders-webflux `service/OrderLockedException.java` |

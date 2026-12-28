@@ -2,7 +2,6 @@ package scenario
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -22,6 +21,7 @@ const (
 	CodeUndefined        = "undefined_variable"
 	CodeUnknownGenerator = "unknown_generator"
 	CodeInvalidPath      = "invalid_path"
+	CodeUnknownType      = "unknown_type"
 	CodePathParameter    = "path_parameter"
 	CodeUnknownField     = "unknown_field"
 	CodeConstraint       = "constraint"
@@ -141,22 +141,11 @@ func (v *validator) vars(vars map[string]any) {
 	}
 }
 
-var extractSource = regexp.MustCompile(`^(body(\[|\.)|header\.).+`)
-
 func (v *validator) extract() {
 	for _, name := range sortedKeys(v.step.Extract) {
 		source, path := v.step.Extract[name], v.path+".extract."+name
-		body, isBody := strings.CutPrefix(source, "body.")
-		if !isBody {
-			body, isBody = strings.CutPrefix(source, "body")
-		}
-		valid := extractSource.MatchString(source)
-		if valid && isBody {
-			_, err := ParsePath(body)
-			valid = err == nil
-		}
-		if !valid {
-			v.fail(CodeInvalidPath, path, "%q is not a source; use body.<path> or header.<name>", source)
+		if !validSource(source) {
+			v.fail(CodeInvalidPath, path, "%q is not a source; use status, header.<name> or body.<path>", source)
 		}
 		v.defined[name] = true
 	}

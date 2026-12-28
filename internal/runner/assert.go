@@ -25,8 +25,7 @@ const (
 )
 
 var (
-	bodySegment = regexp.MustCompile(`^([^.\[\]]*)((?:\[\d+\])*)$`)
-	uuidText    = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
+	uuidText = regexp.MustCompile(`^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$`)
 )
 
 // answer is a response with its body decoded once.
@@ -96,8 +95,7 @@ func judge(a scenario.Assertion, value any, found bool) check {
 		return check{expected: presence[*a.Exists], received: presence[found]}
 	}
 	if a.Type != "" {
-		t, err := knowledge.ParseType(a.Type)
-		if err != nil || !found || !ofType(value, t) {
+		if !found || !hasType(value, a.Type) {
 			received := absent
 			if found {
 				received = typeName(value)
@@ -118,35 +116,28 @@ func judge(a scenario.Assertion, value any, found bool) check {
 	return check{passed: true}
 }
 
+// hasType judges a neutral type, or the family "array" or "map".
+func hasType(v any, name string) bool {
+	switch name {
+	case knowledge.TypeArray:
+		_, ok := v.([]any)
+		return ok
+	case knowledge.TypeMap:
+		_, ok := v.(map[string]any)
+		return ok
+	}
+	t, err := knowledge.ParseType(name)
+	return err == nil && ofType(v, t)
+}
+
 // lookup follows a path such as items[0].name. A path that starts with an
 // index reads a top level array.
 func lookup(document any, path string) (value any, found bool, err error) {
-	segments := strings.Split(path, ".")
-	if slices.ContainsFunc(segments, func(s string) bool { return s == "" || !bodySegment.MatchString(s) }) {
+	if _, err := scenario.ParsePath(path); err != nil {
 		return nil, false, fmt.Errorf("invalid body path %q", path)
 	}
-	value = document
-	for _, segment := range segments {
-		parts := bodySegment.FindStringSubmatch(segment)
-		if parts[1] != "" {
-			object, ok := value.(map[string]any)
-			if !ok {
-				return nil, false, nil
-			}
-			if value, ok = object[parts[1]]; !ok {
-				return nil, false, nil
-			}
-		}
-		for _, index := range strings.FieldsFunc(parts[2], func(r rune) bool { return r == '[' || r == ']' }) {
-			list, ok := value.([]any)
-			i, err := strconv.Atoi(index)
-			if !ok || err != nil || i >= len(list) {
-				return nil, false, nil
-			}
-			value = list[i]
-		}
-	}
-	return value, true, nil
+	value, found = scenario.Lookup(document, path)
+	return value, found, nil
 }
 
 // number reads any numeric value exactly.

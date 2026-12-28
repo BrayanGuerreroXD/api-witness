@@ -1,0 +1,15 @@
+{
+  "operations": ["GET /owners/{any}/pets/{petId}/{any2}"],
+  "facts": [
+    {"id":"operation:GET /owners/{any}/pets/{petId}/{any2}","kind":"operation","origin":"declared","path":"src/main/java/com/example/clinic/web/PetController.java","line":20,"anchor":"@GetMapping"},
+    {"id":"parameter:GET /owners/{any}/pets/{petId}/{any2}:path.any","kind":"parameter","origin":"declared","path":"src/main/java/com/example/clinic/web/PetController.java","line":20,"anchor":"@GetMapping"},
+    {"id":"parameter:GET /owners/{any}/pets/{petId}/{any2}:path.any2","kind":"parameter","origin":"declared","path":"src/main/java/com/example/clinic/web/PetController.java","line":20,"anchor":"@GetMapping"},
+    {"id":"parameter:GET /owners/{any}/pets/{petId}/{any2}:path.petId","kind":"parameter","origin":"declared","path":"src/main/java/com/example/clinic/web/PetController.java","line":22,"anchor":"petId"},
+    {"id":"outcome:GET /owners/{any}/pets/{petId}/{any2}:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/clinic/web/PetController.java","line":20,"anchor":"@GetMapping"},
+    {"id":"call:PetController.pet:PetDao.touch","kind":"call","origin":"derived","path":"src/main/java/com/example/clinic/web/PetController.java","line":23,"anchor":"petDao.touch"},
+    {"id":"call:PetController.pet:VisitMapper.touch","kind":"call","origin":"derived","path":"src/main/java/com/example/clinic/web/PetController.java","line":24,"anchor":"visitMapper.touch"}
+  ],
+  "gaps": [
+    {"reason":"dynamic_route","symbol":"PetController.files","path":"src/main/java/com/example/clinic/web/PetController.java"}
+  ]
+}

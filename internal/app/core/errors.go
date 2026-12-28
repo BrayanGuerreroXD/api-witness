@@ -7,7 +7,9 @@ import (
 	"io/fs"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/export/postman"
 	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/brayanguerrero/apiwitness/internal/runner"
 	"github.com/brayanguerrero/apiwitness/internal/scenario"
 	"github.com/brayanguerrero/apiwitness/internal/store"
 )
@@ -52,6 +54,10 @@ func wrap(err error) error {
 		code, hint = app.CodeValidationFailed, "correct the file at the lines named"
 	case errors.Is(err, scenario.ErrNotFound):
 		code, hint = app.CodeNotFound, "list the scenarios to see the ids"
+	case errors.Is(err, runner.ErrRunNotFound):
+		code, hint = app.CodeNotFound, "use the id of a run in the history"
+	case errors.Is(err, postman.ErrExists):
+		code, hint = app.CodeAlreadyExists, "allow overwriting (--overwrite) or choose another file"
 	case errors.Is(err, store.ErrNotFound):
 		code, hint = app.CodeNotFound, "analyse the project again and use a current id"
 	case errors.Is(err, project.ErrInvalidPath), errors.Is(err, project.ErrOutsideRoot):

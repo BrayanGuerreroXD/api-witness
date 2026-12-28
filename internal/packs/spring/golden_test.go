@@ -16,7 +16,7 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/reader"
 )
 
-var fixtures = []string{"users-mvc", "orders-webflux", "ambiguous", "edge-cases", "custom-errors", "generated-api", "envelope", "test-code"}
+var fixtures = []string{"users-mvc", "orders-webflux", "ambiguous", "edge-cases", "custom-errors", "generated-api", "envelope", "test-code", "multi-app", "routes-mappers"}
 
 func fixtureDir(name string) string {
 	return filepath.Join("..", "..", "..", "testdata", "spring", name)
