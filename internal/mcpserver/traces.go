@@ -22,11 +22,17 @@ type Investigation struct {
 	Dir string
 }
 
-const submitTraceHelp = "Use to answer a gap: an ordered chain of cited source lines, from the symbol of " +
-	"the gap to the conclusion. Each step starts where the one before ended; a call never jumps from an " +
-	"interface to an implementation without its own \"implements\" step; quote code exactly. The trace is " +
-	"checked before anything is stored. If it is rejected, correct what the failures say; only two " +
-	"corrections are allowed. An accepted trace is labelled Traced by agent. Set model to your model name."
+const submitTraceHelp = "Use to answer a gap with an ordered chain of cited source lines, checked before " +
+	"anything is stored. Rules: (1) the first step's from is the gap symbol, spelled as list_gaps gives it; for a " +
+	"call to an interface it is an \"implements\" step to Class.method, quoting only the class header line, such as " +
+	"\"public class X implements Y\". (2) Every step's from is exactly the previous step's to. The chain only " +
+	"goes downward from the gap symbol: never step back to a caller such as the controller. (3) quote is copied " +
+	"exactly from within lines [first,last]; get_source returns no line numbers, so count from its start_line " +
+	"and, when unsure, give a few lines around. (4) Conclude only what the chain shows: an exception thrown " +
+	"below the symbol (a \"throws\" step, then \"handled_by\" to its handler; condition exception:Name, status " +
+	"written in the handler), or the type the implementation returns (kind response_schema, condition success, " +
+	"last step \"returns\" to the type). (5) If rejected, fix what the failures name; only two corrections are " +
+	"allowed. An accepted trace is labelled Traced by agent. Set model to your model name."
 
 // traceResultSchema describes app.TraceResult.
 const traceResultSchema = `{"type":"object","required":["accepted","attempts_left"],"properties":{

@@ -124,7 +124,7 @@ func ambiguousTrace(gap string) string {
 			"condition": "exception:CreditLimitException", "status": 402},
 		"steps": []any{
 			step("OrderService.create", "StandardOrderService.create", "implements", "StandardOrderService.java", 8, 8,
-				"public class StandardOrderService implements OrderService"),
+				"public class StandardOrderService implements OrderService {"),
 			step("StandardOrderService.create", "CreditLimitException", "throws", "StandardOrderService.java", 13, 13,
 				"throw new CreditLimitException();"),
 			step("CreditLimitException", "ApiErrors.creditLimit", "handled_by", "ApiErrors.java", 17, 19,

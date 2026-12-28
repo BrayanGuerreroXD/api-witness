@@ -118,7 +118,8 @@ func gapPrompt(gap knowledge.Gap) string {
 	for _, c := range gap.Candidates {
 		fmt.Fprintf(&b, "Candidate: %q in %q line %d\n", c.Symbol, c.Path, c.StartLine)
 	}
-	b.WriteString("Find what runs, follow it to the status or response it leads to, and submit one trace " +
-		"with this gap_id. Set model to your model name.")
+	b.WriteString("Find what runs below the symbol, follow it to an exception and the handler that gives it a " +
+		"status, or to the type it returns, and submit one trace with this gap_id, following the rules of " +
+		"submit_trace exactly. Set model to your model name.")
 	return b.String()
 }
