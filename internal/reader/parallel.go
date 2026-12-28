@@ -4,16 +4,23 @@ import (
 	"context"
 	"runtime"
 	"sync"
+	"time"
 )
 
 // readers is how many files are read at once. Reading waits on the disk and on
 // whatever inspects each opened file, so it goes well beyond the processors.
 func readers() int { return max(32, 4*runtime.GOMAXPROCS(0)) }
 
+// cancelGrace is how long a cancelled reading waits for the files being read,
+// so that none is still open when it returns: Windows does not let an open file
+// be removed.
+const cancelGrace = 500 * time.Millisecond
+
 // forEach calls do for every index below n, several at a time. It returns when
-// all calls ended, or as soon as ctx is cancelled: a file already being opened
-// cannot be interrupted, so those calls end on their own afterwards. After a
-// cancellation the caller must not use what do writes without its own lock.
+// all calls ended. A cancellation starts no more calls and waits for the ones
+// running, but not beyond cancelGrace: a file that is slow to open cannot be
+// interrupted, so that call ends on its own afterwards. After a cancellation the
+// caller must not use what do writes without its own lock.
 func forEach(ctx context.Context, n int, do func(int)) {
 	var wg sync.WaitGroup
 	jobs := make(chan int)
@@ -42,6 +49,11 @@ feed:
 	}()
 	select {
 	case <-done:
+		return
 	case <-ctx.Done():
+	}
+	select {
+	case <-done:
+	case <-time.After(cancelGrace):
 	}
 }
