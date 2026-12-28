@@ -97,7 +97,7 @@ const versionTimeout = 30 * time.Second
 // start the agent through a shell, which reads the arguments again (IN-14).
 func detect(ctx context.Context, name, tested string, lookPath func(string) (string, error)) Status {
 	if lookPath == nil {
-		lookPath = exec.LookPath
+		lookPath = find
 	}
 	path, err := lookPath(name)
 	if err != nil {

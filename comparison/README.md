@@ -67,6 +67,10 @@ others are listed.
 
 **Raw outputs.** `raw/`, one file per run: the answer, every tool call and the
 usage. File contents that tools returned, local paths and user names are removed.
+Nothing about the account or its plan is kept: rate limit events are read only to
+stop a run, and of the usage the harness now keeps the token counts alone (the
+files of the run above also carry the service tier and region that Claude Code
+reported).
 
 ## Limits and biases
 

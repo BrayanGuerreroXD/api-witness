@@ -3,7 +3,6 @@ package agents
 import (
 	"context"
 	"errors"
-	"os/exec"
 )
 
 // Codex is offered through MCP only: no version of it has been checked.
@@ -19,7 +18,7 @@ func (Codex) Notice(Bill) string { return "ApiWitness does not launch Codex: " +
 
 // Detect says whether Codex is installed.
 func (Codex) Detect(context.Context) Status {
-	_, err := exec.LookPath("codex")
+	_, err := find("codex")
 	return Status{Installed: err == nil, MCPOnly: true, Message: codexReason}
 }
 

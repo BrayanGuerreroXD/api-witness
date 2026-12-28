@@ -84,3 +84,26 @@ func TestRedactionRemovesPathsAndAddresses(t *testing.T) {
 		t.Errorf("got %s", got)
 	}
 }
+
+// What Claude Code says about the account and its plan is read and not stored.
+func TestNothingAboutThePlanIsStored(t *testing.T) {
+	tr := transcriptOf(armAlone, "repo")
+	for _, line := range []string{
+		`{"type":"rate_limit_event","rate_limit_info":{"status":"allowed","rateLimitType":"five_hour","resetsAt":1}}`,
+		`{"type":"result","subtype":"success","result":"x","total_cost_usd":0.1,"usage":{"input_tokens":3,` +
+			`"output_tokens":4,"service_tier":"standard","inference_geo":"global","iterations":[{}]},` +
+			`"modelUsage":{"m":{}},"plan":"team"}`,
+	} {
+		if err := tr.read([]byte(line)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(tr.lines) != 1 {
+		t.Fatalf("stored lines: %s", tr.lines)
+	}
+	want := `{"is_error":false,"num_turns":0,"result":"x","subtype":"success","total_cost_usd":0.1,` +
+		`"type":"result","usage":{"input_tokens":3,"output_tokens":4}}`
+	if got := string(tr.lines[0]); got != want {
+		t.Errorf("stored %s", got)
+	}
+}

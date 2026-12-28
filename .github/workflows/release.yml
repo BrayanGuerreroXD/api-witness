@@ -1,8 +1,11 @@
+# What this does: when a version tag (v*) is pushed, or when someone starts it
+# by hand, it builds the release files, installs and uninstalls the Windows
+# installer on a machine of GitHub and starts the Linux program. The files are
+# kept on the workflow run only; publishing them is the owner's decision.
+# It uses no secret of the owner: the only token is the one GitHub gives the
+# run itself, which downloads the files that the same run built.
 name: release
 
-# Builds the release, tries the Windows installer and starts the Linux binary.
-# The files are kept on the workflow run only; publishing them is the owner's
-# decision.
 on:
   workflow_dispatch:
     inputs:

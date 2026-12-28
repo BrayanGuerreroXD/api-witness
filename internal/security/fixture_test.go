@@ -9,6 +9,8 @@ import (
 	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
 	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
 
 // write creates a file and its folders.
@@ -31,7 +33,11 @@ func newService(t *testing.T) (*core.Service, config.Paths) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	service, err := core.New(core.Options{Paths: paths, Keyring: &config.MemoryKeyring{}})
+	fake := fakeagent.Build(t)
+	claude := agents.Claude{LookPath: func(string) (string, error) { return fake, nil }}
+	service, err := core.New(core.Options{
+		Paths: paths, Keyring: &config.MemoryKeyring{}, ServerPath: fake, Agents: []agents.Adapter{claude},
+	})
 	if err != nil {
 		t.Fatal(err)
 	}

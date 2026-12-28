@@ -66,6 +66,23 @@ type line struct {
 	Usage   map[string]any `json:"usage"`
 }
 
+// keptUsage are the only counts of a result that are stored. The rest of what
+// Claude Code reports there, and every event about rate limits, describes the
+// account and its plan: it is never written.
+var keptUsage = []string{
+	"input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens",
+}
+
+func tokens(usage map[string]any) map[string]float64 {
+	out := map[string]float64{}
+	for _, name := range keptUsage {
+		if n, ok := usage[name].(float64); ok {
+			out[name] = n
+		}
+	}
+	return out
+}
+
 func (t *transcript) keep(v any) {
 	if data, err := json.Marshal(v); err == nil {
 		t.lines = append(t.lines, data)
@@ -88,7 +105,6 @@ func (t *transcript) read(data []byte) error {
 	case "assistant", "user":
 		t.message(in)
 	case "rate_limit_event":
-		t.keep(map[string]any{"type": in.Type, "rate_limit_info": in.Limit})
 		if status, _ := in.Limit["status"].(string); status == "rejected" {
 			return fmt.Errorf("%w: the usage limit of the subscription was reached", errStop)
 		}
@@ -104,7 +120,7 @@ func (t *transcript) read(data []byte) error {
 			t.problem = strings.TrimSpace(in.Subtype + " " + in.Result)
 		}
 		t.keep(map[string]any{"type": in.Type, "subtype": in.Subtype, "is_error": in.IsError, "result": in.Result,
-			"total_cost_usd": in.Cost, "num_turns": in.Turns, "usage": in.Usage})
+			"total_cost_usd": in.Cost, "num_turns": in.Turns, "usage": tokens(in.Usage)})
 		if in.IsError && usageEnd.MatchString(t.problem) {
 			return fmt.Errorf("%w: the usage limit of the subscription was reached", errStop)
 		}
