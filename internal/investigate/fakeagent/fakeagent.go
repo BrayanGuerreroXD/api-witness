@@ -129,6 +129,11 @@ func Build(t testing.TB) string {
 	if out, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build the fake agent: %v\n%s", err, out)
 	}
+	// The first start of a new program can be held back for long by the system,
+	// which would count against the limits a test sets.
+	if out, err := exec.CommandContext(t.Context(), path, "--version").CombinedOutput(); err != nil {
+		t.Fatalf("start the fake agent: %v\n%s", err, out)
+	}
 	return path
 }
 
