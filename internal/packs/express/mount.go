@@ -85,7 +85,7 @@ func (a *analysis) handlersOf(reg registration) []step {
 	var out []step
 	for _, n := range reg.handlers {
 		symbol := n.Text()
-		for _, v := range a.elements(a.eval(reg.file, n, nil, 0), 0) {
+		for _, v := range a.elements(a.eval(reg.file, n, reg.env, 0), 0) {
 			if v.kind == vUnknown && v.text == "" {
 				v.text = symbol
 			}
@@ -142,7 +142,7 @@ func (a *analysis) paths(reg registration) (paths []string, settings []setting, 
 		return []string{""}, nil, true
 	}
 	source := a.line(reg.file, reg.path, "")
-	for _, v := range a.elements(a.eval(reg.file, reg.path, nil, 0), 0) {
+	for _, v := range a.elements(a.eval(reg.file, reg.path, reg.env, 0), 0) {
 		if v.setting != "" {
 			settings = append(settings, setting{v.setting, source})
 		}

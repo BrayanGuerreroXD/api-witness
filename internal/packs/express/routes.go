@@ -27,6 +27,7 @@ type registration struct {
 	path     node   // zero for "use" without a path
 	handlers []node
 	cond     bool
+	env      env // the item of an unrolled loop
 }
 
 var verbs = []string{"get", "post", "put", "delete", "patch", "head", "options"}
@@ -111,14 +112,39 @@ func (a *analysis) registration(files []*file, f *file, n node) {
 	if len(reg.handlers) == 0 {
 		return
 	}
-	switch loop, cond := surrounding(n); {
-	case loop && method != "use" && a.eval(f, reg.path, nil, 0).kind != vString, loop && method == "use":
-		a.gap(knowledge.GapDynamicRoute, fn.Text(), "Routes registered in a loop are not listed.", "", a.ref(f, reg.at, fn.Text()))
+	a.register(r, reg, n, fn)
+}
+
+// register adds a registration to its router, once for each item of a loop
+// over a list written in the source.
+func (a *analysis) register(r *router, reg registration, n, fn node) {
+	l, loops := loopOf(n)
+	reg.cond = conditional(n)
+	if loops == 0 {
+		r.regs = append(r.regs, reg)
 		return
-	default:
-		reg.cond = cond
 	}
-	r.regs = append(r.regs, reg)
+	var items []env
+	if loops == 1 {
+		items = a.unroll(reg.file, l)
+	}
+	if reg.method != "use" && !reg.path.IsZero() && a.eval(reg.file, reg.path, nil, 0).kind == vString {
+		r.regs = append(r.regs, reg) // the same path on every turn
+		return
+	}
+	if len(items) == 0 || reg.cond || !taken(reg.path, items[0]) {
+		a.gap(knowledge.GapDynamicRoute, fn.Text(), "Routes registered in a loop that cannot be unrolled, or only under a condition, are not listed.",
+			"", a.ref(reg.file, reg.at, fn.Text()))
+		for _, bound := range items {
+			reg.env = bound
+			a.markVisited(a.handlersOf(reg))
+		}
+		return
+	}
+	for _, bound := range items {
+		reg.env = bound
+		r.regs = append(r.regs, reg)
+	}
 }
 
 // orphan reports a route registered on a router that cannot be determined.
@@ -163,69 +189,6 @@ func (a *analysis) receiver(files []*file, f *file, n node) (*router, node) {
 	return v.router, node{}
 }
 
-// fromCallers binds a parameter of a registering function to the router its
-// callers pass, when they all pass the same one.
-func (a *analysis) fromCallers(files []*file, f *file, n node) value {
-	var fn node
-	index := -1
-	for p := n.Parent(); !p.IsZero() && index < 0; p = p.Parent() {
-		if !isFunction(p) {
-			continue
-		}
-		for i, param := range parameters(p) {
-			if id, _, _ := pattern(param); id.Text() == n.Text() {
-				fn, index = p, i
-			}
-		}
-	}
-	if index < 0 {
-		return unknown()
-	}
-	key := fmt.Sprintf("%s:%d", f.path, fn.Range().StartByte)
-	bound, ok := a.callers[key]
-	if !ok {
-		a.callers[key] = env{} // guards recursion
-		bound = a.bind(files, f, fn)
-		a.callers[key] = bound
-	}
-	return bound[n.Text()]
-}
-
-func (a *analysis) bind(files []*file, f *file, fn node) env {
-	found := map[string][]value{}
-	for _, caller := range files {
-		each(caller.root, func(c node) bool {
-			if c.Kind() != "call_expression" {
-				return true
-			}
-			callee := c.Field("function")
-			if k := callee.Kind(); k != "identifier" && k != "member_expression" && k != "call_expression" {
-				return true
-			}
-			v := a.eval(caller, callee, nil, 0)
-			if v.kind != vFunc || v.file != f || v.node.Range() != fn.Range() {
-				return true
-			}
-			args := arguments(c)
-			for i, p := range parameters(fn) {
-				if id, _, _ := pattern(p); i < len(args) {
-					if got := a.eval(caller, args[i], nil, 0); got.kind == vRouter {
-						found[id.Text()] = append(found[id.Text()], got)
-					}
-				}
-			}
-			return true
-		})
-	}
-	out := env{}
-	for name, values := range found {
-		if !slices.ContainsFunc(values, func(v value) bool { return v.router != values[0].router }) {
-			out[name] = values[0]
-		}
-	}
-	return out
-}
-
 var pathWords = []string{"path", "prefix", "base", "url", "mount", "root"}
 
 // isPath reports whether the first argument of use is a path, not middleware.
@@ -243,23 +206,4 @@ func (a *analysis) isPath(f *file, n node) bool {
 				slices.ContainsFunc(pathWords, func(w string) bool { return strings.Contains(text, w) })
 	}
 	return false
-}
-
-// surrounding reports whether a call runs in a loop or under a condition.
-func surrounding(n node) (loop, cond bool) {
-	for p := n.Parent(); !p.IsZero(); p = p.Parent() {
-		switch p.Kind() {
-		case "for_statement", "for_in_statement", "while_statement", "do_statement":
-			loop = true
-		case "if_statement", "switch_statement", "ternary_expression":
-			cond = true
-		case "call_expression":
-			fn := p.Field("function")
-			switch fn.Field("property").Text() {
-			case "forEach", "map", "reduce", "flatMap":
-				loop = true
-			}
-		}
-	}
-	return loop, cond
 }

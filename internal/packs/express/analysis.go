@@ -20,7 +20,7 @@ type analysis struct {
 	files   map[string]*file // nil entries are files that are not read
 	routers map[string]*router
 	ordered []*router
-	callers map[string]env // parameters of registering functions
+	callers map[string]value // parameters of registering functions
 
 	facts   []knowledge.Fact
 	seen    map[string]bool
@@ -39,7 +39,7 @@ type gapKey struct {
 func newAnalysis(ctx context.Context, idx *reader.Index, fws []knowledge.Framework, rules []packs.Rule) *analysis {
 	return &analysis{
 		ctx: ctx, idx: idx, modules: fws, rules: rules, manifests: manifests(idx),
-		files: map[string]*file{}, routers: map[string]*router{}, callers: map[string]env{},
+		files: map[string]*file{}, routers: map[string]*router{}, callers: map[string]value{},
 		seen: map[string]bool{}, gaps: map[gapKey]*knowledge.Gap{},
 	}
 }
