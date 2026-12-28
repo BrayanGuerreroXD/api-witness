@@ -27,9 +27,19 @@ type preData struct {
 	ID     string         `json:"id"`
 	First  bool           `json:"first"`
 	Always bool           `json:"always"`
-	Needs  []string       `json:"needs"`           // variables that must have a value
+	Needs  []string       `json:"needs"` // variables that must have a value
+	Env    []string       `json:"env"`   // environment values that must be set
+	Paths  []pathValue    `json:"paths"`
 	Reset  []string       `json:"reset,omitempty"` // variables left by an earlier run
 	Vars   map[string]any `json:"vars,omitempty"`
+}
+
+// pathValue is checked before sending: a run refuses an empty value, and a
+// segment that is "." or "..".
+type pathValue struct {
+	Name  string `json:"name"`
+	Value any    `json:"value"`
+	Alone bool   `json:"alone"` // the value is a whole segment
 }
 
 // testData is what the test script of a step needs.
@@ -54,6 +64,8 @@ type check struct {
 
 type extract struct {
 	Name   string `json:"name"`
+	Source string `json:"source"` // as written in the scenario
+	From   string `json:"from"`   // status, header, body or empty when unreadable
 	Header string `json:"header,omitempty"`
 	Path   []any  `json:"path"`
 }
@@ -63,16 +75,21 @@ func (b *builder) item(index int, step scenario.Step, labels []scenario.Assertio
 	if err != nil {
 		return Item{}, err
 	}
-	pre := preData{ID: step.ID, First: index == 0, Always: step.Always, Needs: needs(step)}
+	pre := preData{ID: step.ID, First: index == 0, Always: step.Always, Paths: paths(step)}
+	pre.Needs, pre.Env = needs(step)
 	if pre.First {
 		pre.Vars = b.in.Scenario.Vars
 		pre.Reset = variables(b.in.Scenario)
 		for _, ref := range scenario.References(pre.Vars) {
-			if ref.Kind != scenario.RefVariable {
-				b.mapped("", ref) // records notes and environment names
+			switch ref.Kind {
+			case scenario.RefEnv:
+				pre.Env = append(pre.Env, ref.Name)
+			case scenario.RefGenerator:
+				b.mapped("", ref) // records notes
 			}
 		}
 	}
+	b.env = append(b.env, pre.Env...)
 	if step.Always {
 		b.note(step.ID, "always",
 			"the step runs after a failed step, but not when the collection run is stopped or cancelled")
@@ -87,11 +104,7 @@ func (b *builder) item(index int, step scenario.Step, labels []scenario.Assertio
 		test.Assert = append(test.Assert, c)
 	}
 	for _, name := range slices.Sorted(maps.Keys(step.Extract)) {
-		e, err := extraction(name, step.Extract[name])
-		if err != nil {
-			return Item{}, err
-		}
-		test.Extract = append(test.Extract, e)
+		test.Extract = append(test.Extract, extraction(name, step.Extract[name]))
 	}
 
 	preEvent, err := event("prerequest", pre, preScript)
@@ -120,22 +133,41 @@ func event(listen string, data any, source string) (Event, error) {
 	}}, nil
 }
 
-// needs returns the variables a step uses.
-func needs(step scenario.Step) []string {
+// paths returns the values that fill the path of a step.
+func paths(step scenario.Step) []pathValue {
+	out := []pathValue{}
+	_, template, _ := strings.Cut(step.Operation, " ")
+	segments := strings.Split(template, "/")
+	for _, name := range slices.Sorted(maps.Keys(step.Request.Path)) {
+		placeholder := "{" + name + "}"
+		if strings.Contains(template, placeholder) {
+			out = append(out, pathValue{Name: name, Value: step.Request.Path[name],
+				Alone: slices.Contains(segments, placeholder)})
+		}
+	}
+	return out
+}
+
+// needs returns the variables and the environment values a step uses.
+func needs(step scenario.Step) (variables, env []string) {
 	values := []any{step.Request.Path, step.Request.Query, step.Request.Headers, step.Request.Body}
 	for _, a := range step.Assert {
 		values = append(values, a.In, a.Equals)
 	}
-	out := []string{}
+	variables, env = []string{}, []string{}
 	for _, value := range values {
 		for _, ref := range scenario.References(value) {
-			if ref.Kind == scenario.RefVariable {
-				out = append(out, ref.Name)
+			switch ref.Kind {
+			case scenario.RefVariable:
+				variables = append(variables, ref.Name)
+			case scenario.RefEnv:
+				env = append(env, ref.Name)
 			}
 		}
 	}
-	slices.Sort(out)
-	return slices.Compact(out)
+	slices.Sort(variables)
+	slices.Sort(env)
+	return slices.Compact(variables), slices.Compact(env)
 }
 
 // variables returns every variable a scenario sets.
@@ -164,19 +196,20 @@ func segments(path string) ([]any, error) {
 	return out, nil
 }
 
-func extraction(name, source string) (extract, error) {
-	if header, ok := strings.CutPrefix(source, "header."); ok {
-		return extract{Name: name, Header: header, Path: []any{}}, nil
+// extraction reads a source the way the runner does: status, header.<name> or
+// body.<path>. Anything else is left unreadable, so the step fails.
+func extraction(name, source string) extract {
+	out := extract{Name: name, Source: source, Path: []any{}}
+	if source == "status" {
+		out.From = "status"
+	} else if header, ok := strings.CutPrefix(source, "header."); ok {
+		out.From, out.Header = "header", header
+	} else if rest, ok := strings.CutPrefix(source, "body."); ok {
+		if path, err := segments(rest); err == nil {
+			out.From, out.Path = "body", path
+		}
 	}
-	rest, ok := strings.CutPrefix(source, "body")
-	if !ok {
-		return extract{}, fmt.Errorf("extract %s: %q is not a source", name, source)
-	}
-	path, err := segments(strings.TrimPrefix(rest, "."))
-	if err != nil {
-		return extract{}, fmt.Errorf("extract %s: %w", name, err)
-	}
-	return extract{Name: name, Path: path}, nil
+	return out
 }
 
 // check converts one assertion. Its name starts with its label.

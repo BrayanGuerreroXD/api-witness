@@ -43,5 +43,12 @@ function keep(name, v) {
     cv.set(name, asText(v));
     cv.set("aw.json." + name, JSON.stringify(v));
     cv.set("aw.esc." + name, JSON.stringify(asText(v)).slice(1, -1));
+    cv.set("aw.url." + name, encodeURIComponent(asText(v)));
+}
+
+// fail shows a failed test and stops the normal steps that follow.
+function fail(name, message) {
+    cv.set("aw.failed", "1");
+    pm.test(name, function () { throw new Error(message); });
 }
 
