@@ -83,7 +83,12 @@ func (a *analysis) raisedOutcome(operation string, x raised, t handlerTable) {
 	if handled {
 		refs = append(refs, h.refs...)
 	}
-	a.outcome(operation, condition, status, sources(refs...)...)
+	evidence := sources(refs...)
+	if len(evidence) > 0 {
+		evidence[0].Parts = defaults(x.defaults)
+	}
+	a.code.used = append(a.code.used, x.defaults...)
+	a.outcome(operation, condition, status, evidence...)
 }
 
 // success emits the outcomes of a request that is served.
@@ -114,12 +119,17 @@ func (a *analysis) success(r *route, operation string) {
 			at = k.node
 		}
 	}
+	mark := len(a.code.used)
 	status, readable := a.code.status(r.scope, declared, 0)
 	if !readable {
 		a.gap(knowledge.GapUnsupportedSyntax, symbol, r.file, at, "The declared status cannot be read.")
 		return
 	}
-	a.outcome(operation, conditionFor(status, symbol), status, sources(a.ix.Ref(r.file, at, symbol))...)
+	evidence := sources(a.ix.Ref(r.file, at, symbol))
+	if len(evidence) > 0 {
+		evidence[0].Parts = defaults(a.code.used[mark:])
+	}
+	a.outcome(operation, conditionFor(status, symbol), status, evidence...)
 }
 
 // responseSchema emits the shape of a served response: response_model, else the

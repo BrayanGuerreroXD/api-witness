@@ -103,6 +103,9 @@ func (a *analysis) parameter(r *route, fn *def, s *scope, p parameter, chain []k
 		scope := mark.s
 		if !ok {
 			target, scope = p.annotation, s
+			if target.kind == exprSubscript && last(target.base.text) == "Annotated" && len(target.args) > 0 {
+				target = target.args[0]
+			}
 			if t.plain != nil {
 				a.classDependency(r, t.plain, append(slices.Clip(chain), here), sig, depth)
 				return

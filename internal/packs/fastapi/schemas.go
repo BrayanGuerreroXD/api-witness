@@ -56,7 +56,7 @@ func (a *analysis) describe(s *schema) {
 			"Fields inherited from this library class are not known.")
 	}
 	if !shape.generator.IsZero() {
-		a.gap(knowledge.GapUnsupportedSyntax, s.class.name, s.class.file, shape.generator,
+		a.gap(knowledge.GapUnsupportedSyntax, shape.generated.name, shape.generated.file, shape.generator,
 			"Field aliases are built by a function that cannot be read.")
 	}
 	for _, f := range shape.fields {

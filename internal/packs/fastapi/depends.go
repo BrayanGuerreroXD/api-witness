@@ -24,7 +24,11 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 		a.gap(knowledge.GapDynamicDispatch, target.node.Text(), s.file, target.node,
 			"This dependency cannot be resolved.")
 	}
-	scheme := func(name string, declared ...knowledge.SourceRef) {
+	scheme := func(name string, built expr, declared ...knowledge.SourceRef) {
+		// A scheme that does not refuse requests without credentials protects nothing.
+		if v, ok := built.arg("auto_error"); ok && v.text == "False" {
+			return
+		}
 		refs := slices.Clip(chain)
 		if len(chain) > 1 {
 			refs = append(refs, declared...)
@@ -51,7 +55,8 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 		return
 	}
 	if found, is := c.schemeClass(d); is {
-		scheme(found)
+		scheme(found, target)
+		a.schemeCall(d, chain, sig)
 		return
 	}
 	switch d.kind {
@@ -67,7 +72,7 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 			return
 		}
 		// A factory: what it returns is the dependency, not its own parameters.
-		if inner := c.returnedFunction(d); inner != nil {
+		if inner := c.returnedFunction(s, d, target); inner != nil {
 			a.function(r, inner, chain, sig, depth)
 		} else if class := c.returned(d, 0); class != nil {
 			a.method(r, class, "__call__", chain, sig, depth)
@@ -96,19 +101,19 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 			unresolved()
 		case callee.kind == defClass:
 			if found, is := c.schemeClass(callee); is {
-				scheme(found, a.ix.Ref(d.file, d.node, d.name))
+				scheme(found, value, a.ix.Ref(d.file, d.node, d.name))
 				return
 			}
 			a.method(r, callee, "__call__", chain, sig, depth)
 		case callee.kind == defFunction:
-			if inner := c.returnedFunction(callee); inner != nil {
+			if inner := c.returnedFunction(d.scope, callee, value); inner != nil {
 				a.function(r, inner, chain, sig, depth)
 				return
 			}
 			unresolved()
 		default:
 			if found, is := c.schemeClass(callee); is {
-				scheme(found, a.ix.Ref(d.file, d.node, d.name))
+				scheme(found, value, a.ix.Ref(d.file, d.node, d.name))
 				return
 			}
 			external(name.text)
@@ -118,19 +123,50 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 	}
 }
 
-// returnedFunction returns the nested function a factory returns.
-func (c *code) returnedFunction(factory *def) *def {
+// returnedFunction returns the function a factory returns for a call. A choice
+// between two is followed when a boolean argument or its default decides it.
+func (c *code) returnedFunction(at *scope, factory *def, call expr) *def {
 	s := factory.scope.child(factory.node, factory.owner)
 	var out *def
 	walkBody(factory.node.Field("body"), func(n nodeT) {
 		if n.Kind() != "return_statement" || len(namedChildren(n)) != 1 {
 			return
 		}
-		if d, ok := s.local(namedChildren(n)[0].Text()); ok && d.kind == defFunction {
+		value := namedChildren(n)[0]
+		if x := namedChildren(value); value.Kind() == "conditional_expression" && len(x) == 3 {
+			holds, known := c.boolean(at, factory, call, x[1].Text())
+			switch {
+			case !known:
+				return
+			case holds:
+				value = x[0]
+			default:
+				value = x[2]
+			}
+		}
+		if d, ok := c.denote(s, value.Text()); ok && d.kind == defFunction {
 			out = d
 		}
 	})
 	return out
+}
+
+// boolean returns the value of a parameter of a factory in one call.
+func (c *code) boolean(at *scope, factory *def, call expr, name string) (bool, bool) {
+	for i, p := range parameters(factory.node) {
+		if p.name != name {
+			continue
+		}
+		value, ok := call.argAt(i, name)
+		if !ok {
+			value = p.value
+		}
+		if value.kind == exprName {
+			value, _, _ = c.constant(at, value.text)
+		}
+		return value.text == "True", value.kind == exprBool
+	}
+	return false, false
 }
 
 func (a *analysis) function(r *route, fn *def, chain []knowledge.SourceRef, sig *signature, depth int) {
@@ -169,5 +205,15 @@ func (a *analysis) passwordForm(s *scope, target expr, chain []knowledge.SourceR
 	for _, name := range []string{"username", "password"} {
 		sig.add(input{name: name, wire: name, location: "body", t: scalar("string"), required: true,
 			embed: true, file: s.file, symbol: "OAuth2PasswordRequestForm", node: target.node, links: chain})
+	}
+}
+
+// schemeCall follows the "__call__" a project scheme overrides.
+func (a *analysis) schemeCall(class *def, chain []knowledge.SourceRef, sig *signature) {
+	if class.kind != defClass {
+		return
+	}
+	if m, ok := a.code.member(class, "__call__", 0); ok && m.kind == defFunction {
+		sig.reached = append(sig.reached, reached{fn: m, chain: chain})
 	}
 }

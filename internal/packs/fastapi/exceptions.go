@@ -17,10 +17,12 @@ type raised struct {
 	http   bool // an HTTPException, which carries its status
 	status int  // 0 when it cannot be read
 	at     knowledge.SourceRef
-	calls  []knowledge.SourceRef // call sites, nearest to the raise first
-	symbol string
-	file   string
-	node   nodeT
+	// defaults are the settings the status rests on
+	defaults []setting
+	calls    []knowledge.SourceRef // call sites, nearest to the raise first
+	symbol   string
+	file     string
+	node     nodeT
 }
 
 // raisedBy reads a raise statement. A bare raise and unknown values give
@@ -31,7 +33,10 @@ func (a *analysis) raisedBy(fn *def, s *scope, n nodeT) (raised, bool) {
 		return raised{}, false
 	}
 	r := raised{at: a.ix.Ref(fn.file, n, fn.symbol()), symbol: fn.symbol(), file: fn.file, node: n}
-	return r, a.exception(&r, s, convert(children[0]), 0)
+	mark := len(a.code.used)
+	ok := a.exception(&r, s, convert(children[0]), 0)
+	r.defaults = slices.Clone(a.code.used[mark:])
+	return r, ok
 }
 
 func (a *analysis) exception(r *raised, s *scope, e expr, depth int) bool {
