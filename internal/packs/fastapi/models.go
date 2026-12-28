@@ -11,6 +11,7 @@ type schema struct {
 	class    *def
 	bound    bindings
 	response bool // only sent, never received
+	byName   bool // sent with the names of the source, not the aliases
 }
 
 var modelBases = []string{"BaseModel", "SQLModel", "BaseSettings", "TypedDict", "NamedTuple", "RootModel", "GenericModel"}
@@ -84,6 +85,9 @@ func (c *code) model(d *def, args []typeInfo) typeInfo {
 			}
 		}
 	}
+	if c.byName {
+		display += "<by_name>"
+	}
 	id := d.file + ":" + d.node.Field("name").Text() + ":" + display
 	name, ok := c.names[id]
 	if !ok {
@@ -93,7 +97,7 @@ func (c *code) model(d *def, args []typeInfo) typeInfo {
 			name = f.Package + "." + display
 		}
 		c.names[id] = name
-		c.schemas[name] = &schema{name: name, class: d, bound: bound, response: true}
+		c.schemas[name] = &schema{name: name, class: d, bound: bound, response: true, byName: c.byName}
 	}
 	return typeInfo{typ: "ref:" + name, display: name, kind: kindModel, plain: d}
 }

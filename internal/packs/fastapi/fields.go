@@ -15,6 +15,9 @@ type field struct {
 	at       nodeT  // the annotation
 	t        typeInfo
 	required bool
+	// uncertain reports that the name sent is not known.
+	uncertain bool
+	explicit  bool // an alias states the name
 }
 
 // validator is a method that checks values in code.
@@ -36,11 +39,38 @@ type shape struct {
 
 // shapeOf reads a model, base classes first, so that a subclass overrides.
 func (c *code) shapeOf(d *def, bound bindings, sent bool, depth int) shape {
+	out := c.declared(d, bound, sent, depth)
+	naming, node, class := c.aliasGenerator(d)
+	if c.byName {
+		for i := range out.fields {
+			out.fields[i].name = out.fields[i].declared
+		}
+		return out
+	}
+	if naming == "" {
+		return out
+	}
+	if naming == unknownGenerator {
+		out.generator, out.generated = node, class
+	}
+	for i := range out.fields {
+		switch f := &out.fields[i]; {
+		case f.explicit: // a stated alias wins
+		case naming == unknownGenerator:
+			f.uncertain = true
+		default:
+			f.name = renamed(naming, f.declared)
+		}
+	}
+	return out
+}
+
+// declared collects what a class and its project bases declare.
+func (c *code) declared(d *def, bound bindings, sent bool, depth int) shape {
 	var out shape
 	if depth > maxDepth {
 		return out
 	}
-	rename := ""
 	for _, n := range slices.Backward(namedChildren(d.node.Field("superclasses"))) {
 		if n.Kind() == "keyword_argument" {
 			continue
@@ -62,25 +92,14 @@ func (c *code) shapeOf(d *def, bound bindings, sent bool, depth int) shape {
 		switch {
 		case !ok:
 		case base.kind == defClass && base.key() != d.key():
-			s := c.shapeOf(base, inner, sent, depth+1)
+			s := c.declared(base, inner, sent, depth+1)
 			out.fields = append(out.fields, s.fields...)
 			out.validators = append(out.validators, s.validators...)
 			out.external = append(out.external, s.external...)
-			if !s.generator.IsZero() {
-				out.generator, out.generated = s.generator, s.generated
-			}
 		case base.kind == defLibrary && !slices.Contains(modelBases, last(base.name)) &&
 			!slices.Contains(plainBases, last(base.name)):
 			out.external = append(out.external, last(base.name))
 		}
-	}
-	generator, node := c.aliasGenerator(d)
-	switch generator {
-	case "":
-	case "to_camel", "to_pascal", "to_snake":
-		rename = generator
-	default:
-		out.generator, out.generated = node, d
 	}
 	for _, n := range namedChildren(d.node.Field("body")) {
 		if n.Kind() == "decorated_definition" {
@@ -93,9 +112,6 @@ func (c *code) shapeOf(d *def, bound bindings, sent bool, depth int) shape {
 		f, ok := c.field(d, n, bound, sent)
 		if !ok {
 			continue
-		}
-		if f.name == f.declared && rename != "" {
-			f.name = renamed(rename, f.declared)
 		}
 		out.fields = slices.DeleteFunc(out.fields, func(o field) bool { return o.declared == f.declared })
 		out.fields = append(out.fields, f)
@@ -154,29 +170,13 @@ func (c *code) field(d *def, n nodeT, bound bindings, sent bool) (field, bool) {
 		for _, key := range aliases {
 			if v, ok := m.e.arg(key); ok {
 				if text, readable := c.text(m.s, v, 0); readable {
-					f.name = text
+					f.name, f.explicit = text, true
 					break
 				}
 			}
 		}
 	}
 	return f, true
-}
-
-// aliasGenerator returns the alias generator a class configures.
-func (c *code) aliasGenerator(d *def) (string, nodeT) {
-	if m, ok := c.member(d, "model_config", maxDepth); ok && m.kind == defVariable {
-		if v, ok := m.value().arg("alias_generator"); ok {
-			return last(v.text), v.node
-		}
-	}
-	if config, ok := c.member(d, "Config", maxDepth); ok && config.kind == defClass {
-		if m, ok := c.member(config, "alias_generator", maxDepth); ok && m.kind == defVariable {
-			v := m.value()
-			return last(v.text), v.node
-		}
-	}
-	return "", nodeT{}
 }
 
 func renamed(generator, name string) string {

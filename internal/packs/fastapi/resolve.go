@@ -17,6 +17,7 @@ type code struct {
 	modules map[string]*scope
 	strings map[string]*syntax.Tree // parsed forward references
 	schemas map[string]*schema      // models to describe, by name
+	byName  bool                    // models are read without their aliases
 	used    []setting               // defaults taken for settings, in order
 	v1      bool                    // the project uses Pydantic 1
 	names   map[string]string       // schema name of each model

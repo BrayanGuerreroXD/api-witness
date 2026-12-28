@@ -50,6 +50,8 @@ func referenced(v knowledge.Value) string {
 
 func (a *analysis) describe(s *schema) {
 	c := a.code
+	c.byName = s.byName
+	defer func() { c.byName = false }()
 	shape := c.shapeOf(s.class, s.bound, s.response, 0)
 	for _, name := range shape.external {
 		a.gap(knowledge.GapExternalType, name, s.class.file, s.class.node.Field("superclasses"),
@@ -76,8 +78,14 @@ func (a *analysis) describe(s *schema) {
 			a.gap(knowledge.GapExternalType, f.t.external, f.class.file, f.at,
 				"This type comes from a library; its fields are not known.")
 		}
-		a.fact(knowledge.KindSchemaField, "", subject, value, sources(at)...)
+		if f.uncertain {
+			a.propose(knowledge.KindSchemaField, "", subject, value)
+		} else {
+			a.fact(knowledge.KindSchemaField, "", subject, value, sources(at)...)
+		}
+		a.uncertain = f.uncertain
 		a.constraints("", subject, f.class.file, f.class.name, f.at, f.t.rules)
+		a.uncertain = false
 	}
 	a.validatorFacts(s, shape)
 }
@@ -103,8 +111,11 @@ func (a *analysis) constraints(operation, subject, file, symbol string, at nodeT
 		if !r.derived {
 			refs = refs[:1]
 		}
-		a.fact(knowledge.KindConstraint, operation, subject,
-			knowledge.Value{Rule: r.name, Args: r.args, Enum: r.enum}, sources(refs...)...)
+		if value := (knowledge.Value{Rule: r.name, Args: r.args, Enum: r.enum}); a.uncertain {
+			a.propose(knowledge.KindConstraint, operation, subject, value)
+		} else {
+			a.fact(knowledge.KindConstraint, operation, subject, value, sources(refs...)...)
+		}
 		if r.custom {
 			a.gap(knowledge.GapUnsupportedSyntax, r.name, r.at[0].file, r.at[0].node,
 				"This validator is code; only its name is known.")
@@ -115,9 +126,11 @@ func (a *analysis) constraints(operation, subject, file, symbol string, at nodeT
 func (a *analysis) validatorFacts(s *schema, sh shape) {
 	for _, v := range sh.validators {
 		var subjects []string
+		unsure := map[string]bool{}
 		for _, f := range sh.fields {
 			if slices.Contains(v.fields, f.declared) || slices.Contains(v.fields, "*") {
 				subjects = append(subjects, s.name+"."+f.name)
+				unsure[s.name+"."+f.name] = f.uncertain
 			}
 		}
 		if len(v.fields) == 0 {
@@ -126,7 +139,11 @@ func (a *analysis) validatorFacts(s *schema, sh shape) {
 		symbol := v.class.name + "." + v.method
 		ref := a.ix.Ref(v.class.file, v.node, symbol)
 		for _, subject := range subjects {
-			a.fact(knowledge.KindConstraint, "", subject, knowledge.Value{Rule: v.method}, sources(ref)...)
+			if value := (knowledge.Value{Rule: v.method}); unsure[subject] {
+				a.propose(knowledge.KindConstraint, "", subject, value)
+			} else {
+				a.fact(knowledge.KindConstraint, "", subject, value, sources(ref)...)
+			}
 		}
 		a.gap(knowledge.GapUnsupportedSyntax, symbol, v.class.file, v.node,
 			"This validator is code; only its name is known.")
