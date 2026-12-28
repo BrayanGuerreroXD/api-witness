@@ -45,7 +45,7 @@ func (w *walk) creation(n, typ syntax.Node, f frame) {
 	if p := n.Parent(); p.Kind() == "throw_statement" {
 		site = p
 	}
-	w.thrown = append(w.thrown, thrown{
+	w.raise(thrown{
 		name: name, class: c, node: n, in: f.m, ref: a.ref(f.m.owner.file, site, f.m.symbol()),
 	})
 }
@@ -151,5 +151,12 @@ func (w *walk) assignment(n syntax.Node, f frame) {
 	left := n.Field("left")
 	if local, ok := f.locals[left.Text()]; ok && local.typ.IsZero() {
 		f.locals[left.Text()] = localVar{n.Field("right").Field("type")}
+	}
+}
+
+// raise records an exception once; a method walked twice throws it again.
+func (w *walk) raise(t thrown) {
+	if !slices.ContainsFunc(w.thrown, func(have thrown) bool { return have.ref == t.ref && have.name == t.name }) {
+		w.thrown = append(w.thrown, t)
 	}
 }

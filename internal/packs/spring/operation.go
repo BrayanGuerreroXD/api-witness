@@ -20,6 +20,7 @@ func (a *analysis) operation(e endpoint, id string, mapping knowledge.SourceRef,
 	a.methodValidation(e.controller, m, id)
 	w := a.newWalk(id)
 	w.method(e.controller, m, 0, nil)
+	w.finish()
 
 	rest := a.stereotyped(e.controller, "RestController") || e.controller.anns.has("ResponseBody") ||
 		m.anns.has("ResponseBody") || e.declared.anns.has("ResponseBody") || returnsEntity(m)
