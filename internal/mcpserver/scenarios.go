@@ -31,7 +31,7 @@ func (s *Server) addScenarioTools() {
 		})
 
 	addTool(s, "get_scenario",
-		"Use to read one scenario: its file text, validation report and the label of each assertion "+
+		"Use to read one scenario or draft: its file text, validation report and the label of each assertion "+
 			"(Needs review means no fact supports it).", true,
 		func(ctx context.Context, _ *mcp.CallToolRequest, in scenarioInput) (app.ScenarioView, string, error) {
 			view, err := s.service.GetScenario(ctx, app.ScenarioRequest{
