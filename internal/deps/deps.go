@@ -7,5 +7,4 @@ package deps
 
 import (
 	_ "github.com/getkin/kin-openapi/openapi3"
-	_ "github.com/modelcontextprotocol/go-sdk/mcp"
 )
