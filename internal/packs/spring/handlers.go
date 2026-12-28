@@ -103,7 +103,17 @@ func (a *analysis) applies(h *handler, controller *class) bool {
 			}
 		}
 	}
-	return !restricted || matched
+	return (!restricted || matched) && !a.otherService(h.class, controller)
+}
+
+// otherService reports an advice of another module that serves requests of its
+// own. A module without controllers is taken for a shared library.
+func (a *analysis) otherService(advice, controller *class) bool {
+	from := a.module(advice.file)
+	return from != a.module(controller.file) && slices.ContainsFunc(a.ordered, func(c *class) bool {
+		return !c.abstract && a.module(c.file) == from && a.stereotyped(c, controllerNames...) &&
+			!a.stereotyped(c, adviceNames...)
+	})
 }
 
 // handlerFor picks the handler of an exception given by its ancestors. A
