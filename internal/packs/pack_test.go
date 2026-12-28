@@ -151,34 +151,67 @@ func TestMergeKeepsTheOrigin(t *testing.T) {
 	}
 }
 
-func TestAnalyzeFailures(t *testing.T) {
-	fws := []knowledge.Framework{{Name: "demo"}}
-	boom := errors.New("boom")
+// broken is a pack that panics while it detects or extracts.
+type broken struct {
+	fake
+	detecting bool
+}
+
+func (b broken) Detect(ctx context.Context, idx *reader.Index) ([]knowledge.Framework, error) {
+	if b.detecting {
+		panic("boom")
+	}
+	return b.fake.Detect(ctx, idx)
+}
+
+func (broken) Extract(context.Context, *reader.Index, []knowledge.Framework) (knowledge.Extraction, error) {
+	panic("boom")
+}
+
+func TestAnalyzeKeepsTheRestAfterAFailure(t *testing.T) {
+	fws := []knowledge.Framework{{Name: "demo", Module: "api"}}
+	good := fake{name: "good", detected: fws, found: knowledge.Extraction{Facts: []knowledge.Fact{
+		constraint("5", source("A.java", 1)),
+	}}}
 	tests := []struct {
-		name string
-		pack fake
-		want string
+		name            string
+		pack            Pack
+		symbol, message string
 	}{
-		{"pack error", fake{name: "p", detected: fws, err: boom}, "boom"},
-		{"invalid fact", fake{name: "p", detected: fws, found: knowledge.Extraction{Facts: []knowledge.Fact{constraint("5")}}}, "evidence is required"},
-		{"not detected", fake{name: "p", err: boom}, ""},
+		{"pack error", fake{name: "p", detected: fws, err: errors.New("boom")}, "p:api", "boom"},
+		{"panic while extracting", broken{fake: fake{name: "p", detected: fws}}, "p:api", "panic: boom"},
+		{"panic while detecting", broken{fake: fake{name: "p"}, detecting: true}, "p", "panic: boom"},
+		{"invalid fact", fake{name: "p", detected: fws, found: knowledge.Extraction{Facts: []knowledge.Fact{
+			{ID: "constraint:User.age:max", Kind: knowledge.KindConstraint},
+		}}}, "constraint:User.age:max", "evidence is required"},
 	}
 	idx := index(t)
 	for _, tt := range tests {
 		var r Registry
-		if err := r.Register(tt.pack); err != nil {
-			t.Fatal(err)
+		for _, p := range []Pack{good, tt.pack} {
+			if err := r.Register(p); err != nil {
+				t.Fatal(err)
+			}
 		}
-		_, err := r.Analyze(context.Background(), idx)
-		if (tt.want == "") != (err == nil) || err != nil && !strings.Contains(err.Error(), tt.want) {
-			t.Errorf("%s: %v", tt.name, err)
+		out, err := r.Analyze(context.Background(), idx)
+		if err != nil || len(out.Facts) != 1 {
+			t.Fatalf("%s: facts = %+v, %v", tt.name, out.Facts, err)
+		}
+		found := slices.ContainsFunc(out.Gaps, func(g knowledge.Gap) bool {
+			return g.Reason == knowledge.GapUnsupportedSyntax && g.Symbol == tt.symbol && strings.Contains(g.Message, tt.message)
+		})
+		if !found {
+			t.Errorf("%s: gaps = %+v", tt.name, out.Gaps)
 		}
 	}
+}
+
+func TestAnalyzeStopsWhenCancelled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	var r Registry
 	_ = r.Register(fake{name: "p"})
-	if _, err := r.Analyze(ctx, idx); !errors.Is(err, context.Canceled) {
+	if _, err := r.Analyze(ctx, index(t)); !errors.Is(err, context.Canceled) {
 		t.Errorf("cancelled: %v", err)
 	}
 }
