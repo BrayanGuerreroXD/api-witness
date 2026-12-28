@@ -51,9 +51,9 @@ func (s sender) send(parent, ctx context.Context, out *outgoing) (*reply, *failu
 	method, address, header, body := out.method, out.url, out.header.Clone(), out.body
 	crossed := false
 	for hop := 0; ; hop++ {
-		target, err := s.policy.Check(ctx, address)
-		if err != nil {
-			return nil, classify(parent, ctx, err, false)
+		target, problem := s.check(parent, ctx, out.url, address)
+		if problem != nil {
+			return nil, problem
 		}
 		response, connected, err := s.roundTrip(ctx, target, method, address, header, body)
 		if err != nil {
@@ -92,6 +92,27 @@ func (s sender) send(parent, ctx context.Context, out *outgoing) (*reply, *failu
 		}
 		address = next
 	}
+}
+
+// check applies the address policy to the next hop. The permission of the
+// environment for addresses outside loopback covers its own host only: a
+// redirect to any other host must lead to loopback.
+func (s sender) check(parent, ctx context.Context, base, address *url.URL) (Target, *failure) {
+	policy := s.policy
+	elsewhere := !strings.EqualFold(address.Hostname(), base.Hostname())
+	if elsewhere {
+		policy.AllowNonLoopback = false
+	}
+	target, err := policy.Check(ctx, address)
+	switch {
+	case err == nil:
+		return target, nil
+	case elsewhere && ctx.Err() == nil:
+		return Target{}, &failure{StateBlocked, fmt.Sprintf(
+			"the redirect to %q is not allowed: only the host of this environment and loopback addresses are",
+			address.Hostname())}
+	}
+	return Target{}, classify(parent, ctx, err, false)
 }
 
 func (s sender) roundTrip(ctx context.Context, target Target, method string, address *url.URL,

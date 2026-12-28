@@ -6,6 +6,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
@@ -152,5 +155,65 @@ func TestTheNextCheckedAddressIsTried(t *testing.T) {
 	got := run(t, options, input(t, "http://both.test:"+port, `[{"id":"a","operation":"GET /x"}]`))
 	if got.State != RunPassed {
 		t.Fatalf("got %+v", got.Steps[0])
+	}
+}
+
+func TestRedirectsStayOnTheHostOfTheEnvironment(t *testing.T) {
+	var location, credential atomic.Value
+	api := server(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/next" {
+			credential.Store(r.Header.Get("Authorization"))
+			respond(w, 200, `{}`)
+			return
+		}
+		http.Redirect(w, r, location.Load().(string), http.StatusFound)
+	})
+	names := map[string][]string{"app.test": {"192.0.2.10"}, "other.test": {"198.51.100.7"}}
+	tests := []struct {
+		name, location string
+		state          StepState
+		dialled        []string
+	}{
+		{"another public host", "http://other.test/next", StateBlocked, []string{"192.0.2.10:80"}},
+		{"another public address", "http://198.51.100.7/next", StateBlocked, []string{"192.0.2.10:80"}},
+		{"an unknown host", "http://unknown.test/next", StateBlocked, []string{"192.0.2.10:80"}},
+		{"its own host on another port", "http://app.test:8080/next", StatePassed,
+			[]string{"192.0.2.10:80", "192.0.2.10:8080"}},
+		// The test server does not speak TLS: the hop is made and then fails.
+		{"its own host on https", "https://app.test/next", StateUnreachable,
+			[]string{"192.0.2.10:80", "192.0.2.10:443"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			location.Store(tt.location)
+			credential.Store("")
+			var mu sync.Mutex
+			var dialled []string
+			options := Options{Lookup: fakeHosts(names), Dial: func(ctx context.Context, network, address string) (net.Conn, error) {
+				mu.Lock()
+				dialled = append(dialled, address)
+				mu.Unlock()
+				return (&net.Dialer{}).DialContext(ctx, network, api.Listener.Addr().String())
+			}}
+			in := input(t, "http://app.test", `[{"id":"a","operation":"GET /x"}]`)
+			in.Environment.AllowNonLoopback, in.Environment.FollowRedirects = true, true
+			in.Environment.Auth.Type, in.Environment.Auth.Token = "bearer", "env:SET"
+			in.Secrets = envSecrets(func(string) (string, bool) { return "fake-value-000222", true })
+			got := run(t, options, in).Steps[0]
+			mu.Lock()
+			defer mu.Unlock()
+			if got.State != tt.state || !slices.Equal(dialled, tt.dialled) {
+				t.Fatalf("state %s (%s), dialled %v", got.State, got.Message, dialled)
+			}
+			if credential.Load() != "" {
+				t.Errorf("another origin got the credential")
+			}
+			if tt.state == StateBlocked {
+				host := strings.Split(strings.TrimPrefix(tt.location, "http://"), "/")[0]
+				if !strings.Contains(got.Message, host) {
+					t.Errorf("the message does not name %s: %s", host, got.Message)
+				}
+			}
+		})
 	}
 }
