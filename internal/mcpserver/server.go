@@ -60,6 +60,9 @@ func New(service app.Service, opts Options) *Server {
 	s.addSourceTool()
 	s.addScenarioTools()
 	s.addTraceTool()
+	s.addDraftTools()
+	s.addRunTools()
+	s.addExportTool()
 	return s
 }
 
