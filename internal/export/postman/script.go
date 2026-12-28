@@ -204,7 +204,7 @@ func extraction(name, source string) extract {
 		out.From = "status"
 	} else if header, ok := strings.CutPrefix(source, "header."); ok {
 		out.From, out.Header = "header", header
-	} else if rest, ok := strings.CutPrefix(source, "body."); ok {
+	} else if rest, ok := scenario.BodySource(source); ok {
 		if path, err := segments(rest); err == nil {
 			out.From, out.Path = "body", path
 		}
