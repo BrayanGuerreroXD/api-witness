@@ -92,7 +92,7 @@ func extractValue(source string, got answer) (any, error) {
 		}
 		return nil, fmt.Errorf("the response has no header %q", name)
 	}
-	path, ok := strings.CutPrefix(source, "body.")
+	path, ok := scenario.BodySource(source)
 	if !ok {
 		return nil, fmt.Errorf("%q is not status, header.<name> or body.<path>", source)
 	}

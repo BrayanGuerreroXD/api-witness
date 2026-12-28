@@ -96,6 +96,9 @@ func New(options Options) *Runner {
 
 // Input is one run the user asked for.
 type Input struct {
+	// RunID names the run, so that a caller can cancel it while it runs;
+	// empty means a new one from NewRunID.
+	RunID           string
 	Scenario        scenario.Scenario
 	ScenarioHash    string
 	EnvironmentName string
@@ -145,10 +148,13 @@ func (r *Runner) Run(ctx context.Context, input Input) (Run, error) {
 	}
 
 	run := Run{
-		ID:         newRunID(r.options.Now()),
+		ID:         input.RunID,
 		ScenarioID: input.Scenario.ID, ScenarioHash: input.ScenarioHash,
 		Environment: input.EnvironmentName, BaseURL: input.Environment.BaseURL,
 		StartedAt: r.options.Now().UTC(),
+	}
+	if run.ID == "" {
+		run.ID = NewRunID(r.options.Now())
 	}
 	var observations []StepObservation
 	failed := false
@@ -223,7 +229,8 @@ func isClosed(signal <-chan struct{}) bool {
 	}
 }
 
-func newRunID(now time.Time) string {
+// NewRunID returns a new run id that sorts by time.
+func NewRunID(now time.Time) string {
 	var random [6]byte
 	_, _ = rand.Read(random[:]) // never fails
 	return fmt.Sprintf("run-%s-%x", now.UTC().Format("20060102T150405"), random)
