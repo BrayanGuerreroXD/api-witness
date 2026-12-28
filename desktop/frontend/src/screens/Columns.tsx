@@ -36,19 +36,3 @@ export function Columns(props: Props) {
     </div>
   );
 }
-
-/** One row of a scenario or run list. */
-export function ListRow(props: { current: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <li>
-      <button
-        type="button"
-        aria-current={props.current || undefined}
-        onClick={props.onClick}
-        className="flex w-full flex-col items-start gap-0.5 border-line border-b px-3 py-2 text-left hover:bg-hover aria-[current]:bg-selected"
-      >
-        {props.children}
-      </button>
-    </li>
-  );
-}

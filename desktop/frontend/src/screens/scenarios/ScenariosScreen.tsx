@@ -2,15 +2,15 @@ import { ListChecks, Plus } from "lucide-react";
 import { useState } from "react";
 import type { ApiClient } from "../../api/client";
 import type { ScenarioSummary, ScenarioView } from "../../api/types";
-import { Breakable } from "../../components/Breakable";
 import { EmptyState } from "../../components/EmptyState";
+import { TextInput } from "../../components/Field";
 import { ErrorState, Loading } from "../../components/States";
 import { StatusBadge } from "../../components/StatusBadge";
+import { WindowedList } from "../../components/WindowedList";
 import { messages } from "../../messages";
 import type { Guard } from "../../state/useGuard";
 import { useResource } from "../../state/useResource";
 import { useVisibleInterval } from "../../state/useVisibleInterval";
-import { ListRow } from "../Columns";
 import { NewScenarioDialog } from "./NewScenarioDialog";
 import { ScenarioPane } from "./ScenarioPane";
 
@@ -36,6 +36,7 @@ export function ScenariosScreen(props: Props) {
   const [chosen, setChosen] = useState<string>();
   const [fresh, setFresh] = useState<ScenarioView>();
   const [creating, setCreating] = useState(false);
+  const [filter, setFilter] = useState("");
 
   const rows = list.data ?? [];
   // A file just saved is chosen before the list knows it.
@@ -90,21 +91,48 @@ export function ScenariosScreen(props: Props) {
     );
   }
 
+  const needle = filter.trim().toLowerCase();
+  const shownRows = needle
+    ? rows.filter((s) => `${s.name} ${s.id}`.toLowerCase().includes(needle))
+    : rows;
   const sidebar = (
     <div className="flex min-h-0 flex-1 flex-col bg-sunken">
       {newButton}
-      <ul className="min-h-0 flex-1 overflow-auto">
-        {rows.map((s) => (
-          <ListRow key={keyOf(s)} current={keyOf(s) === key} onClick={() => select(keyOf(s))}>
-            <span className="font-semibold">{s.name || s.id}</span>
-            <StatusBadge status={s.draft ? "draft" : s.approved ? "approved" : "needs_approval"} />
-            <span className="break-all font-mono text-muted text-xs">
-              <Breakable text={s.file} />
+      <div className="flex flex-col gap-1 border-line border-b px-2 pb-2">
+        <TextInput
+          type="search"
+          aria-label={messages.editor.filter}
+          placeholder={messages.editor.filter}
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+        />
+        <p role="status" className="text-muted text-xs">
+          {messages.editor.total(shownRows.length, rows.length)}
+        </p>
+      </div>
+      <WindowedList
+        label={m.list}
+        items={shownRows}
+        keyOf={keyOf}
+        current={key}
+        onSelect={select}
+        rowRem={4.75}
+      >
+        {(s) => (
+          <>
+            <span className="w-full truncate font-semibold" title={s.name}>
+              {s.name || s.id}
             </span>
-            {s.problem && <span className="text-warning text-xs">{s.problem}</span>}
-          </ListRow>
-        ))}
-      </ul>
+            <StatusBadge status={s.draft ? "draft" : s.approved ? "approved" : "needs_approval"} />
+            <span
+              className={`w-full truncate font-mono text-xs ${s.problem ? "text-warning" : "text-muted"}`}
+              title={s.problem || s.file}
+            >
+              {s.problem || s.file.split(/[\\/]/).pop()}
+            </span>
+          </>
+        )}
+      </WindowedList>
     </div>
   );
 
