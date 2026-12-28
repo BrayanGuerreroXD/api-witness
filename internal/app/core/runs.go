@@ -82,10 +82,15 @@ func (s *Service) PlanRun(ctx context.Context, req app.PlanRunRequest) (app.RunP
 	if err != nil {
 		return app.RunPlan{}, err
 	}
+	return planOf(r, req.Environment), nil
+}
+
+// planOf is what a run of r in an environment would send.
+func planOf(r runnable, environment string) app.RunPlan {
 	sc := r.file.Document.Scenario
 	plan := app.RunPlan{
 		ScenarioID: sc.ID, ScenarioName: sc.Name, ScenarioHash: r.file.Hash,
-		Environment: req.Environment, BaseURL: redact.New().URL(r.env.BaseURL),
+		Environment: environment, BaseURL: redact.New().URL(r.env.BaseURL),
 		AllowUnattended: r.env.AllowUnattended,
 		Requests:        planned(r.env.BaseURL, sc),
 	}
@@ -94,7 +99,7 @@ func (s *Service) PlanRun(ctx context.Context, req app.PlanRunRequest) (app.RunP
 			plan.Unproven = append(plan.Unproven, label)
 		}
 	}
-	return plan, nil
+	return plan
 }
 
 // annotator gives the runner the labels of the validation.
@@ -124,6 +129,13 @@ func (a annotator) Annotate(step scenario.Step, index int) (knowledge.Label, []k
 // Run executes a scenario on an explicit user action. The first progress event
 // carries the run id, which CancelRun takes.
 func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.ProgressFunc) (app.RunView, error) {
+	return s.run(ctx, req, progress, nil)
+}
+
+// run is Run with a last check, when claim is set, on what is about to be sent.
+func (s *Service) run(ctx context.Context, req app.RunRequest, progress app.ProgressFunc,
+	claim func(runnable) error,
+) (app.RunView, error) {
 	var none app.RunView
 	r, err := s.runnable(ctx, req.ProjectID, req.ScenarioID, req.Environment)
 	if err != nil {
@@ -137,6 +149,11 @@ func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.Prog
 		return none, failure(app.CodeBlockedByPolicy,
 			"environment "+req.Environment+" does not allow unattended runs",
 			"confirm the run on a terminal, or set allow_unattended for the environment")
+	}
+	if claim != nil {
+		if err := claim(r); err != nil {
+			return none, err
+		}
 	}
 	sc := r.file.Document.Scenario
 	// Only the variables the environment declares are reachable: the process
