@@ -46,17 +46,28 @@ func (b *builder) mapped(step string, ref scenario.Ref) string {
 	return "{{" + ref.Name + "}}"
 }
 
+// Prefixes of the variables that hold an encoded copy of a value.
+const (
+	asIs     = ""
+	inString = "aw.esc." // inside a JSON string
+	inURL    = "aw.url." // in a path, a query or a form
+)
+
 // text rewrites the references in s. escape is applied to the literal parts and
-// inString is true when the result lands inside a JSON string.
-func (b *builder) text(step, s string, escape func(string) string, inString bool) string {
+// form says how the value of a variable is encoded.
+func (b *builder) text(step, s string, escape func(string) string, form string) string {
 	var out strings.Builder
 	last := 0
 	for _, m := range reference.FindAllStringIndex(s, -1) {
 		ref := scenario.References(s[m[0]:m[1]])[0]
 		out.WriteString(escape(s[last:m[0]]))
-		if inString && ref.Kind == scenario.RefVariable {
-			out.WriteString("{{aw.esc." + ref.Name + "}}")
-		} else {
+		switch {
+		case form != asIs && ref.Kind == scenario.RefVariable:
+			out.WriteString("{{" + form + ref.Name + "}}")
+		case form == inURL && ref.Kind == scenario.RefEnv:
+			b.mapped(step, ref) // declares the environment variable
+			out.WriteString("{{" + form + "env." + ref.Name + "}}")
+		default:
 			out.WriteString(b.mapped(step, ref))
 		}
 		last = m[1]
@@ -124,7 +135,7 @@ func (b *builder) jsonString(step, s string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return b.text(step, quoted, keep, true), nil
+	return b.text(step, quoted, keep, inString), nil
 }
 
 // jsonText encodes one value without HTML escaping.

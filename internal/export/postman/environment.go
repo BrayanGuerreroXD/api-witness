@@ -21,6 +21,17 @@ func secretField(key, variable string) AuthField {
 	return AuthField{Key: key, Value: "{{" + variable + "}}", Type: "string"}
 }
 
+// authNames returns the header or query parameter that authentication sets.
+func authNames(a config.Auth) (header, query string) {
+	switch a.Type {
+	case config.AuthBearer, config.AuthBasic:
+		return "Authorization", ""
+	case config.AuthAPIKey:
+		return a.Header, a.Query
+	}
+	return "", ""
+}
+
 // auth returns the collection authentication of an environment, or nil.
 func auth(a config.Auth) *Auth {
 	switch a.Type {

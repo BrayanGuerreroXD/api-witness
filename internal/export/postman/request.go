@@ -28,33 +28,58 @@ func (b *builder) request(step scenario.Step) (Request, error) {
 	}
 	out := Request{Method: method, URL: address, Header: []Header{}, Description: b.describe(step)}
 
-	hasType := false
+	authHeader, _ := authNames(b.in.Environment.Auth)
+	contentType := ""
 	for _, name := range slices.Sorted(maps.Keys(step.Request.Headers)) {
 		value := step.Request.Headers[name]
 		lower := strings.ToLower(name)
-		hasType = hasType || lower == "content-type"
+		if authHeader != "" && lower == strings.ToLower(authHeader) {
+			b.note(step.ID, "header "+name, "the authentication of the environment replaces it, as in a run")
+			continue
+		}
+		if lower == "content-type" {
+			contentType = strings.ToLower(value)
+		}
 		if slices.Contains(sensitiveHeaders, lower) && len(scenario.References(value)) == 0 {
 			b.note(step.ID, "header "+name, "a literal credential is not exported; the value is empty")
 			value = ""
 		}
-		if lower == "authorization" {
-			out.Auth = &Auth{Type: "noauth"}
-		}
-		out.Header = append(out.Header, Header{Key: name, Value: b.text(step.ID, value, keep, false)})
+		out.Header = append(out.Header, Header{Key: name, Value: b.text(step.ID, value, keep, asIs)})
 	}
 
 	if step.Request.Body == nil {
 		return out, nil
 	}
-	raw, err := b.jsonBody(step.ID, step.Request.Body, "")
-	if err != nil {
+	if out.Body, err = b.body(step.ID, step.Request.Body, contentType); err != nil {
 		return Request{}, err
 	}
-	out.Body = &Body{Mode: "raw", Raw: raw, Options: map[string]any{"raw": map[string]string{"language": "json"}}}
-	if !hasType {
+	if contentType == "" {
 		out.Header = append(out.Header, Header{Key: "Content-Type", Value: "application/json"})
 	}
 	return out, nil
+}
+
+// body encodes a request body the way the runner does for its content type.
+func (b *builder) body(step string, value any, contentType string) (*Body, error) {
+	if s, ok := value.(string); ok && contentType != "" && !strings.Contains(contentType, "json") {
+		return &Body{Mode: "raw", Raw: b.text(step, s, keep, asIs)}, nil
+	}
+	if fields, ok := value.(map[string]any); ok && strings.HasPrefix(contentType, "application/x-www-form-urlencoded") {
+		var pairs []string
+		for _, name := range slices.Sorted(maps.Keys(fields)) {
+			text, err := plain(fields[name])
+			if err != nil {
+				return nil, err
+			}
+			pairs = append(pairs, url.QueryEscape(name)+"="+b.text(step, text, url.QueryEscape, inURL))
+		}
+		return &Body{Mode: "raw", Raw: strings.Join(pairs, "&")}, nil
+	}
+	raw, err := b.jsonBody(step, value, "")
+	if err != nil {
+		return nil, err
+	}
+	return &Body{Mode: "raw", Raw: raw, Options: map[string]any{"raw": map[string]string{"language": "json"}}}, nil
 }
 
 // address builds the URL from the operation path and the request values.
@@ -71,24 +96,32 @@ func (b *builder) address(step scenario.Step, path string) (string, error) {
 		if err != nil {
 			missing = err
 		}
-		return b.text(step.ID, text, url.PathEscape, false)
+		return b.text(step.ID, text, url.PathEscape, inURL)
 	})
 	if missing != nil {
 		return "", missing
 	}
 
 	var query []string
+	_, authQuery := authNames(b.in.Environment.Auth)
 	for _, name := range slices.Sorted(maps.Keys(step.Request.Query)) {
+		if name == authQuery {
+			b.note(step.ID, "query "+name, "the authentication of the environment replaces it, as in a run")
+			continue
+		}
 		values, isList := step.Request.Query[name].([]any)
 		if !isList {
 			values = []any{step.Request.Query[name]}
 		}
 		for _, value := range values {
+			if value == nil {
+				continue // a run sends nothing for it
+			}
 			text, err := plain(value)
 			if err != nil {
 				return "", err
 			}
-			query = append(query, url.QueryEscape(name)+"="+b.text(step.ID, text, url.QueryEscape, false))
+			query = append(query, url.QueryEscape(name)+"="+b.text(step.ID, text, url.QueryEscape, inURL))
 		}
 	}
 	address := "{{" + varBaseURL + "}}" + path
