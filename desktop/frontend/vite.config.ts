@@ -29,5 +29,6 @@ export default defineConfig({
     // One worker per core leaves some without an answer on a busy machine.
     maxWorkers: 4,
     include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./src/test/setup.ts"],
   },
 });
