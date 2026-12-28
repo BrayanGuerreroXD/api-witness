@@ -14,8 +14,28 @@ type dependency struct {
 	token     syntax.Node // of @Inject
 }
 
+type fieldKey struct {
+	class *class
+	name  string
+}
+
+type fieldOf struct {
+	dependency dependency
+	found      bool
+}
+
 // dependency finds an injected field of a class or of its parents.
 func (a *analysis) dependency(c *class, name string) (dependency, bool) {
+	key := fieldKey{c, name}
+	out, ok := a.fieldMemo[key]
+	if !ok {
+		out.dependency, out.found = a.findDependency(c, name)
+		a.fieldMemo[key] = out
+	}
+	return out.dependency, out.found
+}
+
+func (a *analysis) findDependency(c *class, name string) (dependency, bool) {
 	for _, t := range a.lineage(c) {
 		for _, m := range a.members(t, "method_definition", "public_field_definition") {
 			if m.node.Kind() == "public_field_definition" {

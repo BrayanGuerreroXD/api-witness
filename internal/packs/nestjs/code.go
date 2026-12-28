@@ -105,11 +105,17 @@ func (a *analysis) resolve(file, name string) *class {
 	if i := strings.IndexByte(name, '<'); i >= 0 {
 		name = name[:i]
 	}
-	s, ok := a.idx.Resolve(file, strings.TrimSpace(name))
-	if !ok || s.Kind != reader.KindClass && s.Kind != reader.KindInterface {
-		return nil
+	key := file + "\x00" + strings.TrimSpace(name)
+	if c, ok := a.classMemo[key]; ok {
+		return c
 	}
-	return a.classes[classKey(s.File, s.Node)]
+	var out *class
+	s, ok := a.idx.Resolve(file, strings.TrimSpace(name))
+	if ok && (s.Kind == reader.KindClass || s.Kind == reader.KindInterface) {
+		out = a.classes[classKey(s.File, s.Node)]
+	}
+	a.classMemo[key] = out
+	return out
 }
 
 // super returns the expression a class extends.
@@ -137,6 +143,10 @@ func (a *analysis) lineage(c *class) []*class {
 
 // members returns the methods or fields declared in a class.
 func (a *analysis) members(c *class, kinds ...string) []member {
+	key := classKey(c.file, c.node) + " " + strings.Join(kinds, ",")
+	if out, ok := a.memberMemo[key]; ok {
+		return out
+	}
 	var out []member
 	var pending []syntax.Node
 	body := c.node.Field("body")
@@ -157,6 +167,7 @@ func (a *analysis) members(c *class, kinds ...string) []member {
 		}
 		pending = nil
 	}
+	a.memberMemo[key] = out
 	return out
 }
 

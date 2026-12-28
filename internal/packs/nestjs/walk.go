@@ -15,6 +15,7 @@ type walk struct {
 	operation string
 	thrown    []thrown
 	visited   map[string]bool
+	read      int // bodies read
 }
 
 // frame is the function being read.
@@ -48,35 +49,82 @@ func (w *walk) body(body syntax.Node, f frame) {
 		return
 	}
 	w.visited[key] = true
-	f.locals = localsOf(body)
-	w.node(body, f)
+	if w.read >= maxBodiesPerOperation || w.a.calls >= maxCalls {
+		w.a.limited("calls", limitedCalls, w.operation,
+			w.a.ref(f.file, body, f.symbol))
+		return
+	}
+	w.read++
+	read := w.a.readBody(f.file, body)
+	f.locals = read.locals
+	for _, s := range read.sites {
+		w.site(s, f)
+	}
 }
 
-func (w *walk) node(n syntax.Node, f frame) {
-	switch n.Kind() {
-	case "try_statement":
-		handler := n.Field("handler")
-		inner := f
-		inner.swallowed = f.swallowed || !handler.IsZero() && !rethrows(handler)
-		if inner.swallowed && !f.swallowed && handsOn(handler) {
-			w.a.unsupported(f.symbol, "A catch clause hands the error to a function; what the request then answers is not read.",
-				w.operation, w.a.ref(f.file, handler, f.symbol))
-		}
-		w.node(n.Field("body"), inner)
-		if !handler.IsZero() {
-			w.node(handler, f)
-		}
-		if finally := n.Field("finalizer"); !finally.IsZero() {
-			w.node(finally, f)
-		}
-		return
-	case "new_expression":
-		w.creation(n, f)
-	case "call_expression":
-		w.invocation(n, f)
+// bodySite is a place of a body that matters to a walk.
+type bodySite struct {
+	node      syntax.Node
+	swallowed bool // a catch clause around it keeps what it throws
+	handler   bool // a catch clause that hands its error to a function
+}
+
+type bodyRead struct {
+	locals map[string]syntax.Node
+	sites  []bodySite
+}
+
+// readBody lists the sites of a body, once: every walk reads the same tree.
+func (a *analysis) readBody(file string, body syntax.Node) bodyRead {
+	key := classKey(file, body)
+	if out, ok := a.bodyMemo[key]; ok {
+		return out
 	}
-	for _, c := range n.NamedChildren() {
-		w.node(c, f)
+	out := bodyRead{locals: localsOf(body)}
+	var scan func(n syntax.Node, swallowed bool)
+	scan = func(n syntax.Node, swallowed bool) {
+		switch n.Kind() {
+		case "try_statement":
+			handler := n.Field("handler")
+			inner := swallowed || !handler.IsZero() && !rethrows(handler)
+			if inner && !swallowed && handsOn(handler) {
+				out.sites = append(out.sites, bodySite{node: handler, handler: true})
+			}
+			scan(n.Field("body"), inner)
+			if !handler.IsZero() {
+				scan(handler, swallowed)
+			}
+			if finally := n.Field("finalizer"); !finally.IsZero() {
+				scan(finally, swallowed)
+			}
+			return
+		case "new_expression", "call_expression":
+			out.sites = append(out.sites, bodySite{node: n, swallowed: swallowed})
+		}
+		for _, c := range n.NamedChildren() {
+			scan(c, swallowed)
+		}
+	}
+	scan(body, false)
+	a.bodyMemo[key] = out
+	return out
+}
+
+func (w *walk) site(s bodySite, f frame) {
+	f.swallowed = f.swallowed || s.swallowed
+	switch {
+	case s.handler:
+		if !f.swallowed {
+			w.a.unsupported(f.symbol, "A catch clause hands the error to a function; what the request then answers is not read.",
+				w.operation, w.a.ref(f.file, s.node, f.symbol))
+		}
+	case s.node.Kind() == "new_expression":
+		w.creation(s.node, f)
+	case w.a.calls >= maxCalls:
+		w.a.limited("calls", limitedCalls, w.operation, w.a.ref(f.file, s.node, f.symbol))
+	default:
+		w.a.calls++
+		w.invocation(s.node, f)
 	}
 }
 

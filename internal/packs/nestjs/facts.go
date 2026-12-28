@@ -30,6 +30,19 @@ type analysis struct {
 	configs        []configSource
 	schemaDefaults map[string]configSource // by key
 
+	// what is computed once
+	memberMemo map[string][]member
+	classMemo  map[string]*class // by file and name
+	propMemo   map[string][]prop // by class and type arguments
+	aliasMemo  map[string]*rtype
+	guardMemo  map[*class]guardReads
+	refMemo    map[refKey]knowledge.SourceRef
+	bodyMemo   map[string]bodyRead
+	fieldMemo  map[fieldKey]fieldOf
+
+	// see the budgets
+	calls, entries, choices, schemas, steps int
+
 	facts   []knowledge.Fact
 	seen    map[string]bool // ids of derived facts and names of schemas
 	gaps    map[gapKey]*knowledge.Gap
@@ -47,14 +60,24 @@ func newAnalysis(idx *reader.Index, rules []packs.Rule, fws []knowledge.Framewor
 		classes: map[string]*class{}, names: map[string][]string{}, claimed: map[string]int{},
 		seen: map[string]bool{}, gaps: map[gapKey]*knowledge.Gap{},
 		schemaDefaults: map[string]configSource{},
+		memberMemo:     map[string][]member{}, classMemo: map[string]*class{}, propMemo: map[string][]prop{},
+		aliasMemo: map[string]*rtype{}, guardMemo: map[*class]guardReads{},
+		refMemo:  map[refKey]knowledge.SourceRef{},
+		bodyMemo: map[string]bodyRead{}, fieldMemo: map[fieldKey]fieldOf{},
 	}
 }
 
-func (a *analysis) enter(number int, app *application) { a.number, a.app = number, app }
+func (a *analysis) enter(number int, app *application) {
+	a.number, a.app, a.entries, a.choices = number, app, 0, 0
+}
 
 // ref cites the lines of a node.
 func (a *analysis) ref(file string, n syntax.Node, symbol string) knowledge.SourceRef {
-	return a.idx.Ref(file, n, symbol)
+	if n.IsZero() {
+		return knowledge.SourceRef{}
+	}
+	r := n.Range()
+	return a.lines(file, r.StartLine, r.EndLine, symbol)
 }
 
 // span cites the lines from the start of one node to the start of another.
@@ -62,7 +85,24 @@ func (a *analysis) span(file string, from, to syntax.Node, symbol string) knowle
 	if from.IsZero() || to.IsZero() {
 		return knowledge.SourceRef{}
 	}
-	return a.idx.RefLines(file, from.Range().StartLine, to.Range().StartLine, symbol)
+	return a.lines(file, from.Range().StartLine, to.Range().StartLine, symbol)
+}
+
+// lines cites lines of a file. Each citation is made once: it hashes a snippet
+// that is cut out of the whole file.
+func (a *analysis) lines(file string, start, end int, symbol string) knowledge.SourceRef {
+	key := refKey{file, symbol, start, end}
+	out, ok := a.refMemo[key]
+	if !ok {
+		out = a.idx.RefLines(file, start, end, symbol)
+		a.refMemo[key] = out
+	}
+	return out
+}
+
+type refKey struct {
+	file, symbol string
+	start, end   int
 }
 
 func sourceEvidence(ref knowledge.SourceRef, parts ...knowledge.SourceRef) knowledge.Evidence {
