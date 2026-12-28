@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/rand"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -44,6 +46,11 @@ func (s *Service) runnable(ctx context.Context, projectID, scenarioID, environme
 	file, report, err := w.valid(ctx, scenarioID)
 	if err != nil {
 		return none, err
+	}
+	declared := slices.Collect(maps.Keys(env.Vars))
+	for _, issue := range file.Document.CheckEnvironment(environment, declared) {
+		return none, failure(app.CodeValidationFailed, fmt.Sprintf("line %d: %s", issue.Line, issue.Message),
+			"declare it with apiwitness env add --var name=value")
 	}
 	return runnable{w: w, file: file, report: report, env: env}, nil
 }
@@ -132,11 +139,16 @@ func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.Prog
 			"confirm the run on a terminal, or set allow_unattended for the environment")
 	}
 	sc := r.file.Document.Scenario
-	// Environments define no variables, and the process environment is never
-	// read: a scenario could send any of it to the target.
-	resolver := scenario.NewResolver(nil, s.opts.Now, rand.Reader)
+	// Only the variables the environment declares are reachable: the process
+	// environment is read only through a reference the user wrote there.
+	secrets := config.Secrets{Keyring: s.opts.Keyring, LookupEnv: s.lookupEnv}
+	values, err := runner.Variables(r.env, secrets, scenario.EnvNames(sc))
+	if err != nil {
+		return none, invalid(err.Error(), "check the variables of the environment")
+	}
+	resolver := scenario.NewResolver(values, s.opts.Now, rand.Reader)
 	if err := resolver.Define(sc.Vars); err != nil {
-		return none, invalid(err.Error(), "use generators or literal values under vars")
+		return none, invalid(err.Error(), "give the variable a value in the environment")
 	}
 	cfg, err := s.config()
 	if err != nil {
@@ -177,7 +189,7 @@ func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.Prog
 	}).Run(runCtx, runner.Input{
 		RunID: id, Scenario: sc, ScenarioHash: r.file.Hash,
 		EnvironmentName: req.Environment, Environment: r.env,
-		Secrets:  config.Secrets{Keyring: s.opts.Keyring, LookupEnv: s.lookupEnv},
+		Secrets:  secrets,
 		Resolver: resolver, Force: active.force,
 	})
 	if out.ID == "" {
