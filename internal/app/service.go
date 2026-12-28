@@ -53,7 +53,7 @@ type Scenarios interface {
 	// SaveScenario refuses a file that changed since it was read.
 	SaveScenario(ctx context.Context, req SaveScenarioRequest) (ScenarioView, error)
 	SaveScenarioDraft(ctx context.Context, req SaveDraftRequest) (ScenarioView, error)
-	ApproveDraft(ctx context.Context, req ScenarioRequest) (ScenarioView, error)
+	ApproveDraft(ctx context.Context, req ApproveDraftRequest) (ScenarioView, error)
 	RejectDraft(ctx context.Context, req ScenarioRequest) error
 	GetScenarioFolder(ctx context.Context, req ProjectRequest) (ScenarioFolder, error)
 	SetScenarioFolder(ctx context.Context, req SetScenarioFolderRequest) (ScenarioFolder, error)

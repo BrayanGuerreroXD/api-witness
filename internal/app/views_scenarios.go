@@ -14,6 +14,15 @@ type ScenarioRequest struct {
 	Draft      bool   `json:"draft,omitempty"`
 }
 
+// ApproveDraftRequest approves the content a person read.
+type ApproveDraftRequest struct {
+	ProjectID  string `json:"project_id"`
+	ScenarioID string `json:"scenario_id"`
+	// Hash is that of the file as it was shown (ScenarioView.Hash). A file
+	// that differs by now is not approved.
+	Hash string `json:"hash"`
+}
+
 // ScenarioSummary is one row of the scenario list.
 type ScenarioSummary struct {
 	ID        string `json:"id"`

@@ -58,26 +58,29 @@ func (s *Service) SaveScenarioDraft(ctx context.Context, req app.SaveDraftReques
 }
 
 // ApproveDraft moves a draft among the scenarios and stores the hash of its
-// content (SC-17).
-func (s *Service) ApproveDraft(ctx context.Context, req app.ScenarioRequest) (app.ScenarioView, error) {
+// content (SC-17). The request names the content the person read, so that an
+// edit made in between is never approved unseen.
+func (s *Service) ApproveDraft(ctx context.Context, req app.ApproveDraftRequest) (app.ScenarioView, error) {
 	var none app.ScenarioView
+	if req.Hash == "" {
+		return none, invalid("the approval does not say what was read", "read the draft and send its hash")
+	}
 	w, err := s.workspace(ctx, req.ProjectID)
 	if err != nil {
 		return none, err
 	}
-	draft, err := w.store.Read(ctx, req.ScenarioID, true)
-	if err != nil {
+	if _, err := w.store.Read(ctx, req.ScenarioID, true); err != nil {
 		// An edited agent scenario is approved again where it is (SC-18).
 		return s.approveAgain(ctx, w, req, err)
 	}
-	approved, err := w.store.Approve(ctx, req.ScenarioID, draft.Hash)
+	approved, err := w.store.Approve(ctx, req.ScenarioID, req.Hash)
 	if err != nil {
 		return none, wrap(err)
 	}
 	return s.recordApproval(ctx, w, req.ProjectID, approved)
 }
 
-func (s *Service) approveAgain(ctx context.Context, w workspace, req app.ScenarioRequest, cause error) (app.ScenarioView, error) {
+func (s *Service) approveAgain(ctx context.Context, w workspace, req app.ApproveDraftRequest, cause error) (app.ScenarioView, error) {
 	f, err := w.store.Read(ctx, req.ScenarioID, false)
 	if err != nil || f.Problem != nil {
 		return app.ScenarioView{}, wrap(cause)
@@ -85,6 +88,10 @@ func (s *Service) approveAgain(ctx context.Context, w workspace, req app.Scenari
 	summary, err := w.summary(ctx, f)
 	if err != nil || summary.Approved {
 		return app.ScenarioView{}, wrap(cause)
+	}
+	if f.Hash != req.Hash {
+		return app.ScenarioView{}, failure(app.CodeConflict, "the scenario changed since it was read",
+			"read it again before approving it")
 	}
 	return s.recordApproval(ctx, w, req.ProjectID, f)
 }
