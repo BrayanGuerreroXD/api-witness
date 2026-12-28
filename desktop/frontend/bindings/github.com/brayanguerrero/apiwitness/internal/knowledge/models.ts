@@ -188,6 +188,55 @@ export class Framework {
 }
 
 /**
+ * Gap records something that was found but not resolved.
+ */
+export class Gap {
+    "id": string;
+    "reason": GapReason;
+    "operation"?: string;
+    "symbol"?: string;
+    "message": string;
+    "source"?: SourceRef;
+    "candidates"?: SourceRef[];
+    "blocks"?: string[];
+
+    /** Creates a new Gap instance. */
+    constructor($$source: Partial<Gap> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("reason" in $$source)) {
+            this["reason"] = GapReason.$zero;
+        }
+        if (!("message" in $$source)) {
+            this["message"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Gap instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Gap {
+        const $$createField5_0 = $$createType0;
+        const $$createField6_0 = $$createType2;
+        const $$createField7_0 = $$createType9;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("source" in $$parsedSource) {
+            $$parsedSource["source"] = $$createField5_0($$parsedSource["source"]);
+        }
+        if ("candidates" in $$parsedSource) {
+            $$parsedSource["candidates"] = $$createField6_0($$parsedSource["candidates"]);
+        }
+        if ("blocks" in $$parsedSource) {
+            $$parsedSource["blocks"] = $$createField7_0($$parsedSource["blocks"]);
+        }
+        return new Gap($$parsedSource as Partial<Gap>);
+    }
+}
+
+/**
  * GapReason says why something could not be resolved.
  */
 export enum GapReason {
