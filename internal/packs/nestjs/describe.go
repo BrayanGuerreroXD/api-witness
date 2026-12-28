@@ -25,5 +25,6 @@ func (a *analysis) describe(r route, id, path string) {
 	in := a.params(r, id, path)
 	w := a.newWalk(id)
 	w.method(r.method, r.controller.class, 0, false, knowledge.SourceRef{})
+	w.finish()
 	a.outcomes(r, id, in, w)
 }
