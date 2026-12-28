@@ -35,20 +35,26 @@ type binary struct {
 	description string
 	ldflags     string
 	tags        string
-	readme      string // the README.txt of its zip
-	archive     string // the name of its zip, without the version
 }
 
-func binaries() []binary {
-	return []binary{
-		{
-			pkg: "desktop", file: "ApiWitness.exe", description: "ApiWitness",
-			ldflags: "-H windowsgui", tags: "production", readme: appReadme, archive: "ApiWitness",
-		},
-		{
-			pkg: "cmd/apiwitness", file: cliName + ".exe", description: "ApiWitness command line and MCP server",
-			readme: cliReadme, archive: "apiwitness-cli",
-		},
+var (
+	desktopApp = binary{
+		pkg: "desktop", file: "ApiWitness.exe", description: "ApiWitness",
+		ldflags: "-H windowsgui", tags: "production",
+	}
+	commandLine = binary{
+		pkg: "cmd/apiwitness", file: cliName + ".exe", description: "ApiWitness command line and MCP server",
+	}
+)
+
+// downloads are the names of the files people take, which carry the version.
+type downloads struct{ app, windows, linux string }
+
+func names(version string) downloads {
+	return downloads{
+		app:     "ApiWitness_" + version + "_windows_x64.exe",
+		windows: "apiwitness-cli_" + version + "_windows_x64.zip",
+		linux:   "apiwitness-cli_" + version + "_linux_x64.tar.gz",
 	}
 }
 
@@ -78,31 +84,53 @@ func (r *release) build(ctx context.Context) error {
 			return err
 		}
 	}
-	var artifacts []string
-	for _, b := range binaries() {
-		stage := filepath.Join(dist, "stage-"+b.archive)
-		if err := r.compile(ctx, b, stage); err != nil {
-			return err
-		}
-		if err := r.documents(ctx, stage, "windows/amd64", readme(b.readme, r.opts.version)); err != nil {
-			return err
-		}
-		name := fmt.Sprintf("%s-%s-windows-amd64.zip", b.archive, r.opts.version)
-		if err := writeZip(filepath.Join(dist, name), stage, r.stamp); err != nil {
-			return err
-		}
-		artifacts = append(artifacts, name)
-	}
-	linux := fmt.Sprintf("apiwitness-cli-%s-linux-amd64", r.opts.version)
-	if err := r.linuxArchive(ctx, dist, linux); err != nil {
+	files := names(r.opts.version)
+	if err := r.app(ctx, dist, files.app); err != nil {
 		return err
 	}
-	artifacts = append(artifacts, linux+".tar.gz")
-	if err := writeSums(dist, artifacts); err != nil {
+	if err := r.windowsArchive(ctx, dist, files.windows); err != nil {
+		return err
+	}
+	if err := r.linuxArchive(ctx, dist, files.linux); err != nil {
+		return err
+	}
+	// The app is one bare file, so the notices of what it links lie beside it.
+	const notices = noticesName + ".txt"
+	if err := r.notices(ctx, "windows/amd64", filepath.Join(dist, notices)); err != nil {
+		return err
+	}
+	if err := writeSums(dist, []string{files.app, files.windows, files.linux, notices}); err != nil {
+		return err
+	}
+	if err := r.notes(dist, files); err != nil {
 		return err
 	}
 	fmt.Fprintf(r.log, "release %s (%s) written to %s\n", r.opts.version, r.commit, dist)
 	return nil
+}
+
+// app builds the desktop program into dist/name.
+func (r *release) app(ctx context.Context, dist, name string) error {
+	stage := filepath.Join(dist, "stage-app")
+	if err := r.compile(ctx, desktopApp, stage); err != nil {
+		return err
+	}
+	if err := os.Rename(filepath.Join(stage, desktopApp.file), filepath.Join(dist, name)); err != nil {
+		return fmt.Errorf("name the app: %w", err)
+	}
+	return nil
+}
+
+// windowsArchive packs the command line with its documents into dist/name.
+func (r *release) windowsArchive(ctx context.Context, dist, name string) error {
+	stage := filepath.Join(dist, "stage-cli")
+	if err := r.compile(ctx, commandLine, stage); err != nil {
+		return err
+	}
+	if err := r.documents(ctx, stage, "windows/amd64", readme(cliReadme, r.opts.version)); err != nil {
+		return err
+	}
+	return writeZip(filepath.Join(dist, name), stage, r.stamp)
 }
 
 // step runs a command and names it in the log and in its error.
@@ -202,11 +230,17 @@ func (r *release) ldflags() string {
 	return fmt.Sprintf("-s -w -X %[1]s.Version=%[2]s -X %[1]s.Commit=%[3]s", versionSymbols(), r.opts.version, r.commit)
 }
 
+// notices writes the third-party notices of what one platform links.
+func (r *release) notices(ctx context.Context, platform, out string) error {
+	_, err := r.step(ctx, command{dir: r.root, name: "go", args: []string{
+		"run", "./internal/devtools/licenses", "-platforms", platform, "-notices", out,
+	}})
+	return err
+}
+
 // documents adds the licence, the third-party notices and the README.
 func (r *release) documents(ctx context.Context, stage, platform, readmeFile string) error {
-	if _, err := r.step(ctx, command{dir: r.root, name: "go", args: []string{
-		"run", "./internal/devtools/licenses", "-platforms", platform, "-notices", filepath.Join(stage, noticesName),
-	}}); err != nil {
+	if err := r.notices(ctx, platform, filepath.Join(stage, noticesName)); err != nil {
 		return err
 	}
 	licence, err := os.ReadFile(filepath.Join(r.root, "LICENSE"))

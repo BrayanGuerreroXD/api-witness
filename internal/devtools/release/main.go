@@ -1,6 +1,7 @@
-// Command release builds a release of ApiWitness into dist/: the Windows app in
-// a zip, the command line for Windows in a zip and for Linux in an archive, and
-// SHA256SUMS. Run it from the repository root:
+// Command release builds a release of ApiWitness into dist/: the Windows app as
+// one .exe, the command line for Windows in a zip and for Linux in an archive,
+// the third-party notices, SHA256SUMS and the text of the release page. Run it
+// from the repository root:
 //
 //	go run ./internal/devtools/release -version 0.1.0
 package main

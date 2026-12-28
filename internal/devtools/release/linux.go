@@ -38,7 +38,7 @@ Licence: LICENSE. Third-party software: THIRD_PARTY_NOTICES.
 `
 
 // linuxArchive builds the Linux CLI and packs it with its documents into
-// dist/name.tar.gz.
+// dist/name, under a folder of that name.
 func (r *release) linuxArchive(ctx context.Context, dist, name string) error {
 	stage := filepath.Join(dist, "stage-linux")
 	if err := os.MkdirAll(stage, 0o750); err != nil {
@@ -58,7 +58,7 @@ func (r *release) linuxArchive(ctx context.Context, dist, name string) error {
 	if err := r.documents(ctx, stage, "linux/amd64", text); err != nil {
 		return err
 	}
-	return writeTarGz(filepath.Join(dist, name+".tar.gz"), stage, name, r.stamp)
+	return writeTarGz(filepath.Join(dist, name), stage, strings.TrimSuffix(name, ".tar.gz"), r.stamp)
 }
 
 // writeTarGz packs the files of dir under the folder root, in name order, with
