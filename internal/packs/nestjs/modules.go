@@ -11,6 +11,7 @@ import (
 type provider struct {
 	class  *class // nil when a value or a factory provides it
 	opaque bool
+	choice bool // depends on a condition
 	ref    knowledge.SourceRef
 }
 
@@ -22,6 +23,7 @@ type graph struct {
 	moduleOf    map[*class]*class   // controller to its module
 	dynamic     map[*class][]dynamicModule
 	visited     map[*class]bool
+	chosen      []choiceOf
 	open        bool // some registrations cannot be read
 	// pipes and the like registered through APP_ tokens
 	pipes, filters, guards, interceptors []component
@@ -69,23 +71,40 @@ func (a *analysis) registrations(m *class, file string, object syntax.Node, dept
 		if n.IsZero() {
 			continue
 		}
-		a.elements(file, n, depth, func(at string, e syntax.Node) {
-			switch key {
-			case "imports":
-				a.imported(m, at, e, depth)
-			case "controllers":
-				if c := a.resolve(at, e.Text()); c != nil {
-					if !slices.Contains(g.controllers, c) {
-						g.controllers = append(g.controllers, c)
-						g.moduleOf[c] = m
-					}
-				} else {
-					g.open = true
-				}
-			case "providers":
-				a.provide(at, e)
+		a.elements(file, n, depth, func(at string, e syntax.Node) { a.register(m, at, key, e, depth) })
+	}
+}
+
+// register reads one entry of the lists of a module.
+func (a *analysis) register(m *class, file, key string, e syntax.Node, depth int) {
+	g := a.graph
+	if depth > 4*maxDepth {
+		return
+	}
+	if sides := branches(e); sides != nil {
+		a.conditional(m, file, key, e, sides, depth)
+		return
+	}
+	if e.Kind() == "identifier" && a.resolve(file, e.Text()) == nil {
+		if at, v, ok := a.constant(file, e.Text()); ok && (branches(v) != nil || key != "providers") {
+			a.register(m, at, key, unwrap(v), depth+1)
+			return
+		}
+	}
+	switch key {
+	case "imports":
+		a.imported(file, e, depth)
+	case "controllers":
+		if c := a.resolve(file, e.Text()); c != nil {
+			if !slices.Contains(g.controllers, c) {
+				g.controllers = append(g.controllers, c)
+				g.moduleOf[c] = m
 			}
-		})
+		} else {
+			g.open = true
+		}
+	case "providers":
+		a.provide(file, e)
 	}
 }
 
@@ -96,6 +115,8 @@ func (a *analysis) elements(file string, n syntax.Node, depth int, fn func(strin
 		return
 	}
 	switch n.Kind() {
+	case "ternary_expression", "binary_expression":
+		fn(file, n)
 	case "array":
 		for _, c := range n.NamedChildren() {
 			if c.Kind() == "comment" {
@@ -119,21 +140,17 @@ func (a *analysis) elements(file string, n syntax.Node, depth int, fn func(strin
 }
 
 // imported follows one entry of "imports".
-func (a *analysis) imported(from *class, file string, e syntax.Node, depth int) {
+func (a *analysis) imported(file string, e syntax.Node, depth int) {
 	g := a.graph
 	switch e.Kind() {
 	case "identifier":
 		if c := a.resolve(file, e.Text()); c != nil {
 			a.module(c, depth+1)
 		} else if module, _ := a.origin(file, e.Text()); module == "" {
-			if at, v, ok := a.constant(file, e.Text()); ok {
-				a.imported(from, at, unwrap(v), depth+1)
-			} else {
-				g.open = true
-			}
+			g.open = true
 		}
 	case "call_expression":
-		fn := e.Field("function")
+		fn := callee(e)
 		if fn.Text() == "forwardRef" {
 			visit(e.Field("arguments"), func(n syntax.Node) bool {
 				if n.Kind() == "identifier" {

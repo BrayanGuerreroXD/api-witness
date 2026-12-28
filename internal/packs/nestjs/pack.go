@@ -52,6 +52,7 @@ func (Pack) Extract(ctx context.Context, idx *reader.Index, fws []knowledge.Fram
 		for _, g := range app.settingGaps {
 			a.gap(g.Reason, g.Symbol, g.Message, "", g.Source)
 		}
+		a.chosenGaps()
 		for _, c := range a.graph.controllers {
 			a.seen["registered "+classKey(c.file, c.node)] = true
 			a.controller(c)
