@@ -1,5 +1,5 @@
 /* Scenarios over the users API, as GetScenario would return them. */
-import type { ScenarioView } from "../api/types-scenarios";
+import type { ScenarioView } from "../api/types";
 
 const create = "POST /api/users";
 const remove = "DELETE /api/users/{id}";

@@ -1,10 +1,11 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { OperationSummary } from "../api/types";
 import { messages } from "../messages";
+import { useTextScale } from "../state/useTextScale";
 import { Method } from "./Method";
 
-/** Rows have one height, so that only the visible ones need to exist. */
-export const rowHeight = 28;
+/** Rows have one height, in rem, so that only the visible ones need to exist. */
+const rowRem = 1.75;
 const overscan = 8;
 
 export type OperationRow = Pick<OperationSummary, "id" | "method" | "path"> & { gaps: number };
@@ -18,6 +19,7 @@ interface Props {
 /** A filterable, windowed list of operations driven by the keyboard. */
 export function OperationList({ operations, selected, onSelect }: Props) {
   const [filter, setFilter] = useState("");
+  const rowHeight = rowRem * 16 * useTextScale();
   const [top, setTop] = useState(0);
   const [height, setHeight] = useState(600);
   const list = useRef<HTMLDivElement>(null);
@@ -31,7 +33,8 @@ export function OperationList({ operations, selected, onSelect }: Props) {
   const indexes = Array.from({ length: Math.max(0, last - first) }, (_, i) => first + i);
   // The active row always exists, so that aria-activedescendant points at it.
   if (active >= 0 && (active < first || active >= last)) indexes.push(active);
-  const gaps = operations.reduce((n, o) => n + o.gaps, 0);
+  // One gap can affect several operations, so operations are counted, not gaps.
+  const gaps = operations.filter((o) => o.gaps > 0).length;
 
   useEffect(() => {
     const element = list.current;
@@ -51,7 +54,7 @@ export function OperationList({ operations, selected, onSelect }: Props) {
       element.scrollTop = y + rowHeight - element.clientHeight;
     }
     setTop(element.scrollTop);
-  }, [active]);
+  }, [active, rowHeight]);
 
   const move = (event: KeyboardEvent) => {
     const page = Math.max(1, Math.floor(height / rowHeight) - 1);

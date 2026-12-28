@@ -66,12 +66,16 @@ go build -o bin/apiwitness-desktop.exe -ldflags "-H windowsgui" ./desktop
 
 ## Package
 
-There is no installer yet. For a release executable, build the frontend, then:
+From the repository root:
 
 ```sh
-go build -tags production -trimpath -ldflags "-s -w -H windowsgui" -o bin/apiwitness-desktop.exe ./desktop
+go run ./internal/devtools/release -version 0.1.0
 ```
 
-Set the version by adding
-`-X github.com/brayanguerrero/apiwitness/internal/version.Version=<version>`
-to the linker flags.
+It builds the frontend and both binaries with their icon, version and manifest,
+and writes the zip and `SHA256SUMS` to `dist/`. With `-nsis <makensis>` it also
+builds the installer from `build/installer/`. A tree with uncommitted changes is
+refused unless `--allow-dirty` is given.
+
+The icon is drawn in `build/icon.svg`. After changing it, run
+`go run ./internal/devtools/icon` and commit `build/icon.ico`.

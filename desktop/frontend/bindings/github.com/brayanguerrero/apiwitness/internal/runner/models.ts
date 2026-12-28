@@ -5,6 +5,181 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as knowledge$0 from "../knowledge/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as scenario$0 from "../scenario/models.js";
+
+/**
+ * AssertionResult is the outcome of one assertion, with its label and evidence.
+ */
+export class AssertionResult {
+    "assertion": scenario$0.Assertion;
+    "passed": boolean;
+    "expected"?: string;
+    "received"?: string;
+    "label": knowledge$0.Label;
+
+    /**
+     * records of the cited fact
+     */
+    "evidence"?: knowledge$0.Evidence[];
+    "message"?: string;
+
+    /** Creates a new AssertionResult instance. */
+    constructor($$source: Partial<AssertionResult> = {}) {
+        if (!("assertion" in $$source)) {
+            this["assertion"] = null;
+        }
+        if (!("passed" in $$source)) {
+            this["passed"] = false;
+        }
+        if (!("label" in $$source)) {
+            this["label"] = knowledge$0.Label.$zero;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AssertionResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AssertionResult {
+        const $$createField5_0 = $$createType1;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("evidence" in $$parsedSource) {
+            $$parsedSource["evidence"] = $$createField5_0($$parsedSource["evidence"]);
+        }
+        return new AssertionResult($$parsedSource as Partial<AssertionResult>);
+    }
+}
+
+/**
+ * RecordedRequest is a request as sent.
+ */
+export class RecordedRequest {
+    "method": string;
+    "url": string;
+    "headers"?: { [_ in string]?: string[] };
+    "body"?: string;
+    "truncated"?: boolean;
+
+    /** Creates a new RecordedRequest instance. */
+    constructor($$source: Partial<RecordedRequest> = {}) {
+        if (!("method" in $$source)) {
+            this["method"] = "";
+        }
+        if (!("url" in $$source)) {
+            this["url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RecordedRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RecordedRequest {
+        const $$createField2_0 = $$createType3;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("headers" in $$parsedSource) {
+            $$parsedSource["headers"] = $$createField2_0($$parsedSource["headers"]);
+        }
+        return new RecordedRequest($$parsedSource as Partial<RecordedRequest>);
+    }
+}
+
+/**
+ * RecordedResponse is a response as received.
+ */
+export class RecordedResponse {
+    "status": number;
+    "headers"?: { [_ in string]?: string[] };
+    "body"?: string;
+
+    /**
+     * the body was cut at the size limit
+     */
+    "truncated"?: boolean;
+
+    /** Creates a new RecordedResponse instance. */
+    constructor($$source: Partial<RecordedResponse> = {}) {
+        if (!("status" in $$source)) {
+            this["status"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RecordedResponse instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RecordedResponse {
+        const $$createField1_0 = $$createType3;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("headers" in $$parsedSource) {
+            $$parsedSource["headers"] = $$createField1_0($$parsedSource["headers"]);
+        }
+        return new RecordedResponse($$parsedSource as Partial<RecordedResponse>);
+    }
+}
+
+/**
+ * Run is one execution of a scenario. It is stored only after masking.
+ */
+export class Run {
+    "id": string;
+    "scenario_id": string;
+    "scenario_hash": string;
+    "environment": string;
+    "base_url": string;
+    "state": RunState;
+    "started_at": string;
+    "finished_at"?: string;
+    "steps"?: StepResult[];
+
+    /** Creates a new Run instance. */
+    constructor($$source: Partial<Run> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+        if (!("scenario_hash" in $$source)) {
+            this["scenario_hash"] = "";
+        }
+        if (!("environment" in $$source)) {
+            this["environment"] = "";
+        }
+        if (!("base_url" in $$source)) {
+            this["base_url"] = "";
+        }
+        if (!("state" in $$source)) {
+            this["state"] = RunState.$zero;
+        }
+        if (!("started_at" in $$source)) {
+            this["started_at"] = "0001-01-01T00:00:00.000Z";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Run instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Run {
+        const $$createField8_0 = $$createType5;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("steps" in $$parsedSource) {
+            $$parsedSource["steps"] = $$createField8_0($$parsedSource["steps"]);
+        }
+        return new Run($$parsedSource as Partial<Run>);
+    }
+}
+
 /**
  * RunState summarises a whole run.
  */
@@ -24,6 +199,67 @@ export enum RunState {
     RunFailed = "failed",
     RunCancelled = "cancelled",
 };
+
+/**
+ * StepResult is what happened in one step.
+ */
+export class StepResult {
+    "step_id": string;
+    "operation": string;
+    "condition"?: knowledge$0.Condition;
+    "always"?: boolean;
+    "state": StepState;
+
+    /**
+     * diagnosis for a person
+     */
+    "message"?: string;
+    "started_at"?: string;
+    "duration_ms"?: number;
+    "request"?: RecordedRequest | null;
+    "response"?: RecordedResponse | null;
+    "assertions"?: AssertionResult[];
+    "extracted"?: { [_ in string]?: any };
+
+    /** Creates a new StepResult instance. */
+    constructor($$source: Partial<StepResult> = {}) {
+        if (!("step_id" in $$source)) {
+            this["step_id"] = "";
+        }
+        if (!("operation" in $$source)) {
+            this["operation"] = "";
+        }
+        if (!("state" in $$source)) {
+            this["state"] = StepState.$zero;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StepResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): StepResult {
+        const $$createField8_0 = $$createType7;
+        const $$createField9_0 = $$createType9;
+        const $$createField10_0 = $$createType11;
+        const $$createField11_0 = $$createType12;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("request" in $$parsedSource) {
+            $$parsedSource["request"] = $$createField8_0($$parsedSource["request"]);
+        }
+        if ("response" in $$parsedSource) {
+            $$parsedSource["response"] = $$createField9_0($$parsedSource["response"]);
+        }
+        if ("assertions" in $$parsedSource) {
+            $$parsedSource["assertions"] = $$createField10_0($$parsedSource["assertions"]);
+        }
+        if ("extracted" in $$parsedSource) {
+            $$parsedSource["extracted"] = $$createField11_0($$parsedSource["extracted"]);
+        }
+        return new StepResult($$parsedSource as Partial<StepResult>);
+    }
+}
 
 /**
  * StepState is how a step ended. Each step ends in exactly one.
@@ -47,3 +283,18 @@ export enum StepState {
     StateCancelled = "cancelled",
     StateRunnerError = "runner_error",
 };
+
+// Private type creation functions
+const $$createType0 = knowledge$0.Evidence.createFrom;
+const $$createType1 = $Create.Array($$createType0);
+const $$createType2 = $Create.Array($Create.Any);
+const $$createType3 = $Create.Map($Create.Any, $$createType2);
+const $$createType4 = StepResult.createFrom;
+const $$createType5 = $Create.Array($$createType4);
+const $$createType6 = RecordedRequest.createFrom;
+const $$createType7 = $Create.Nullable($$createType6);
+const $$createType8 = RecordedResponse.createFrom;
+const $$createType9 = $Create.Nullable($$createType8);
+const $$createType10 = AssertionResult.createFrom;
+const $$createType11 = $Create.Array($$createType10);
+const $$createType12 = $Create.Map($Create.Any, $Create.Any);

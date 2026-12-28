@@ -11,7 +11,7 @@ import {
   ShieldAlert,
   TriangleAlert,
 } from "lucide-react";
-import type { RunState, StepState } from "../api/types-scenarios";
+import type { RunState, StepState } from "../api/types";
 import { messages } from "../messages";
 
 export type Status = StepState | RunState | "draft" | "approved" | "needs_approval" | "pending";

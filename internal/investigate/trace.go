@@ -13,6 +13,7 @@ import (
 	"github.com/goccy/go-yaml/token"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
+	"github.com/brayanguerrero/apiwitness/internal/yamlguard"
 	"github.com/brayanguerrero/apiwitness/schemas"
 )
 
@@ -98,6 +99,10 @@ func Decode(data []byte) (Trace, error) {
 }
 
 func fromYAML(data []byte) ([]byte, error) {
+	// The document comes from an agent.
+	if err := yamlguard.Check(string(data)); err != nil {
+		return nil, err
+	}
 	for _, tk := range lexer.Tokenize(string(data)) {
 		if tk.Type == token.AnchorType || tk.Type == token.AliasType {
 			return nil, errors.New("YAML anchors and aliases are not allowed")

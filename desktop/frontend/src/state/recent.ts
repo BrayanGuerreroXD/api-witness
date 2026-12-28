@@ -28,3 +28,13 @@ export function byRecency<T extends { id: string }>(projects: T[]): T[] {
   };
   return [...projects].sort((a, b) => rank(a) - rank(b));
 }
+
+/** Forgets the projects that were deleted, so that no trace of them stays. */
+export function keepOnly(projects: { id: string }[]): void {
+  const ids = new Set(projects.map((p) => p.id));
+  try {
+    localStorage.setItem(key, JSON.stringify(recentIds().filter((id) => ids.has(id))));
+  } catch {
+    // Without storage there is nothing to forget.
+  }
+}

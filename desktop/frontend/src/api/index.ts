@@ -1,4 +1,3 @@
-import type { Workspace } from "../fixtures";
 import type { ApiClient } from "./client";
 
 /** The native bridges a webview offers to the Wails runtime. */
@@ -17,8 +16,8 @@ export function hasWailsRuntime(host: object = window): boolean {
 
 export interface Backend {
   client: ApiClient;
-  /** Prototype data of the screens the core does not serve yet; fake only. */
-  workspace?: Workspace;
+  /** True with the fake, whose data is made up. */
+  demo: boolean;
 }
 
 /**
@@ -27,12 +26,11 @@ export interface Backend {
  */
 export async function createBackend(): Promise<Backend> {
   if (import.meta.env.VITE_FAKE === "1" || !hasWailsRuntime()) {
-    const [{ createFakeClient }, { fixtureWorkspace }] = await Promise.all([
-      import("./fake"),
-      import("../fixtures"),
-    ]);
-    return { client: createFakeClient({ stepMs: 200 }), workspace: fixtureWorkspace };
+    const { createFakeClient } = await import("./fake");
+    const { variant } = await import("./fake-variants");
+    const client = variant(createFakeClient({ stepMs: 200 }), window.location.search);
+    return { client, demo: true };
   }
   const { createWailsClient } = await import("./wails");
-  return { client: createWailsClient() };
+  return { client: createWailsClient(), demo: false };
 }

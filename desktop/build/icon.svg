@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A speech mark (testimony) around code braces. The fill is the light value of
+     the accent design token. Rendered to icon.ico by internal/devtools/icon,
+     which reads only <path> elements with absolute M L H V C Z commands. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <path fill="#1a58ad" d="M 52 8 H 204 C 231 8 252 29 252 56 V 164 C 252 191 231 212 204 212 H 120 L 48 254 L 60 212 H 52 C 25 212 4 191 4 164 V 56 C 4 29 25 8 52 8 Z"/>
+  <path fill="none" stroke="#ffffff" stroke-width="24" d="M 108 50 C 88 50 82 60 82 76 V 88 C 82 101 72 110 56 110 C 72 110 82 119 82 132 V 144 C 82 160 88 170 108 170"/>
+  <path fill="none" stroke="#ffffff" stroke-width="24" d="M 148 50 C 168 50 174 60 174 76 V 88 C 174 101 184 110 200 110 C 184 110 174 119 174 132 V 144 C 174 160 168 170 148 170"/>
+</svg>

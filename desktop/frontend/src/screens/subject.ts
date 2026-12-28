@@ -1,6 +1,5 @@
 /* Turns what was selected into what the evidence panel explains. */
-import type { FactView, Label, OperationView } from "../api/types";
-import type { AssertionResult } from "../api/types-scenarios";
+import type { AssertionResult, FactView, GapView, OperationView } from "../api/types";
 import { assertionText } from "../components/assertion";
 import { describeFact } from "../components/describe";
 import type { Subject } from "../components/EvidencePanel";
@@ -37,22 +36,19 @@ export function factSubject(fact: FactView): Subject {
   };
 }
 
-/** The support of an assertion of a scenario: its label and the cited fact. */
-export function citedSubject(
-  workspace: Workspace,
-  title: string,
-  label: Label,
-  factId?: string,
-): Subject {
-  const fact = allFacts(workspace).find((f) => f.id === factId);
-  const conflicts = fact?.conflicts ?? undefined;
-  return { title, label, evidence: fact?.evidence ?? [], fact, conflicts };
-}
-
 export function resultSubject(result: AssertionResult): Subject {
   return {
     title: assertionText(result.assertion),
     label: result.label,
     evidence: result.evidence ?? [],
+  };
+}
+
+/** The lines a gap is about, and the places it could continue at. */
+export function gapSubject(gap: GapView): Subject {
+  const refs = [gap.source, ...(gap.candidates ?? [])].filter((ref) => ref?.path);
+  return {
+    title: gap.symbol ?? gap.message,
+    evidence: refs.map((source) => ({ type: "source" as const, source })),
   };
 }

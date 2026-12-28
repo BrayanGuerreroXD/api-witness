@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -63,24 +62,12 @@ func (db *projectDB) storeApproval(ctx context.Context, id, hash string, at time
 // summary describes a file. A scenario that was ever approved as a draft stays
 // approved only while its content is that one (SC-18).
 func (w workspace) summary(ctx context.Context, f scenario.File) (app.ScenarioSummary, error) {
-	out := app.ScenarioSummary{ID: f.ID, File: f.Path, Draft: f.Draft}
-	if f.Document != nil {
-		out.Name, out.CreatedBy = f.Document.Scenario.Name, f.Document.Scenario.CreatedBy
-	}
-	if f.Problem != nil {
-		out.Problem = f.Problem.Error()
-	}
+	out := summaryOf(f)
 	hash, err := w.db.approvedHash(ctx, f.ID)
 	if err != nil {
 		return out, wrap(err)
 	}
-	switch {
-	case f.Draft || f.Problem != nil:
-	case hash != "":
-		out.Approved = hash == f.Hash
-	default:
-		out.Approved = !strings.HasPrefix(out.CreatedBy, agentPrefix)
-	}
+	out.Approved = approved(out, f.Hash, hash)
 	return out, nil
 }
 

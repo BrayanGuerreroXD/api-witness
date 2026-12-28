@@ -1,5 +1,5 @@
 import { RotateCw } from "lucide-react";
-import type { Run, StepResult } from "../api/types-scenarios";
+import type { Run, StepResult } from "../api/types";
 import { formatTime } from "../components/format";
 import { StatusBadge } from "../components/StatusBadge";
 import { messages } from "../messages";
@@ -14,18 +14,18 @@ interface Props {
   assertion: number;
   onStep: (id: string) => void;
   onAssertion: (index: number) => void;
-  act: (action: string) => void;
+  onAgain: () => void;
 }
 
 /** One run: its timeline and the chosen step. */
-export function RunDetail({ run, title, step, assertion, onStep, onAssertion, act }: Props) {
+export function RunDetail({ run, title, step, assertion, onStep, onAssertion, onAgain }: Props) {
   return (
     <>
       <header className="flex flex-col gap-1 border-line border-b bg-raised px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-semibold text-lg">{title}</h1>
           <StatusBadge status={run.state} />
-          <button type="button" className="btn ml-auto" onClick={() => act(m.again)}>
+          <button type="button" className="btn ml-auto" onClick={onAgain}>
             <RotateCw aria-hidden="true" size={13} />
             {m.again}
           </button>
