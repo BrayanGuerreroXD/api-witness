@@ -3,6 +3,7 @@ package spring
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
@@ -155,6 +156,24 @@ func joinPaths(parts ...string) string {
 	return out
 }
 
+// nameWildcards turns each segment that is one "*" into a path parameter, so
+// that the route can be called, and returns the names given.
+func nameWildcards(full string) (string, []string) {
+	segments := strings.Split(full, "/")
+	var names []string
+	for i, segment := range segments {
+		if segment != "*" {
+			continue
+		}
+		name := "any"
+		if len(names) > 0 {
+			name += strconv.Itoa(len(names) + 1)
+		}
+		names, segments[i] = append(names, name), "{"+name+"}"
+	}
+	return strings.Join(segments, "/"), names
+}
+
 // endpoint emits the operations of one handler and everything about each.
 func (a *analysis) endpoint(e endpoint, lineage []*class) {
 	m := e.declared
@@ -172,23 +191,34 @@ func (a *analysis) endpoint(e endpoint, lineage []*class) {
 		return
 	}
 	mod := a.module(e.controller.file)
+	basePath, baseSource, _ := a.settingsOf(e.controller.file)
 	for _, cp := range classPaths {
 		for _, mp := range methodPaths {
-			full := pathVariableRegexp.ReplaceAllString(joinPaths(mod.basePath, cp.path, mp.path), "{$1}")
+			full := pathVariableRegexp.ReplaceAllString(joinPaths(basePath, cp.path, mp.path), "{$1}")
+			full, unnamed := nameWildcards(full)
 			if strings.Contains(full, "*") {
 				a.gap(knowledge.GapDynamicRoute, symbol, "A wildcard path matches several routes.", "",
 					a.ref(m.owner.file, an.node, symbol))
 				continue
 			}
 			parts := append(append([]knowledge.SourceRef{}, cp.parts...), mp.parts...)
-			if mod.basePath != "" {
-				parts = append(parts, mod.baseSource)
+			if basePath != "" {
+				parts = append(parts, baseSource)
 			}
 			for _, verb := range methods {
 				id := knowledge.OperationID(verb, full)
+				if !a.claim(id, e.controller) {
+					continue
+				}
 				mapping := a.ref(m.owner.file, an.node, symbol)
 				a.fact(knowledge.KindOperation, id, "", knowledge.Value{Method: verb, Path: full},
 					sourceEvidence(mapping, parts...))
+				for _, name := range unnamed {
+					required := true
+					a.fact(knowledge.KindParameter, id, "path."+name,
+						knowledge.Value{Location: "path", Name: name, Type: "string", Required: &required},
+						sourceEvidence(mapping))
+				}
 				a.operation(e, id, mapping, mod)
 			}
 		}
