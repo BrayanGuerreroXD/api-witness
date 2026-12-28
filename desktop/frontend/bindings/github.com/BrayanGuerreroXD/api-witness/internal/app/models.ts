@@ -19,6 +19,74 @@ import * as runner$0 from "../runner/models.js";
 import * as scenario$0 from "../scenario/models.js";
 
 /**
+ * AgentConfigRequest asks for an agent's MCP configuration.
+ */
+export class AgentConfigRequest {
+    "project_id": string;
+    "agent": string;
+    "write"?: boolean;
+
+    /** Creates a new AgentConfigRequest instance. */
+    constructor($$source: Partial<AgentConfigRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("agent" in $$source)) {
+            this["agent"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AgentConfigRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AgentConfigRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AgentConfigRequest($$parsedSource as Partial<AgentConfigRequest>);
+    }
+}
+
+/**
+ * AgentConfigView is the configuration and, if written, the file.
+ */
+export class AgentConfigView {
+    "content": string;
+    "path"?: string;
+    "written": boolean;
+
+    /**
+     * Stored is the program the file starts now, "" when it connects none.
+     */
+    "stored"?: string;
+
+    /**
+     * StoredMissing says that this program no longer exists.
+     */
+    "stored_missing"?: boolean;
+
+    /** Creates a new AgentConfigView instance. */
+    constructor($$source: Partial<AgentConfigView> = {}) {
+        if (!("content" in $$source)) {
+            this["content"] = "";
+        }
+        if (!("written" in $$source)) {
+            this["written"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AgentConfigView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AgentConfigView {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AgentConfigView($$parsedSource as Partial<AgentConfigView>);
+    }
+}
+
+/**
  * AgentStatus says whether an agent can be launched.
  */
 export class AgentStatus {

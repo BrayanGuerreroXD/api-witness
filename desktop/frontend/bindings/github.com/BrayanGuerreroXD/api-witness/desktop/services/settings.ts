@@ -15,11 +15,21 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 import * as app$0 from "../../internal/app/models.js";
 
 /**
+ * AgentConfig shows, and with Write adds, what connects an agent to the MCP
+ * server of the project. The window asks before it sets Write.
+ */
+export function AgentConfig(req: app$0.AgentConfigRequest): $CancellablePromise<app$0.AgentConfigView> {
+    return $Call.ByID(3623239993, req).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
  * GetSettings returns the settings of a project.
  */
 export function GetSettings(req: app$0.ProjectRequest): $CancellablePromise<app$0.SettingsView> {
     return $Call.ByID(3453592239, req).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -28,7 +38,7 @@ export function GetSettings(req: app$0.ProjectRequest): $CancellablePromise<app$
  */
 export function ListAgents(): $CancellablePromise<app$0.AgentStatus[]> {
     return $Call.ByID(4222004548).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -37,7 +47,7 @@ export function ListAgents(): $CancellablePromise<app$0.AgentStatus[]> {
  */
 export function ListEnvironments(req: app$0.ProjectRequest): $CancellablePromise<app$0.EnvironmentView[]> {
     return $Call.ByID(3622149100, req).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType5($result);
     });
 }
 
@@ -53,7 +63,7 @@ export function RemoveEnvironment(req: app$0.EnvironmentRequest): $CancellablePr
  */
 export function SaveEnvironment(req: app$0.SaveEnvironmentRequest): $CancellablePromise<app$0.EnvironmentView> {
     return $Call.ByID(1076999492, req).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType4($result);
     });
 }
 
@@ -69,13 +79,14 @@ export function SetSecret(req: app$0.SetSecretRequest): $CancellablePromise<void
  */
 export function UpdateSettings(req: app$0.UpdateSettingsRequest): $CancellablePromise<app$0.SettingsView> {
     return $Call.ByID(1504233754, req).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
 // Private type creation functions
-const $$createType0 = app$0.SettingsView.createFrom;
-const $$createType1 = app$0.AgentStatus.createFrom;
-const $$createType2 = $Create.Array($$createType1);
-const $$createType3 = app$0.EnvironmentView.createFrom;
-const $$createType4 = $Create.Array($$createType3);
+const $$createType0 = app$0.AgentConfigView.createFrom;
+const $$createType1 = app$0.SettingsView.createFrom;
+const $$createType2 = app$0.AgentStatus.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = app$0.EnvironmentView.createFrom;
+const $$createType5 = $Create.Array($$createType4);
