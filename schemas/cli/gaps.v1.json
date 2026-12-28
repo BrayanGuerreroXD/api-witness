@@ -11,7 +11,8 @@
       "properties": {
         "id": {"type": "string"}, "reason": {"type": "string"}, "operation": {"type": "string"},
         "symbol": {"type": "string"}, "message": {"type": "string"}, "source": {"type": "object"},
-        "candidates": {"type": "array"}, "blocks": {"type": "array"}, "trace_ids": {"type": "array"}
+        "candidates": {"type": "array"}, "blocks": {"type": "array"}, "trace_ids": {"type": "array"},
+        "outside_repository": {"type": "boolean"}
       }
     }},
     "total": {"type": "integer"},
