@@ -120,6 +120,12 @@ func newTree(opts Options) (*cobra.Command, *session) {
 	flags.StringVar(&s.project, "project", "", "project id or path (default: the project of the current folder)")
 	flags.BoolVar(&s.json, "json", false, "print JSON")
 	flags.StringVar(&s.scenariosDir, "scenarios-dir", "", "folder of the scenario files for this command")
+	root.AddCommand(
+		s.analyzeCommand(),
+		s.opsCommand(),
+		s.showCommand(),
+		s.gapsCommand(),
+	)
 	return root, s
 }
 
