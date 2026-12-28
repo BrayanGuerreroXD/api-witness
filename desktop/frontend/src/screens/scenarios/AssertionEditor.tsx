@@ -51,7 +51,11 @@ function Expected({ n, a, onChange }: { n: number; a: Assertion; onChange: Props
       onChange={(e) =>
         onChange({
           ...a,
-          [key]: kind === "equals" ? parseValue(e.target.value, a.equals) : e.target.value,
+          // A new assertion holds "", which says nothing about the type yet.
+          [key]:
+            kind === "equals"
+              ? parseValue(e.target.value, a.equals === "" ? undefined : a.equals)
+              : e.target.value,
         })
       }
     />
