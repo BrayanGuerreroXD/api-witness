@@ -49,7 +49,7 @@ export function PlanDetails({ plan, view }: { plan: RunPlan; view?: ScenarioView
           <ul>
             {plan.unproven.map((a) => (
               <li key={`${a.step_id}-${a.index}`} className="flex justify-between gap-2">
-                <span className="break-all">{unprovenText(view, a.step_id, a.index)}</span>
+                <span className="wrap-anywhere">{unprovenText(view, a.step_id, a.index)}</span>
                 <EvidenceLabel label={a.label} />
               </li>
             ))}

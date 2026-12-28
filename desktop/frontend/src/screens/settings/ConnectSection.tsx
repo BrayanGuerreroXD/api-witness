@@ -77,7 +77,7 @@ function AgentConnection({
       {config.error && <ErrorState error={config.error} retry={config.reload} inline />}
       {view && (
         <>
-          <p className="break-all text-sm">{view.path ? m.file(view.path) : m.copyOnly}</p>
+          <p className="wrap-anywhere text-sm">{view.path ? m.file(view.path) : m.copyOnly}</p>
           <Stored view={view} />
           <details>
             <summary>{m.show(name)}</summary>
@@ -99,7 +99,7 @@ function AgentConnection({
       {failed && <ErrorState error={failed} inline />}
       {asking && view?.path && (
         <Dialog title={m.confirmTitle(name)} onClose={() => setAsking(false)}>
-          <p className="break-all">{m.confirm(view.path)}</p>
+          <p className="wrap-anywhere">{m.confirm(view.path)}</p>
           <Content text={view.content} />
           <button type="button" className="btn btn-primary" onClick={write}>
             {m.writeFile}
@@ -115,12 +115,12 @@ function Stored({ view }: { view: AgentConfigView }) {
   if (!view.stored) return null;
   if (view.stored_missing) {
     return (
-      <p role="alert" className="break-all text-warning">
+      <p role="alert" className="wrap-anywhere text-warning">
         {m.missing(view.stored)}
       </p>
     );
   }
-  return <p className="break-all text-muted text-sm">{m.stored(view.stored)}</p>;
+  return <p className="wrap-anywhere text-muted text-sm">{m.stored(view.stored)}</p>;
 }
 
 function Content({ text }: { text: string }) {

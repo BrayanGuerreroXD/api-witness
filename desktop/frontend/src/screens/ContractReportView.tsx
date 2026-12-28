@@ -23,7 +23,7 @@ export function Report({
   const different = report.different ?? [];
   return (
     <>
-      <p className="break-all">{m.file(report.path, report.version, report.operations)}</p>
+      <p className="wrap-anywhere">{m.file(report.path, report.version, report.operations)}</p>
       <p>
         {m.operations(
           report.compared.both,
@@ -138,7 +138,7 @@ function Side(props: { name: string; fact: FactView; onOpenSource: OpenSource })
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
       <span className="font-medium">{props.name}</span>
-      <span className="break-all">{[name, detail].filter(Boolean).join(" · ")}</span>
+      <span className="wrap-anywhere">{[name, detail].filter(Boolean).join(" · ")}</span>
       <EvidenceLabel label={props.fact.label} />
       {(props.fact.evidence ?? []).map((e) => {
         if (e.contract) {
