@@ -263,7 +263,10 @@ apiwitness trace trace-abc
 The agent can also do this from your own session through `submit_trace`. An
 accepted answer is labelled **Traced by agent** and is reused until a cited line
 changes. A rejected one may be corrected twice. An agent does not always produce
-a trace that passes; the gap then stays open.
+a trace that passes; the gap then stays open. When it submits nothing, ApiWitness
+says that the agent gave no answer and shows its last words, masked and cut at
+500 characters, as the agent's and not as a fact. A gap that code of a library
+decides says so, and no agent is started for it.
 
 **What is sent.** The agent reads the code through ApiWitness and sends what it
 reads to its model provider under your account: facts, symbol names and source
