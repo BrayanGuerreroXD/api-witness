@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/spf13/cobra"
 )
 
@@ -136,7 +135,7 @@ func printGroup[T any](w io.Writer, title string, items []T, limit int, print fu
 // operationsFirst puts whole operations before their details.
 func operationsFirst(entries []app.ContractEntry) []app.ContractEntry {
 	rank := func(e app.ContractEntry) int {
-		if e.Fact.Kind == knowledge.KindOperation {
+		if e.Fact.Kind == "operation" {
 			return 0
 		}
 		return 1
