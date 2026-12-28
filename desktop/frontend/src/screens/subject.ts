@@ -1,5 +1,5 @@
 /* Turns what was selected into what the evidence panel explains. */
-import type { FactView, Label } from "../api/types";
+import type { FactView, Label, OperationView } from "../api/types";
 import type { AssertionResult } from "../api/types-scenarios";
 import { assertionText } from "../components/assertion";
 import { describeFact } from "../components/describe";
@@ -7,20 +7,23 @@ import type { Subject } from "../components/EvidencePanel";
 import type { Workspace } from "../fixtures";
 import { messages } from "../messages";
 
+/** Every fact of an operation. */
+export function operationFacts(o: OperationView): FactView[] {
+  return [
+    o.declaration,
+    o.parameters,
+    o.schema_fields,
+    o.constraints,
+    o.outcomes,
+    o.response_schemas,
+    o.calls,
+    o.auth,
+  ].flatMap((group) => group ?? []);
+}
+
 /** Every fact of the workspace, of every operation. */
 export function allFacts(workspace: Workspace): FactView[] {
-  return workspace.operations.flatMap((o) =>
-    [
-      o.declaration,
-      o.parameters,
-      o.schema_fields,
-      o.constraints,
-      o.outcomes,
-      o.response_schemas,
-      o.calls,
-      o.auth,
-    ].flatMap((group) => group ?? []),
-  );
+  return workspace.operations.flatMap(operationFacts);
 }
 
 export function factSubject(fact: FactView): Subject {
@@ -30,7 +33,7 @@ export function factSubject(fact: FactView): Subject {
     label: fact.label,
     evidence: fact.evidence ?? [],
     fact,
-    conflicts: fact.conflicts,
+    conflicts: fact.conflicts ?? undefined,
   };
 }
 
@@ -42,7 +45,8 @@ export function citedSubject(
   factId?: string,
 ): Subject {
   const fact = allFacts(workspace).find((f) => f.id === factId);
-  return { title, label, evidence: fact?.evidence ?? [], fact, conflicts: fact?.conflicts };
+  const conflicts = fact?.conflicts ?? undefined;
+  return { title, label, evidence: fact?.evidence ?? [], fact, conflicts };
 }
 
 export function resultSubject(result: AssertionResult): Subject {

@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import type { SourceRef } from "../api/types";
+import type { ComponentProps, ReactNode } from "react";
 import { EvidencePanel, type Subject } from "../components/EvidencePanel";
 import { Panel } from "../components/Panel";
 import type { Workspace } from "../fixtures";
@@ -11,7 +10,9 @@ export interface ScreenProps {
   act: (action: string) => void;
 }
 
-interface Props extends ScreenProps {
+type Evidence = Pick<ComponentProps<typeof EvidencePanel>, "source" | "onOpen">;
+
+interface Props extends Evidence {
   listTitle: string;
   list: ReactNode;
   detailTitle: string;
@@ -19,13 +20,21 @@ interface Props extends ScreenProps {
   subject?: Subject;
 }
 
+/** The evidence of the prototype screens: fixture sources, no editor. */
+export function demoEvidence({ workspace, act }: ScreenProps): Evidence {
+  return {
+    source: workspace.source,
+    onOpen: (ref) => {
+      const line = ref.start_line ?? 1;
+      const place = messages.evidence.lines(ref.path ?? "", line, line);
+      act(`${messages.evidence.openInEditor} ${place}`);
+    },
+  };
+}
+
 /** The layout of the working screens: list, detail and evidence. */
 export function Columns(props: Props) {
-  const { workspace, act, listTitle, list, detailTitle, children, subject } = props;
-  const open = (ref: SourceRef) => {
-    const place = messages.evidence.lines(ref.path ?? "", ref.start_line ?? 1, ref.start_line ?? 1);
-    act(`${messages.evidence.openInEditor} ${place}`);
-  };
+  const { source, onOpen, listTitle, list, detailTitle, children, subject } = props;
   return (
     <div className="flex h-full min-h-0">
       <Panel title={listTitle} side="left" initialWidth={260} maxWidth={360}>
@@ -41,7 +50,7 @@ export function Columns(props: Props) {
         minWidth={260}
         maxWidth={560}
       >
-        <EvidencePanel subject={subject} source={workspace.source} onOpen={open} />
+        <EvidencePanel subject={subject} source={source} onOpen={onOpen} />
       </Panel>
     </div>
   );

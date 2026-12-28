@@ -5,7 +5,7 @@ import { Breakable } from "../components/Breakable";
 import { EmptyState } from "../components/EmptyState";
 import { StatusBadge } from "../components/StatusBadge";
 import { messages } from "../messages";
-import { Columns, ListRow, type ScreenProps } from "./Columns";
+import { Columns, demoEvidence, ListRow, type ScreenProps } from "./Columns";
 import { ScenarioDetail, type Selection } from "./ScenarioDetail";
 import { citedSubject } from "./subject";
 
@@ -36,8 +36,7 @@ export function ScenariosScreen({
 
   return (
     <Columns
-      workspace={workspace}
-      act={act}
+      {...demoEvidence({ workspace, act })}
       listTitle={m.list}
       detailTitle={scenario.name}
       subject={subject}

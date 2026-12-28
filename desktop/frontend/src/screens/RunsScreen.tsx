@@ -4,7 +4,7 @@ import { EmptyState } from "../components/EmptyState";
 import { formatTime } from "../components/format";
 import { StatusBadge } from "../components/StatusBadge";
 import { messages } from "../messages";
-import { Columns, ListRow, type ScreenProps } from "./Columns";
+import { Columns, demoEvidence, ListRow, type ScreenProps } from "./Columns";
 import { RunDetail } from "./RunDetail";
 import { resultSubject } from "./subject";
 
@@ -34,8 +34,7 @@ export function RunsScreen({ workspace, act, openScenarios }: Props) {
 
   return (
     <Columns
-      workspace={workspace}
-      act={act}
+      {...demoEvidence({ workspace, act })}
       listTitle={m.list}
       detailTitle={name(run.scenario_id)}
       subject={result && resultSubject(result)}
