@@ -1,8 +1,8 @@
 name: release
 
 # Builds the release, tries the Windows installer and starts the Linux binary.
-# The files are kept on the workflow
-# run only; publishing them is the owner's decision.
+# The files are kept on the workflow run only; publishing them is the owner's
+# decision.
 on:
   workflow_dispatch:
     inputs:
