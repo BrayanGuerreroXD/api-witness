@@ -9,7 +9,7 @@ import (
 
 var authName = regexp.MustCompile(`(?i)^((require|ensure|verify|check|is)_?)?(auth([A-Z_]\w*)?|authenticat\w*|authoriz\w*|jwt\w*|token|logged_?in|login|signed_?in|admin|role\w*|permission\w*)$|(?i)auth(enticate|orize|middleware|guard|required)?$|^protect$`)
 
-var authLibs = []string{"passport.", "express-jwt", "express-oauth2-jwt-bearer", "express-basic-auth"}
+var authLibs = []string{"passport.authenticate", "express-jwt", "express-oauth2-jwt-bearer", "express-basic-auth"}
 
 var validationLibs = []string{"express-validator", "celebrate", "express-joi-validation", "express-openapi-validator", "express-json-validator-middleware"}
 
@@ -35,6 +35,12 @@ func (r *run) libraryStep(s step, final bool) {
 			r.auth(s, strings.TrimSuffix(strings.SplitN(name, ".", 2)[0], "()"))
 			return
 		}
+	}
+	if r.celebrate(s) {
+		return
+	}
+	if strings.HasPrefix(name, "celebrate.errors") {
+		return
 	}
 	for _, l := range validationLibs {
 		if strings.HasPrefix(name, l) {

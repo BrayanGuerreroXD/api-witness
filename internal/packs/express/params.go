@@ -38,6 +38,7 @@ func (r *run) params() {
 		case in.part == "body":
 			r.body(in, validated["body"] != nil)
 		case in.name == "":
+		case in.name == "*" && validated[in.part] != nil:
 		case in.name == "*":
 			a.unsupported(in.symbol, "A field whose name is computed is read.", id, in.ref)
 		case validated[in.part][in.name]:

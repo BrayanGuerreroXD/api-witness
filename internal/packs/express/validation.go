@@ -27,6 +27,14 @@ func (w *walker) schemaCall(f frame, n node) bool {
 	if !throws && !slices.Contains(checking, method) || len(args) == 0 {
 		return false
 	}
+	if found := w.compiled(f, fn.Field("object")); len(found) > 0 {
+		for _, v := range found {
+			v.cited = w.cite(f, n)
+			w.r.validations = append(w.r.validations, v)
+		}
+		w.validated = true
+		return true
+	}
 	object, data := a.eval(f.f, fn.Field("object"), f.env, 0), args[0]
 	if object.kind == vLib && isSchemaLib(object.text) && len(args) > 1 { // Joi.assert(data, schema)
 		object = a.eval(f.f, args[1], f.env, 0)
@@ -40,10 +48,7 @@ func (w *walker) schemaCall(f frame, n node) bool {
 	} else {
 		s = s.named(s.name)
 	}
-	cited := w.s.applied
-	if w.final {
-		cited = a.line(f.f, n, f.symbol)
-	}
+	cited := w.cite(f, n)
 	var parts []validation
 	switch {
 	case strings.HasPrefix(w.path(f, data), "req."):
@@ -65,6 +70,7 @@ func (w *walker) schemaCall(f frame, n node) bool {
 		return false
 	}
 	w.r.validations = append(w.r.validations, parts...)
+	w.validated = w.validated || !throws
 	if throws {
 		name := "ZodError"
 		if s.joi {
@@ -76,8 +82,17 @@ func (w *walker) schemaCall(f frame, n node) bool {
 	return true
 }
 
+// cite is where a validated part is stated: the call in a handler, else the
+// line that applies the middleware.
+func (w *walker) cite(f frame, n node) knowledge.SourceRef {
+	if w.final {
+		return w.r.a.line(f.f, n, f.symbol)
+	}
+	return w.s.applied
+}
+
 // sanitize makes a schema name from an operation.
 func sanitize(operation string) string {
-	clean := strings.NewReplacer(" ", "_", "/", "_", "{", "", "}", "", ":", "_").Replace(operation)
-	return strings.ToLower(clean) + "_body"
+	clean := strings.FieldsFunc(operation, func(r rune) bool { return strings.ContainsRune(" /{}:", r) })
+	return strings.ToLower(strings.Join(clean, "_")) + "_body"
 }

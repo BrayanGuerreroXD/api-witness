@@ -22,6 +22,7 @@ func (a *analysis) method(f *file, base *schema, name string, args []node, e env
 			return
 		}
 		switch s.typ {
+		case "object":
 		case "string":
 			s.constraints = append(s.constraints, constraint{rule: limit + "_length", args: map[string]string{"value": n}})
 		case "array":
