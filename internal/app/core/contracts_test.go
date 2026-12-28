@@ -232,3 +232,23 @@ func TestContractFirstOperationsAreDeclaredByTheContract(t *testing.T) {
 		t.Errorf("operations %d, gaps %d, notes %q", view2.Operations, view2.Gaps, view2.Notes)
 	}
 }
+
+// The digest of the sources leaves out files over a megabyte.
+func TestALargeContractThatChangesIsReadAgain(t *testing.T) {
+	ctx := context.Background()
+	padding := "x-padding: " + strings.Repeat("a", 2<<20) + "\n"
+	const file = "src/main/resources/openapi.yml"
+	s, view := springService(t, "generated-api", map[string]string{file: petsContract + padding})
+	if view.Operations != 2 {
+		t.Fatalf("operations %d, notes %q", view.Operations, view.Notes)
+	}
+	path := filepath.Join(view.Root, filepath.FromSlash(file))
+	write(t, path, strings.Replace(petsContract, "/api/pets/{petId}:", "/api/cats/{petId}:", 1)+padding)
+	if _, err := s.Analyze(ctx, app.AnalyzeRequest{Path: view.Root}, nil); err != nil {
+		t.Fatal(err)
+	}
+	ops, err := s.ListOperations(ctx, app.ListOperationsRequest{ProjectID: view.ID, Filter: "cats"})
+	if err != nil || ops.Total != 1 {
+		t.Fatalf("the change was not read: %+v %v", ops, err)
+	}
+}

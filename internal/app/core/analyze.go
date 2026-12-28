@@ -67,7 +67,11 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	if err != nil {
 		return err
 	}
-	if stored == s.analysisState(digest) {
+	unchanged, err := inputsUnchanged(ctx, db.DB, root)
+	if err != nil {
+		return err
+	}
+	if stored == s.analysisState(digest) && unchanged {
 		report(app.Progress{Stage: "unchanged", Message: "nothing changed since the last analysis"})
 		return nil
 	}
@@ -83,7 +87,7 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	if err != nil {
 		return err
 	}
-	notes, err := s.declareFromContracts(ctx, root, &extraction)
+	notes, inputs, err := s.declareFromContracts(ctx, root, &extraction)
 	if err != nil {
 		return err
 	}
@@ -104,6 +108,9 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 		return err
 	}
 	if err := setMeta(ctx, db.DB, notesKey, stored, "knowledge"); err != nil {
+		return err
+	}
+	if err := saveInputs(ctx, db.DB, inputs); err != nil {
 		return err
 	}
 	return setMeta(ctx, db.DB, analysisKey, s.analysisState(index.Digest()), "")

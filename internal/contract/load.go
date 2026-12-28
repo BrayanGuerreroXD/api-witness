@@ -8,8 +8,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
@@ -39,6 +41,8 @@ type Contract struct {
 	Version string           `json:"version"`
 	Facts   []knowledge.Fact `json:"facts"`
 	Notes   []Note           `json:"notes,omitempty"`
+	// Files are those that were read, relative to the folder they are confined to.
+	Files []string `json:"-"`
 }
 
 // LoadProject reads the description at rel, a path inside the project.
@@ -81,7 +85,7 @@ func load(ctx context.Context, root *project.Root, rel string) (result *Contract
 	if files.err != nil {
 		return nil, fmt.Errorf("read contract %q: %w", rel, files.err)
 	}
-	return &Contract{File: rel, Version: version, Facts: b.facts, Notes: append(files.notes, b.notes...)}, nil
+	return &Contract{Files: slices.Sorted(maps.Keys(files.docs)), File: rel, Version: version, Facts: b.facts, Notes: append(files.notes, b.notes...)}, nil
 }
 
 func checkVersion(doc any) (string, error) {

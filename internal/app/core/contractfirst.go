@@ -18,7 +18,9 @@ const notesKey = "analysis_notes"
 // read is generated from a contract of the project, the operations of that
 // contract are added, declared by it, and the gaps it explains become a note.
 // A contract that cannot be read leaves its gaps and says why.
-func (s *Service) declareFromContracts(ctx context.Context, root *project.Root, x *knowledge.Extraction) ([]string, error) {
+func (s *Service) declareFromContracts(ctx context.Context, root *project.Root, x *knowledge.Extraction) (
+	[]string, map[string]string, error) {
+	inputs := map[string]string{}
 	var files []string
 	for _, gap := range x.Gaps {
 		if file, ok := contract.FromGenerator(gap); ok && !slices.Contains(files, file) {
@@ -28,13 +30,17 @@ func (s *Service) declareFromContracts(ctx context.Context, root *project.Root, 
 	slices.Sort(files)
 	var notes []string
 	for _, file := range files {
+		inputs[file] = inputHash(root, file)
 		c, err := contract.LoadProject(ctx, root, file)
 		if err != nil {
 			if ctx.Err() != nil {
-				return nil, ctx.Err()
+				return nil, nil, ctx.Err()
 			}
 			notes = append(notes, "The contract "+file+" generates code but could not be read: "+s.opts.Mask(err.Error()))
 			continue
+		}
+		for _, read := range c.Files {
+			inputs[read] = inputHash(root, read)
 		}
 		declared := contract.Declared(c, x.Facts)
 		operations := 0
@@ -53,7 +59,7 @@ func (s *Service) declareFromContracts(ctx context.Context, root *project.Root, 
 		notes = append(notes, fmt.Sprintf("%d operations are declared by the contract %s, which generates code "+
 			"that is not in the repository.", operations, file))
 	}
-	return notes, nil
+	return notes, inputs, nil
 }
 
 // notes returns the notes of the last analysis.
