@@ -75,7 +75,7 @@ export function SettingsScreen({ client, projectId, revision, onChanged }: Props
           settings={view}
           run={run}
         />
-        <AgentsSection client={client} />
+        <AgentsSection client={client} projectId={projectId} settings={view} run={run} />
       </div>
     </div>
   );
