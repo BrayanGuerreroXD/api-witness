@@ -164,3 +164,36 @@ func (a *analysis) read(s *scope, e expr) (string, []setting, bool) {
 	text, ok := a.code.text(s, e, 0)
 	return text, slices.Clone(a.code.used[mark:]), ok
 }
+
+// subclassArguments records what the "__init__" of a router subclass passes to
+// "super().__init__": a fixed prefix and dependencies.
+func (c *code) subclassArguments(r *router) {
+	d, ok := c.denote(r.scope, r.call.base.text)
+	if !ok || d.kind != defClass {
+		return
+	}
+	init, ok := c.member(d, "__init__", 0)
+	if !ok || init.kind != defFunction {
+		return
+	}
+	s := init.scope.child(init.node, init.owner)
+	walkBody(init.node.Field("body"), func(n nodeT) {
+		if n.Kind() != "call" {
+			return
+		}
+		call := convert(n)
+		if call.base.kind != exprAttr || call.base.text != "__init__" {
+			return
+		}
+		if p, ok := call.arg("prefix"); ok && p.kind == exprString {
+			r.call.kw = append([]keyword{{name: "prefix", value: p, node: p.node}}, r.call.kw...)
+		}
+		if list, ok := call.arg("dependencies"); ok {
+			for _, e := range list.args {
+				if c.isDepends(s, e) {
+					r.extra = append(r.extra, depUse{e: e, s: s, where: c.ix.Ref(s.file, e.node, "")})
+				}
+			}
+		}
+	})
+}

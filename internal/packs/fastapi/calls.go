@@ -131,6 +131,9 @@ func (c *code) built(s *scope, e expr, depth int) *def {
 	if e.kind != exprCall {
 		return nil
 	}
+	if e.base.kind == exprSubscript && e.base.base.kind == exprName { // Generic[T](...)
+		e.base = e.base.base
+	}
 	if e.base.kind == exprName {
 		if d, ok := c.denote(s, e.base.text); ok && d.kind == defClass {
 			return d
@@ -179,6 +182,9 @@ func (c *code) fieldClass(owner *def, name string, depth int) *def {
 			return class
 		}
 		return c.built(f.scope, f.value(), depth)
+	}
+	if f, ok := c.member(owner, name, 0); ok && f.kind == defFunction && strings.Contains(f.node.Parent().Text(), "property") {
+		return c.returned(f, depth+1)
 	}
 	init, ok := c.member(owner, "__init__", 0)
 	if !ok || init.kind != defFunction {

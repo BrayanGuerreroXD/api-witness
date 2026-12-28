@@ -21,6 +21,8 @@ type router struct {
 	call   expr // the constructor call
 	regs   []*registration
 	nested bool // included in or mounted on another one
+	// extra are the dependencies a subclass passes to its base class.
+	extra []depUse
 }
 
 // registration is one statement that adds something to a router: a route, an
@@ -51,15 +53,18 @@ type callSite struct {
 
 // collection is what one pass over the files finds.
 type collection struct {
-	routers []*router
-	byKey   map[key]*router
-	fields  map[string]*router // "class file:class:self.x"
-	regs    []*registration
-	calls   map[string][]callSite // by last part of the called name
+	routers    []*router
+	byKey      map[key]*router
+	fields     map[string]*router // "class file:class:self.x"
+	regs       []*registration
+	calls      map[string][]callSite // by last part of the called name
+	rootPaths  []condition
+	reassigned map[string]condition // by "file:name"
 }
 
 func (c *code) collectRouters() *collection {
-	out := &collection{byKey: map[key]*router{}, fields: map[string]*router{}, calls: map[string][]callSite{}}
+	out := &collection{byKey: map[key]*router{}, fields: map[string]*router{}, calls: map[string][]callSite{},
+		reassigned: map[string]condition{}}
 	for _, file := range c.files() {
 		f, _ := c.ix.File(file)
 		c.visit(out, f.Tree.Root(), c.module(file), nil, false)
@@ -99,6 +104,7 @@ func (c *code) visit(out *collection, n syntax.Node, s *scope, class *def, loop 
 		loop = true
 	case "assignment":
 		c.assignment(out, n, s)
+		c.conditionalValue(out, n, s.file)
 	case "call":
 		c.call(out, n, s, loop)
 	}
@@ -119,6 +125,10 @@ func (c *code) assignment(out *collection, n syntax.Node, s *scope) {
 	}
 	left := n.Field("left").Text()
 	r := &router{isApp: isApp, name: left, at: n, file: s.file, scope: s, call: call}
+	c.subclassArguments(r)
+	if r.isApp {
+		out.rootPathCondition(call, s.file)
+	}
 	out.routers = append(out.routers, r)
 	out.byKey[key{s.file, n.Range().StartByte}] = r
 	if rest, self := strings.CutPrefix(left, "self."); self {

@@ -24,16 +24,15 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 		a.gap(knowledge.GapDynamicDispatch, target.node.Text(), s.file, target.node,
 			"This dependency cannot be resolved.")
 	}
-	scheme := func(name string, built expr, declared ...knowledge.SourceRef) {
+	scheme := func(name, class string, built *def, call expr, declared ...knowledge.SourceRef) {
 		// A scheme that does not refuse requests without credentials protects nothing.
-		if v, ok := built.arg("auto_error"); ok && v.text == "False" {
-			return
-		}
+		v, set := call.arg("auto_error")
+		optional := set && v.text == "False"
 		refs := slices.Clip(chain)
 		if len(chain) > 1 {
 			refs = append(refs, declared...)
 		}
-		sig.auth = append(sig.auth, authUse{scheme: name, refs: refs})
+		sig.auth = append(sig.auth, authUse{scheme: name, refs: refs, class: class, overridden: c.answersItself(built), optional: optional})
 	}
 	name := target
 	if target.kind == exprCall {
@@ -54,8 +53,8 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 		unresolved()
 		return
 	}
-	if found, is := c.schemeClass(d); is {
-		scheme(found, target)
+	if found, class, is := c.schemeClass(d); is {
+		scheme(found, class, d, target)
 		a.schemeCall(d, chain, sig)
 		return
 	}
@@ -100,8 +99,8 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 		case !ok:
 			unresolved()
 		case callee.kind == defClass:
-			if found, is := c.schemeClass(callee); is {
-				scheme(found, value, a.ix.Ref(d.file, d.node, d.name))
+			if found, class, is := c.schemeClass(callee); is {
+				scheme(found, class, callee, value, a.ix.Ref(d.file, d.node, d.name))
 				return
 			}
 			a.method(r, callee, "__call__", chain, sig, depth)
@@ -112,8 +111,8 @@ func (a *analysis) dependency(r *route, s *scope, target expr, chain []knowledge
 			}
 			unresolved()
 		default:
-			if found, is := c.schemeClass(callee); is {
-				scheme(found, value, a.ix.Ref(d.file, d.node, d.name))
+			if found, class, is := c.schemeClass(callee); is {
+				scheme(found, class, callee, value, a.ix.Ref(d.file, d.node, d.name))
 				return
 			}
 			external(name.text)
