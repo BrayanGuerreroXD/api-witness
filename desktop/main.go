@@ -75,6 +75,7 @@ func run() (err error) {
 			bind(investigations),
 			bind(unsaved),
 		},
+		Windows: application.WindowsOptions{AdditionalBrowserArgs: offlineArgs()},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
