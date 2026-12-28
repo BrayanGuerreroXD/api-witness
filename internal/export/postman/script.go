@@ -32,6 +32,8 @@ type preData struct {
 	Paths  []pathValue    `json:"paths"`
 	Reset  []string       `json:"reset,omitempty"` // variables left by an earlier run
 	Vars   map[string]any `json:"vars,omitempty"`
+	// Generate are the values the request reads as variables.
+	Generate []generated `json:"generate,omitempty"`
 }
 
 // pathValue is checked before sending: a run refuses an empty value, and a
@@ -71,21 +73,20 @@ type extract struct {
 }
 
 func (b *builder) item(index int, step scenario.Step, labels []scenario.AssertionLabel) (Item, error) {
+	b.generated = nil
 	request, err := b.request(step)
 	if err != nil {
 		return Item{}, err
 	}
-	pre := preData{ID: step.ID, First: index == 0, Always: step.Always, Paths: paths(step)}
+	pre := preData{ID: step.ID, First: index == 0, Always: step.Always, Paths: paths(step), Generate: b.generated}
 	pre.Needs, pre.Env = needs(step)
 	if pre.First {
 		pre.Vars = b.in.Scenario.Vars
 		pre.Reset = variables(b.in.Scenario)
+		// Generators under vars are resolved by the script.
 		for _, ref := range scenario.References(pre.Vars) {
-			switch ref.Kind {
-			case scenario.RefEnv:
+			if ref.Kind == scenario.RefEnv {
 				pre.Env = append(pre.Env, ref.Name)
-			case scenario.RefGenerator:
-				b.mapped("", ref) // records notes
 			}
 		}
 	}
@@ -243,8 +244,8 @@ func (b *builder) check(step string, a scenario.Assertion, label knowledge.Label
 	}
 	values := []any{c.In, c.Equals}
 	for _, ref := range scenario.References(values) {
-		if ref.Kind != scenario.RefVariable {
-			b.mapped(step, ref)
+		if ref.Kind == scenario.RefEnv {
+			b.mapped(step, ref) // declares the environment variable
 		}
 	}
 	if unsafeNumber(values) {

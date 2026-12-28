@@ -20,7 +20,8 @@ func (db *projectDB) view(ctx context.Context, f knowledge.Fact) (app.FactView, 
 		return view, wrap(err)
 	}
 	view.Accepted = at != ""
-	return view, nil
+	view.Observations, err = db.observations(ctx, f)
+	return view, wrap(err)
 }
 
 // typeOf is the neutral type a fact describes: its type or its schema.

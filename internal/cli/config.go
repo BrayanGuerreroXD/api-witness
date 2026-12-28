@@ -27,7 +27,7 @@ func (s *session) configCommand() *cobra.Command {
 func (s *session) configGetCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:     "get <key>",
-		Short:   "Show one setting and where it comes from",
+		Short:   "Print one setting; --json also says where it comes from",
 		Example: "  apiwitness config get scenarios-dir",
 		Args:    cobra.ExactArgs(1),
 		RunE: s.body(func(ctx context.Context, args []string) error {
@@ -39,7 +39,8 @@ func (s *session) configGetCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return s.result(entry, func(w io.Writer) { printConfig(w, []app.ConfigEntry{entry}) })
+			// Scripts read the value, so it is all that is printed.
+			return s.result(entry, func(w io.Writer) { fmt.Fprintln(w, clean(entry.Value)) })
 		}),
 	}
 }

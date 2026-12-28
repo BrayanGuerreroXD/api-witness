@@ -117,7 +117,7 @@ func TestLabelsEvidenceAndNotes(t *testing.T) {
 	for _, n := range result.Unsupported {
 		features = append(features, n.StepID+" "+n.Feature)
 	}
-	for _, want := range []string{"create-user {{$randomEmail}}", "delete-user always", " limits"} {
+	for _, want := range []string{"delete-user always", " limits"} {
 		if !slices.Contains(features, want) {
 			t.Errorf("notes %q do not contain %q", features, want)
 		}
@@ -150,7 +150,7 @@ func TestRequestMapping(t *testing.T) {
 	wantBody := `{
   "e": [],
   "id": {{aw.json.userId}},
-  "n": {{$randomInt}},
+  "n": {{aw.gen.0}},
   "t": "{{env.tenant}}",
   "text": "hi \"{{aw.esc.userId}}\"",
   "u": "{{$guid}}"
@@ -288,5 +288,31 @@ func TestWriteReplacesOnlyWithPermission(t *testing.T) {
 	}
 	if _, err := Write(t.Context(), dir, []File{{Name: "../c.json"}}, true); err == nil {
 		t.Error("want an error for a path outside the folder")
+	}
+}
+
+func TestNoGeneratorUsesARealMailDomain(t *testing.T) {
+	status := 200
+	s := scenario.Scenario{ID: "mail", Name: "Mail", Vars: map[string]any{"a": "{{$randomEmail}}"},
+		Steps: []scenario.Step{{
+			ID: "one", Operation: "POST /x",
+			Request: scenario.Request{Body: map[string]any{"email": "{{$randomEmail}}", "cc": "to {{$randomEmail}}"}},
+			Assert:  []scenario.Assertion{{Status: &status}, {Body: "email", Equals: "{{$randomEmail}}"}},
+		}},
+	}
+	result := build(t, Input{Scenario: s})
+	for _, file := range result.Files {
+		if strings.Contains(string(file.Data), "{{$randomEmail}}\")") {
+			t.Errorf("%s uses the mail generator of Postman", file.Name)
+		}
+	}
+	body := collection(t, result).Item[0].Request.Body.Raw
+	if strings.Contains(body, "$random") || !strings.Contains(body, "{{aw.gen.0}}") || !strings.Contains(body, "{{aw.gen.1}}") {
+		t.Errorf("body = %s", body)
+	}
+	for _, note := range result.Unsupported {
+		if strings.Contains(note.Feature, "random") {
+			t.Errorf("note: %+v", note)
+		}
 	}
 }
