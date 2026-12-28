@@ -1,4 +1,4 @@
-import type { Step } from "../api/types-scenarios";
+import type { Step } from "../api/types";
 import type { Link } from "../components/StepCard";
 
 /** The variables that flow into and out of each step. */
