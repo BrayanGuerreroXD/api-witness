@@ -1,7 +1,6 @@
 package nestjs
 
 import (
-	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,7 +26,17 @@ type rtype struct {
 	numeric  bool // an enum of numbers
 	enumRef  knowledge.SourceRef
 	external string // the name of a type of a library
+	from     string // the package or alias it is imported from
 	nullable bool
+	size     int // types named by a reference with arguments
+}
+
+// weight is how many types the name of t holds.
+func (t *rtype) weight() int {
+	if t.elem != nil {
+		return 1 + t.elem.weight()
+	}
+	return max(1, t.size)
 }
 
 func scalar(kind string) *rtype { return &rtype{kind: kind} }
@@ -42,6 +51,10 @@ func annotation(n syntax.Node) syntax.Node {
 
 func (a *analysis) typeOf(file string, n syntax.Node, env map[string]*rtype, depth int) *rtype {
 	if n.IsZero() || depth > 2*maxDepth {
+		return scalar(typeUnknown)
+	}
+	if a.steps++; a.steps > maxSteps {
+		a.limited("types", "Types are resolved up to a limit; the rest are not described.", "", a.ref(file, n, "types"))
 		return scalar(typeUnknown)
 	}
 	switch n.Kind() {
@@ -99,7 +112,11 @@ func (a *analysis) union(file string, n syntax.Node, env map[string]*rtype, dept
 			default:
 				t := a.typeOf(file, c, env, depth+1)
 				parts = append(parts, t)
-				values = append(values, t.enum...)
+				for _, v := range t.enum {
+					if len(values) <= maxChoicesListed && !slices.Contains(values, v) {
+						values = append(values, v)
+					}
+				}
 			}
 		}
 	}
@@ -109,7 +126,8 @@ func (a *analysis) union(file string, n syntax.Node, env map[string]*rtype, dept
 	case len(parts) == 1:
 		copied := *parts[0]
 		out = &copied
-	case len(parts) > 1 && len(values) == len(parts) && parts[0].kind == "string":
+	case len(parts) > 1 && len(values) <= maxChoicesListed && parts[0].kind == "string" &&
+		!slices.ContainsFunc(parts, func(p *rtype) bool { return len(p.enum) == 0 }):
 		out = &rtype{kind: "string", enum: values}
 	}
 	out.nullable = nullable
@@ -147,12 +165,30 @@ func (a *analysis) named(file, name string, args []*rtype, env map[string]*rtype
 		return t
 	}
 	if c := a.resolve(file, name); c != nil {
-		return &rtype{kind: knowledge.TypeRef, class: c, args: args}
+		size := 1
+		for _, arg := range args {
+			size += arg.weight()
+		}
+		// A generic that repeats its argument doubles its name at each level.
+		if size > maxTypeSize {
+			args, size = nil, 1
+		}
+		return &rtype{kind: knowledge.TypeRef, class: c, args: args, size: size}
 	}
 	if s, ok := a.idx.Resolve(file, name); ok && s.Kind == reader.KindEnum {
 		return a.enumType(s)
 	}
 	if at, n, ok := a.alias(file, name); ok {
+		key := at + "#" + n.Field("name").Text()
+		if len(args) == 0 {
+			if t, known := a.aliasMemo[key]; known {
+				return t
+			}
+			a.aliasMemo[key] = scalar(typeUnknown) // for an alias of itself
+			t := a.typeOf(at, n.Field("value"), nil, depth+1)
+			a.aliasMemo[key] = t
+			return t
+		}
 		bound := map[string]*rtype{}
 		for i, p := range childrenOfKind(n.Field("type_parameters"), "type_parameter") {
 			if i < len(args) {
@@ -170,26 +206,30 @@ func (a *analysis) named(file, name string, args []*rtype, env map[string]*rtype
 	case module == "" && exported == "Buffer", module == "@nestjs/common" && exported == "StreamableFile":
 		return scalar("binary")
 	}
-	return &rtype{kind: typeUnknown, external: exported}
+	return &rtype{kind: typeUnknown, external: exported, from: packageOf(module)}
 }
 
-// alias finds "type Name = ..." in a file or in the file it imports it from.
+// packageOf is the package or path alias of an import.
+func packageOf(module string) string {
+	parts := strings.Split(module, "/")
+	if len(parts) > 1 && strings.HasPrefix(module, "@") {
+		return parts[0] + "/" + parts[1]
+	}
+	return parts[0]
+}
+
+// alias finds "type Name = ..." in a file or in what it imports or exports
+// again.
 func (a *analysis) alias(file, name string) (string, syntax.Node, bool) {
+	return a.aliasIn(file, name, map[string]bool{})
+}
+
+func (a *analysis) aliasIn(file, name string, seen map[string]bool) (string, syntax.Node, bool) {
 	f, ok := a.idx.File(file)
-	if !ok {
+	if !ok || f.Tree == nil || seen[file+"#"+name] || len(seen) > maxAliasSteps {
 		return "", syntax.Node{}, false
 	}
-	for _, imp := range f.Imports {
-		if imp.Local == name && strings.HasPrefix(imp.Module, ".") {
-			base := path.Join(path.Dir(file), imp.Module)
-			for _, candidate := range []string{base + ".ts", base + "/index.ts"} {
-				if target, ok := a.idx.File(candidate); ok {
-					f, file, name = target, candidate, imp.Name
-					break
-				}
-			}
-		}
-	}
+	seen[file+"#"+name] = true
 	for _, n := range f.Tree.Root().NamedChildren() {
 		if n.Kind() == "export_statement" {
 			n = n.Field("declaration")
@@ -198,8 +238,29 @@ func (a *analysis) alias(file, name string) (string, syntax.Node, bool) {
 			return file, n, true
 		}
 	}
+	for _, imp := range f.Imports {
+		if imp.Local == name {
+			if target, ok := a.idx.Module(file, imp.Module); ok {
+				return a.aliasIn(target, imp.Name, seen)
+			}
+			return "", syntax.Node{}, false
+		}
+	}
+	for _, imp := range f.Imports {
+		if !imp.Wildcard {
+			continue
+		}
+		if target, ok := a.idx.Module(file, imp.Module); ok {
+			if at, n, ok := a.aliasIn(target, name, seen); ok {
+				return at, n, true
+			}
+		}
+	}
 	return "", syntax.Node{}, false
 }
+
+// maxAliasSteps bounds the search through files that export each other.
+const maxAliasSteps = 200
 
 // enumType reads the values of an enum.
 func (a *analysis) enumType(s reader.Symbol) *rtype {

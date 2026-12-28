@@ -19,9 +19,22 @@ type value struct {
 // the expression is in.
 func (a *analysis) text(file string, n syntax.Node, locals map[string]syntax.Node, depth int) value {
 	n = unwrap(n)
+	// Constants built from several copies of each other grow without bound.
+	if a.steps++; a.steps > maxSteps {
+		a.limited("constants", "Constants are computed up to a limit; the rest are unknown.", "", a.ref(file, n, "constants"))
+		return value{}
+	}
 	if depth > maxDepth {
 		return value{}
 	}
+	out := a.evaluate(file, n, locals, depth)
+	if len(out.text) > maxText || len(out.setting) > maxText {
+		return value{}
+	}
+	return out
+}
+
+func (a *analysis) evaluate(file string, n syntax.Node, locals map[string]syntax.Node, depth int) value {
 	switch n.Kind() {
 	case "string":
 		return value{text: unquote(n.Text()), known: true}

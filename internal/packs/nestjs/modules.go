@@ -65,7 +65,8 @@ func (a *analysis) module(m *class, depth int) {
 // registrations reads the object of @Module or of a dynamic module.
 func (a *analysis) registrations(m *class, file string, object syntax.Node, depth int) {
 	g := a.graph
-	for _, key := range []string{"imports", "controllers", "providers"} {
+	// Controllers first, so that a budget spent on imports does not lose them.
+	for _, key := range []string{"controllers", "imports", "providers"} {
 		n, open := property(object, key)
 		g.open = g.open || open
 		if n.IsZero() {
@@ -78,11 +79,17 @@ func (a *analysis) registrations(m *class, file string, object syntax.Node, dept
 // register reads one entry of the lists of a module.
 func (a *analysis) register(m *class, file, key string, e syntax.Node, depth int) {
 	g := a.graph
-	if depth > 4*maxDepth {
+	if depth > 4*maxDepth || !a.registering(m, file, e) {
 		return
 	}
 	if sides := branches(e); sides != nil {
+		if a.choices >= maxChoices {
+			a.limited("modules", "Conditions are nested deeper than the limit.", "", a.ref(file, e, m.name))
+			return
+		}
+		a.choices++
 		a.conditional(m, file, key, e, sides, depth)
+		a.choices--
 		return
 	}
 	if e.Kind() == "identifier" && a.resolve(file, e.Text()) == nil {
@@ -108,10 +115,26 @@ func (a *analysis) register(m *class, file, key string, e syntax.Node, depth int
 	}
 }
 
+// registering counts one more registration against the limit.
+func (a *analysis) registering(m *class, file string, at syntax.Node) bool {
+	a.entries++
+	if a.entries <= maxRegistrations {
+		return true
+	}
+	a.limited("modules", "Module lists are read up to a limit; what lies beyond is not registered.", "",
+		a.ref(file, at, m.name))
+	a.graph.open = true
+	return false
+}
+
 // elements visits the entries of a list, through constants and spreads.
 func (a *analysis) elements(file string, n syntax.Node, depth int, fn func(string, syntax.Node)) {
 	n = unwrap(n)
-	if depth > 4*maxDepth {
+	// A list that spreads itself or others many times over is bounded too.
+	a.entries++
+	if depth > 4*maxDepth || a.entries > maxRegistrations {
+		a.limited("modules", "Module lists are read up to a limit; what lies beyond is not registered.", "", a.ref(file, n, "modules"))
+		a.graph.open = true
 		return
 	}
 	switch n.Kind() {

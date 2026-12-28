@@ -22,9 +22,28 @@ type prop struct {
 
 var mappedPackages = []string{"@nestjs/mapped-types", "@nestjs/swagger", "@nestjs/graphql"}
 
-// propsOf lists the properties of a type, inherited ones first. ok is false
-// when some cannot be read.
+// propsOf lists the properties of a type, inherited ones first. Each list is
+// read once.
 func (a *analysis) propsOf(c *class, args []*rtype, operation string, depth int) []prop {
+	key := classKey(c.file, c.node)
+	for _, arg := range args {
+		key += "," + a.typeName(arg)
+	}
+	if out, ok := a.propMemo[key]; ok {
+		return slices.Clone(out)
+	}
+	if len(a.propMemo) >= maxSchemas {
+		a.limited("schemas", "Types are read up to a limit; the fields of the rest are not listed.", operation,
+			a.ref(c.file, c.node.Field("name"), c.name))
+		return nil
+	}
+	a.propMemo[key] = nil // a type that inherits itself has nothing more
+	out := a.readProps(c, args, operation, depth)
+	a.propMemo[key] = out
+	return slices.Clone(out)
+}
+
+func (a *analysis) readProps(c *class, args []*rtype, operation string, depth int) []prop {
 	if depth > maxDepth {
 		a.gap(knowledge.GapLimitReached, c.name, "Types are inherited deeper than the limit.", operation,
 			a.ref(c.file, c.node.Field("name"), c.name))
@@ -45,9 +64,16 @@ func (a *analysis) propsOf(c *class, args []*rtype, operation string, depth int)
 		}
 		out = a.base(c, v, bound, operation, depth)
 	}
+	named := map[string]bool{}
 	for _, n := range childOf(c.node, "extends_type_clause").NamedChildren() {
 		if t := a.typeOf(c.file, n, env, 0); t.class != nil {
-			out = append(out, a.propsOf(t.class, t.args, operation, depth+1)...)
+			// A property reached through several parents is one property.
+			for _, p := range a.propsOf(t.class, t.args, operation, depth+1) {
+				if !named[p.name] {
+					named[p.name] = true
+					out = append(out, p)
+				}
+			}
 		}
 	}
 	own := func(p prop) {
@@ -261,19 +287,26 @@ func (a *analysis) schema(t *rtype, operation string, at knowledge.SourceRef, de
 		return
 	}
 	a.seen["schema "+name] = true
+	if a.schemas++; a.schemas > maxSchemas {
+		a.limited("schemas", "Types are read up to a limit; the fields of the rest are not listed.", operation, at)
+		return
+	}
 	for _, p := range a.propsOf(t.class, t.args, operation, 0) {
 		a.field(name, p, operation, depth)
 	}
 }
 
 func (a *analysis) externalType(t *rtype, operation string, at knowledge.SourceRef) {
-	a.gap(knowledge.GapExternalType, t.external, "The type "+t.external+" is not declared in the project.", operation,
-		at)
+	symbol, message := t.external, "The type "+t.external+" is not declared in the project."
+	if t.from != "" {
+		symbol, message = t.from, "Types imported from "+t.from+" are not declared in the sources that are read."
+	}
+	a.gap(knowledge.GapExternalType, symbol, message, operation, at)
 }
 
 // declRef cites the lines of a property without its decorators.
 func (a *analysis) declRef(p prop) knowledge.SourceRef {
-	return a.idx.RefLines(p.owner.file, p.ident.Range().StartLine, p.node.Range().EndLine, p.owner.name+"."+p.name)
+	return a.lines(p.owner.file, p.ident.Range().StartLine, p.node.Range().EndLine, p.owner.name+"."+p.name)
 }
 
 func (a *analysis) field(schema string, p prop, operation string, depth int) {

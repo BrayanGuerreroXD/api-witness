@@ -137,7 +137,7 @@ func (a *analysis) response(r route, operation string) {
 		inner = t.elem
 	}
 	if inner.external != "" {
-		a.gap(knowledge.GapExternalType, inner.external, "The type "+inner.external+" is not declared in the project.", operation, ref)
+		a.externalType(inner, operation, ref)
 		return
 	}
 	if inner.kind == typeUnknown {
