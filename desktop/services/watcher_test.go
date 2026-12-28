@@ -32,11 +32,11 @@ func TestAC_AR_5_AChangeByAnotherProcessIsSeenInTime(t *testing.T) {
 		t.Fatal(err)
 	}
 	folder := filepath.Join(t.TempDir(), "users")
-	source := filepath.Join(folder, "users.py")
+	source := filepath.Join(folder, "Users.java")
 	if err := os.MkdirAll(folder, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(source, []byte("# one\n"), 0o644); err != nil {
+	if err := os.WriteFile(source, []byte("class Users {}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -51,7 +51,7 @@ func TestAC_AR_5_AChangeByAnotherProcessIsSeenInTime(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := os.WriteFile(source, []byte("# two\n"), 0o644); err != nil {
+	if err := os.WriteFile(source, []byte("class Users { int id; }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := other.Analyze(ctx, app.AnalyzeRequest{Path: folder}, nil); err != nil {
