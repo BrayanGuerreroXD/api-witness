@@ -79,15 +79,17 @@ func (p *codebase) verify(l *link, chain []*link) error {
 	return fmt.Errorf("unknown relation %q", short(l.step.Relation))
 }
 
-var errOutsideFrom = errors.New("the quote is not inside the declaration of \"from\"; cite the code of that symbol")
-
 func (p *codebase) verifyCall(l *link) error {
 	from, ok := inside(l.from, l.file, l.quote)
-	if !ok || !l.from.runs() {
-		return errOutsideFrom
+	if ok && !l.from.runs() {
+		return errNotRunnable
+	}
+	if !ok {
+		return outsideFrom(l)
 	}
 	if len(l.to.decls) == 0 || !isType(l.to.first()) && !l.to.runs() {
-		return errors.New("a call must end at a method, a function or a class of the project")
+		return errors.New("a call must end at a method, a function or a class of the project; set \"to\" to the " +
+			"Class.method that is called, as search_symbols gives it")
 	}
 	l.within = from
 	decl, body := declaration(from)
@@ -98,14 +100,18 @@ func (p *codebase) verifyCall(l *link) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("the quoted code does not show %q calling %q; cite the call, and use an \"implements\" "+
-		"step to go from an interface to its implementation", short(l.step.From), short(l.step.To))
+	return fmt.Errorf("the quoted code does not show %q calling %q; quote the line of its body that holds the "+
+		"call. A call on an interface ends at the interface method: add an \"implements\" step after it",
+		short(l.step.From), short(l.step.To))
 }
 
 func (p *codebase) verifyThrow(l *link) error {
 	from, ok := inside(l.from, l.file, l.quote)
-	if !ok || !l.from.runs() {
-		return errOutsideFrom
+	if ok && !l.from.runs() {
+		return errNotRunnable
+	}
+	if !ok {
+		return outsideFrom(l)
 	}
 	l.within = from
 	decl, _ := declaration(from)
@@ -135,13 +141,15 @@ func (p *codebase) verifyThrow(l *link) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("the quoted code has no statement of %q that throws %q; quote the throw statement",
+	return fmt.Errorf("the quoted code has no statement of %q that throws %q; quote the statement itself, from "+
+		"the word throw (Python: raise) to the constructed type. An exception held in a variable cannot be verified",
 		short(l.step.From), short(l.step.To))
 }
 
 func (p *codebase) verifyImplements(l *link) error {
 	if len(l.from.decls) == 0 || len(l.to.decls) == 0 {
-		return errors.New("\"implements\" joins two symbols of the project")
+		return errors.New("\"implements\" joins two symbols of the project; write each as Class or Class.method, " +
+			"as search_symbols gives it")
 	}
 	base, impl := l.from.first(), l.to.first()
 	method := !isType(base)
@@ -149,13 +157,15 @@ func (p *codebase) verifyImplements(l *link) error {
 		b, okB := p.owner(base)
 		i, okI := p.owner(impl)
 		if !okB || !okI || isType(impl) || base.Name != impl.Name {
-			return errors.New("\"implements\" joins a method to the method of the same name that implements it")
+			return errors.New("\"implements\" joins a method to the method of the same name that implements it: " +
+				"write \"from\" as Interface.method and \"to\" as Class.method")
 		}
 		base, impl = b, i
 	}
 	if !isType(impl) || impl.Abstract || impl.Kind == reader.KindInterface || base.Qualified == impl.Qualified ||
 		!slices.ContainsFunc(p.lineage(impl), func(a ancestor) bool { return a.name == base.Qualified }) {
-		return fmt.Errorf("%q does not implement %q", short(l.step.To), short(l.step.From))
+		return fmt.Errorf("%q does not implement %q; \"to\" must be in a class, not abstract, that declares it "+
+			"with implements or extends", short(l.step.To), short(l.step.From))
 	}
 	s, ok := header(l.to, l.file, l.quote)
 	if !ok && method {
@@ -163,7 +173,8 @@ func (p *codebase) verifyImplements(l *link) error {
 		s, ok = header(owner, l.file, l.quote)
 	}
 	if !ok {
-		return errors.New("the quote must be the declaration of \"to\" or the header of its class")
+		return fmt.Errorf("quote the header line of the class of %q, such as \"class X implements Y\", or the "+
+			"signature line of %q", short(l.step.To), short(l.step.To))
 	}
 	l.within = s
 	return nil
@@ -180,11 +191,11 @@ func (p *codebase) verifyUse(l *link) error {
 		}
 	}
 	if !ok {
-		return errOutsideFrom
+		return outsideFrom(l)
 	}
 	l.within = from
 	if len(l.to.decls) == 0 || !isType(l.to.first()) {
-		return errors.New("\"to\" must be a type of the project")
+		return errors.New("\"to\" must be a type of the project: name the class of the field or parameter")
 	}
 	for _, m := range p.mentions(l.file, l.quote, l.to) {
 		for n := m.Parent(); !n.IsZero(); n = n.Parent() {
@@ -200,41 +211,7 @@ func (p *codebase) verifyUse(l *link) error {
 			}
 		}
 	}
-	return fmt.Errorf("the quoted code does not declare a field or parameter of type %q that shows %q",
+	return fmt.Errorf("quote the declaration of a field or parameter of type %q inside \"from\"; \"%s\" needs "+
+		"that declaration, and \"validates\" also its validation annotation, such as @Valid",
 		short(l.step.To), l.step.Relation)
-}
-
-func (p *codebase) verifyReturn(l *link) error {
-	from, ok := inside(l.from, l.file, l.quote)
-	if !ok || !l.from.runs() {
-		return errOutsideFrom
-	}
-	l.within = from
-	decl, headerEnd := declaration(from)
-	self := l.to.same(l.from)
-	returns := nodes(l.file, decl, func(n syntax.Node) bool {
-		return n.Kind() == "return_statement" && l.quote.holds(span{spanOf(n).start, spanOf(n).start + len("return")}) &&
-			ownCode(n, from)
-	})
-	if self {
-		status := slices.ContainsFunc(markers(l.file, span{decl.start, headerEnd}), func(k marker) bool {
-			return statusMarkers[k.name] && l.quote.holds(k.at)
-		})
-		if len(returns) > 0 || status {
-			return nil
-		}
-	} else if len(returns) > 0 && len(l.to.decls) > 0 {
-		declared := spanOf(from.Node.Field("type"))
-		if t := from.Node.Field("return_type"); !t.IsZero() {
-			declared = spanOf(t)
-		}
-		for _, m := range p.mentions(l.file, l.quote, l.to) {
-			at := spanOf(m)
-			if declared.holds(at) || slices.ContainsFunc(returns, func(r syntax.Node) bool { return spanOf(r).holds(at) }) {
-				return nil
-			}
-		}
-	}
-	return fmt.Errorf("the quoted code does not show %q returning %q; quote the return statement that names it",
-		short(l.step.From), short(l.step.To))
 }
