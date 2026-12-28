@@ -4,7 +4,3 @@
 // them. It is never compiled into a binary. Remove an import once a real
 // package uses the module.
 package deps
-
-import (
-	_ "github.com/getkin/kin-openapi/openapi3"
-)

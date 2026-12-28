@@ -1,4 +1,5 @@
 import type { SystemInfo } from "../../bindings/github.com/brayanguerrero/apiwitness/desktop/services/models";
+import type { ContractClient } from "./contract";
 import type {
   AgentStatus,
   ApprovalView,
@@ -144,4 +145,5 @@ export interface ApiClient
     RunClient,
     SettingsClient,
     InvestigationClient,
+    ContractClient,
     WindowClient {}

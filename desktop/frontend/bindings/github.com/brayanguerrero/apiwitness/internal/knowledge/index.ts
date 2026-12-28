@@ -8,6 +8,7 @@ export {
     EvidenceType,
     FactKind,
     Framework,
+    Gap,
     GapReason,
     Label,
     Observation,

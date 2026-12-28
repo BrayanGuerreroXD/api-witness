@@ -4,6 +4,7 @@
  */
 import { ApiError } from "./errors";
 import type { FakeClient } from "./fake";
+import { largeReport } from "./fake-contract";
 import type { ScenarioView } from "./types";
 
 const failure = () =>
@@ -82,6 +83,8 @@ function large(client: FakeClient): FakeClient {
       id,
       path: id.slice(4),
     }),
+    // As large as dispatch compared with --base-path /api/v1.
+    compareContract: async () => largeReport(),
     listScenarios: async () => scenarios,
     getScenario: async (_project, id) => ({
       ...(structuredClone(first) as ScenarioView),

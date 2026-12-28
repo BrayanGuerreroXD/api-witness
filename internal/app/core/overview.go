@@ -47,7 +47,7 @@ func (s *Service) GetProject(ctx context.Context, req app.ProjectRequest) (app.P
 		return none, err
 	}
 	view := app.ProjectView{ProjectSummary: p.summary()}
-	var errs [7]error
+	var errs [8]error
 	view.Frameworks, errs[0] = db.Frameworks(ctx)
 	_, view.Operations, errs[1] = db.Facts(ctx, store.FactFilter{Kind: knowledge.KindOperation, Page: store.Page{Limit: 1}})
 	_, view.Facts, errs[2] = db.Facts(ctx, store.FactFilter{Page: store.Page{Limit: 1}})
@@ -57,6 +57,7 @@ func (s *Service) GetProject(ctx context.Context, req app.ProjectRequest) (app.P
 	view.AnalyzedAt, errs[5] = db.analyzedAt(ctx)
 	history := runner.NewHistory(db.DB, config.History{})
 	view.LastRuns, errs[6] = runSummaries(ctx, history, "", lastRuns)
+	view.Notes, errs[7] = db.notes(ctx)
 	if err := errors.Join(errs[:]...); err != nil {
 		return none, wrap(err)
 	}

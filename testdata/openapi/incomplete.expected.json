@@ -1,0 +1,13 @@
+{
+  "only_in_code": [
+    "constraint:CreateUserRequest.email:email",
+    "constraint:UpdateUserRequest.name:not_blank",
+    "constraint:UpdateUserRequest.name:size",
+    "operation:DELETE /api/users/{id}",
+    "outcome:POST /api/users:exception:DuplicateEmailException:409",
+    "parameter:GET /api/users:query.size",
+    "schema_field:CreateUserRequest.address"
+  ],
+  "only_in_contract": [],
+  "different": []
+}

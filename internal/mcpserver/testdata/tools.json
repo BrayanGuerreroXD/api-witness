@@ -1,4 +1,22 @@
 {
+  "compare_contract": {
+    "additionalProperties": false,
+    "properties": {
+      "base_path": {
+        "description": "prefix to put before the paths of the contract, such as /api/v1; only when base_path_hint offers it or the user asks",
+        "type": "string"
+      },
+      "path": {
+        "description": "OpenAPI file inside the project, relative to its root; omit for the imported contract",
+        "type": "string"
+      },
+      "strip_base_path": {
+        "description": "prefix to remove from the paths of the contract",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
   "export_postman": {
     "additionalProperties": false,
     "properties": {

@@ -67,7 +67,11 @@ func TestAC_SE_3_NoExitHoldsASecretOfTheCorpus(t *testing.T) {
 	service, paths := newService(t)
 	source, inSource := sourceFile(planted, "src")
 	missed, notMasked := sourceFile(limits, "lim")
-	root := project(t, "corpus", map[string]string{"notes/secrets.java": source, "notes/limits.java": missed})
+	contract, inContract := contractWithSecrets()
+	inSource = append(inSource, inContract...)
+	root := project(t, "corpus", map[string]string{
+		"notes/secrets.java": source, "notes/limits.java": missed, "openapi.yaml": contract,
+	})
 	id := analyze(t, service, root)
 
 	// The secrets of a run: a bearer token from the environment, and what the
@@ -126,6 +130,13 @@ func TestAC_SE_3_NoExitHoldsASecretOfTheCorpus(t *testing.T) {
 		runID = result.Data.Run.ID
 	}
 	command("cli run text", "run", "echo", "--env", "local", "--yes", "--project", id)
+	if got := command("cli contract", "contract", "compare", "openapi.yaml", "--project", id); !strings.Contains(got, "only in the contract") {
+		t.Fatalf("the contract was not compared: %s", got)
+	}
+	command("cli contract json", "contract", "compare", "--json", "--project", id)
+	if !strings.Contains(exits["cli contract"], "[masked]") {
+		t.Fatalf("the comparison repeats no masked value: %s", exits["cli contract"])
+	}
 	exported := filepath.Join(t.TempDir(), "export", "echo.json")
 	command("cli export", "export", "postman", "echo", "--env", "local", "--out", exported, "--project", id)
 	for path, data := range filesUnder(t, filepath.Dir(exported)) {
@@ -159,6 +170,8 @@ func TestAC_SE_3_NoExitHoldsASecretOfTheCorpus(t *testing.T) {
 	ask("get_operation", map[string]any{"operation": "POST /api/users"})
 	ask("list_gaps", map[string]any{})
 	ask("search_symbols", map[string]any{"query": "password"})
+	ask("compare_contract", map[string]any{})
+	ask("compare_contract", map[string]any{"path": "openapi.yaml"})
 	exits["mcp log"] = logs.String()
 	// History, its write-ahead log and the configuration.
 	for path, data := range filesUnder(t, filepath.Dir(paths.ConfigFile)) {

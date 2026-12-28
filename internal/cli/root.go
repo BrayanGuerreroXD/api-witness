@@ -123,6 +123,7 @@ func newTree(opts Options) (*cobra.Command, *session) {
 	root.AddCommand(
 		s.analyzeCommand(), s.opsCommand(), s.showCommand(), s.gapsCommand(),
 		s.scenarioCommand(), s.runCommand(), s.exportCommand(),
+		s.contractCommand(),
 		s.configCommand(), s.envCommand(), s.doctorCommand(),
 		s.mcpCommand(), s.draftsCommand(), s.approvalsCommand(),
 		s.agentsCommand(), s.investigateCommand(), s.traceCommand(),

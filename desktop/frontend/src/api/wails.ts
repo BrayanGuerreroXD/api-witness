@@ -3,6 +3,7 @@ import { ApiError } from "./errors";
 import type { GapView, OperationSummary, ProjectSummary, ProjectView, SourceView } from "./types";
 import { createInvestigationClient } from "./wails-agents";
 import { all, call, pageSize, services } from "./wails-call";
+import { createContractClient } from "./wails-contract";
 import { createScenarioClient, createSettingsClient } from "./wails-files";
 import { createRunClient } from "./wails-runs";
 
@@ -35,6 +36,7 @@ export function createWailsClient(): ApiClient {
     ...createRunClient(),
     ...createSettingsClient(),
     ...createInvestigationClient(),
+    ...createContractClient(),
     chooseFolder: () => call(async () => (await services()).Projects.ChooseFolder()),
     listProjects: async () => {
       const { Projects } = await services();

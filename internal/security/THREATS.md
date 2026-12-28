@@ -22,8 +22,9 @@ control is removed. `TestEveryThreatHasATestThatExists` checks this file.
 | Deleting a project leaves nothing of it | `internal/security/delete_test.go: TestAC_SE_4_DeletingAProjectLeavesNothingOfIt` |
 | Deleted history leaves no copy | `internal/security/history_test.go: TestDeletedHistoryIsGoneFromTheFiles`, `internal/store/backups_test.go: TestAMigrationLeavesOneBackup` |
 | Uninstalling with data removes every file | `internal/security/uninstall_test.go: TestTheUninstallerKnowsEveryNameInTheCode`, `internal/security/uninstall_test.go: TestTheUninstallerDeletesWhatTheProductWrote` |
-| Hostile files cost bounded memory and time | `internal/security/hostile_test.go: TestHostileRepositoryIsAnalysedInBoundedTime`, `internal/security/hostile_test.go: TestHostileDocumentsAreRefused`, `internal/yamlguard/guard_test.go: TestCheck`, `internal/security/bomb_test.go: TestAliasBombsDoNotExpand` |
+| Hostile files cost bounded memory and time | `internal/security/hostile_test.go: TestHostileRepositoryIsAnalysedInBoundedTime`, `internal/security/hostile_test.go: TestHostileDocumentsAreRefused`, `internal/yamlguard/guard_test.go: TestCheck`, `internal/security/bomb_test.go: TestAliasBombsDoNotExpand`, `internal/contract/load_test.go: TestAC_OA_4_UnsupportedFilesGiveClearErrors` |
 | Hidden and reordering characters are shown | `internal/cli/output_test.go: TestEscapeSequencesAreNeutralised`, `desktop/frontend/src/security.test.tsx: Trojan Source` |
+| A contract reaches no file outside its folder, no remote address and no secret file | `internal/contract/load_test.go: TestRemoteAndOutsideReferencesAreReportedNotFollowed`, `internal/app/core/contracts_test.go: TestAC_OA_4_AnInvalidContractChangesNothing`, `internal/mcpserver/contract_test.go: TestCompareContractReadsOnlyTheProject` |
 | Only the runner uses the network | `cmd/apiwitness/network_test.go: TestAC_SE_2_OnlyTheRunnerImportsANetworkClient` |
 
 ## Known limits of masking (AC-SE-3)
