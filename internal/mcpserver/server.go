@@ -71,6 +71,7 @@ func New(service app.Service, opts Options) *Server {
 		s.addDraftTools()
 		s.addRunTools()
 		s.addExportTool()
+		s.addContractTool()
 	}
 	return s
 }

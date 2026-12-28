@@ -1,4 +1,14 @@
 {
+  "compare_contract": {
+    "additionalProperties": false,
+    "properties": {
+      "path": {
+        "description": "OpenAPI file inside the project, relative to its root; omit for the imported contract",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
   "export_postman": {
     "additionalProperties": false,
     "properties": {
