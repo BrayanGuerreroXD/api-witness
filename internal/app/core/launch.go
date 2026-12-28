@@ -23,7 +23,7 @@ func (v violation) Error() string { return string(v) }
 
 func unavailable(name, message string) error {
 	return failure(app.CodeAgentUnavailable, name+" cannot be launched: "+message,
-		"apiwitness agents shows what can be launched; apiwitness mcp install connects an agent you start")
+		agentsHint+"; for an agent you start, "+connectHint)
 }
 
 // launch runs one agent on one gap and returns what it submitted.
@@ -74,7 +74,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 		AllowAPI: cfg.Agents.Billing == config.BillingAny,
 	})
 	if err != nil {
-		return none, failure(app.CodeAgentUnavailable, err.Error(), "connect it yourself with apiwitness mcp install")
+		return none, failure(app.CodeAgentUnavailable, err.Error(), "connect it yourself: "+connectHint)
 	}
 	report("running", adapter.Name()+" reads the code; this can take "+cfg.Agents.Timeout.String())
 	output, runErr := agents.Run(timed, command, func(line []byte) error {
@@ -98,7 +98,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	var broken violation
 	if errors.As(runErr, &broken) {
 		return none, failure(app.CodeBlockedByPolicy, adapter.Name()+" was stopped: "+broken.Error(),
-			"connect it yourself with apiwitness mcp install")
+			"connect it yourself: "+connectHint)
 	}
 	verdict, submitted, err := readVerdicts(filepath.Join(control, app.ResultsFile))
 	if err != nil {
@@ -111,7 +111,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 		return view, nil // stored, whatever happened afterwards
 	case errors.Is(runErr, context.DeadlineExceeded):
 		return none, failure(app.CodeCancelled, adapter.Name()+" did not finish within "+cfg.Agents.Timeout.String(),
-			"raise it with apiwitness config set agent-timeout, or try again")
+			"try again, or raise the limit with apiwitness config set agent-timeout")
 	case errors.Is(runErr, context.Canceled):
 		return none, failure(app.CodeCancelled, "the investigation was cancelled", "run it again")
 	case submitted:
