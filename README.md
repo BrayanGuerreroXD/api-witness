@@ -4,7 +4,8 @@ ApiWitness reads the source code of a backend and lists what the code proves
 about its API: operations, fields, rules and status codes, each with the file
 and lines that show it, and a gap where the code does not say. From those facts
 you write scenarios, run them against your API and export them to Postman. It is
-a command line tool, an MCP server for coding agents and a Windows desktop app.
+one Windows program, the desktop app, which is also the MCP server for coding
+agents. A command line is a separate download.
 
 ![A finished run in the desktop app: the requests, the response and the line of code behind the assertion](guides/images/run-result.png)
 
@@ -24,37 +25,41 @@ macOS is not supported. There is **no published release yet**; releases will
 appear at <https://github.com/BrayanGuerreroXD/api-witness/releases>. Until
 then, [build from source](#from-source).
 
-### Windows: zip or installer
+### Windows: one program
 
-| File | What it is |
-|---|---|
-| `apiwitness-0.1.0-windows-amd64.zip` | Both programs. Unpack it where you can write, for example `%LOCALAPPDATA%\Programs\ApiWitness` |
-| `apiwitness-0.1.0-windows-amd64-setup.exe` | Installer for your user, no administrator rights. Adds a Start menu entry and, if you tick it, your PATH |
-| `SHA256SUMS` | The checksum of each file |
+Download `ApiWitness-0.1.0-windows-amd64.zip`, unpack it anywhere you can write
+and start `ApiWitness.exe`. Nothing is installed and no administrator rights are
+needed. It is the desktop app and, when an agent starts it, the MCP server.
 
-The desktop app needs the
+It needs the
 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/),
-which current Windows has. The authors have not run the installer.
+which current Windows has. Without it the program says so and gives that address.
 
 **The files are not signed.** Windows SmartScreen may say it protected your PC.
 First compare the checksum of your download with its line in `SHA256SUMS`:
 
 ```powershell
-Get-FileHash .\apiwitness-0.1.0-windows-amd64.zip
+Get-FileHash .\ApiWitness-0.1.0-windows-amd64.zip
 ```
 
 If they are equal, choose **More info**, then **Run anyway**. If not, delete the
 file.
 
-### Linux (WSL 2): archive
+### Optional: the command line
 
-The Linux archive holds the command line and the MCP server. There is no desktop
-app for Linux.
+For people who want commands, or a terminal in a script:
+
+| File | What it is |
+|---|---|
+| `apiwitness-cli-0.1.0-windows-amd64.zip` | `apiwitness.exe`: unpack it and, if you like, add its folder to your user PATH |
+| `apiwitness-cli-0.1.0-linux-amd64.tar.gz` | The same for Linux (WSL 2). There is no desktop app for Linux |
+
+It uses the same data as the app. On Linux:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf apiwitness-0.1.0-linux-amd64.tar.gz
-install -D apiwitness-0.1.0-linux-amd64/apiwitness ~/.local/bin/apiwitness
+tar -xzf apiwitness-cli-0.1.0-linux-amd64.tar.gz
+install -D apiwitness-cli-0.1.0-linux-amd64/apiwitness ~/.local/bin/apiwitness
 ```
 
 ### From source
@@ -67,15 +72,20 @@ cd api-witness
 go build -o bin/apiwitness.exe ./cmd/apiwitness
 ```
 
-On Linux, leave out `.exe`. For the desktop app see
+That is the command line; on Linux, leave out `.exe`. For the desktop app see
 [desktop/README.md](desktop/README.md).
 
 ## The first five minutes
 
-The transcript below uses `testdata/spring/users-mvc` of this repository. Use
-your own project instead. Run the commands inside its folder.
+**In the app:** choose **Open a folder**, select an operation and then a fact to
+see the lines behind it. Under **Scenarios** write one and run it, after adding
+your API under **Settings**.
 
-**1. Analyse.** (In the desktop app: **Open a folder**.)
+**With the command line** the same steps look like this. The transcript uses
+`testdata/spring/users-mvc` of this repository; use your own project and run the
+commands inside its folder.
+
+**1. Analyse.**
 
 ```sh
 apiwitness analyze .
@@ -163,8 +173,13 @@ More: [command line](guides/cli.md), [desktop app](guides/desktop.md),
 
 ## Use with Claude Code (MCP)
 
-Analyse the project first. Then connect the MCP server, which serves that one
-project:
+Open the project in the app, then **Settings**, **Connect an agent to this
+project**. It shows the exact entry and the file it changes (`.mcp.json` of the
+project), and writes it after you confirm. The agent then starts
+`ApiWitness.exe` itself; the window need not be open. The path of the program is
+stored, so connect again if you move it.
+
+With the command line, analyse the project first and then:
 
 ```sh
 apiwitness mcp install claude
@@ -174,7 +189,7 @@ apiwitness mcp install claude --write
 The first prints the configuration; the second adds it to `.mcp.json` of the
 project after asking. The agent can read operations, facts, gaps and masked
 source excerpts, save a scenario as a draft, and ask for a run. It cannot
-approve anything: you do, on a terminal or in the desktop app.
+approve anything: you do, in the app or on a terminal.
 
 **Approvals protect this route only.** An agent with its own shell can call your
 API or the command line by itself. Details, and OpenCode and Codex:
@@ -267,17 +282,22 @@ See [SECURITY.md](SECURITY.md).
 
 ## Remove it
 
-**Windows:** use *Installed apps* in Settings, or delete the folder of the zip.
-The uninstaller asks before it deletes settings, analysis data and run history.
-**Linux:** delete the program; data stays in `~/.config/apiwitness` and
-`~/.local/share/apiwitness`.
+There is nothing to uninstall: delete `ApiWitness.exe`, and the folder of the
+command line if you downloaded it. Your files stay. Delete what you do not want:
 
-Scenarios and exports are never deleted for you. Delete them yourself if you
-want:
+| Folder | Holds |
+|---|---|
+| `%USERPROFILE%\ApiWitness` (Linux: `~/ApiWitness`) | Scenarios and exports |
+| `%APPDATA%\ApiWitness` (Linux: `~/.config/apiwitness`) | Settings |
+| `%LOCALAPPDATA%\ApiWitness` (Linux: `~/.local/share/apiwitness`) | Analysis data and run history |
+| `%APPDATA%\ApiWitness.exe` | Browser data of the window |
 
-- `%USERPROFILE%\ApiWitness` (Linux: `~/ApiWitness`);
+Also:
+
 - folders you chose with `scenarios-dir` or `exports-dir`;
-- the folder named by `APIWITNESS_HOME`;
+- the folder named by `APIWITNESS_HOME`, which replaces the first three;
+- the `apiwitness` entry of `.mcp.json` or `opencode.json` in projects you
+  connected;
 - secrets named `ApiWitness` in Windows Credential Manager.
 
 ## Project
