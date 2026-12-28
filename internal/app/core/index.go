@@ -13,12 +13,12 @@ type projectDB struct{ *store.DB }
 
 // index reads the project as it is now; only changed files are parsed. The
 // caller holds indexMu while it uses the result.
-func (s *Service) index(ctx context.Context, p registered) (*reader.Index, error) {
+func (s *Service) index(ctx context.Context, p registered, options reader.Options) (*reader.Index, error) {
 	root, err := project.NewRoot(p.cfg.Root)
 	if err != nil {
 		return nil, wrap(err)
 	}
-	index, err := reader.Build(ctx, root, reader.Options{Exclude: p.cfg.Exclude}, s.cache(p.id), nil)
+	index, err := reader.Build(ctx, root, options, s.cache(p.id), nil)
 	if err != nil {
 		return nil, wrap(err)
 	}
@@ -34,7 +34,7 @@ func (s *Service) refresh(ctx context.Context, p registered, db *projectDB) erro
 	}
 	s.indexMu.Lock()
 	defer s.indexMu.Unlock()
-	digest, err := sourceDigest(ctx, root, reader.Options{Exclude: p.cfg.Exclude})
+	digest, err := reader.Digest(ctx, root, s.readerOptions(p))
 	if err != nil {
 		return wrap(err)
 	}
@@ -49,7 +49,7 @@ func (s *Service) refresh(ctx context.Context, p registered, db *projectDB) erro
 	if stored == "" || (stored == s.analysisState(digest) && stale == 0) {
 		return nil
 	}
-	index, err := s.index(ctx, p)
+	index, err := s.index(ctx, p, s.readerOptions(p))
 	if err != nil {
 		return err
 	}

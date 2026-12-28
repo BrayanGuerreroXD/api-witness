@@ -78,7 +78,8 @@ func TestAC_RD_6_UnchangedFilesAreNotParsedAgain(t *testing.T) {
 	if parsed != 4 { // setup.py, A.java, main.py, x.ts
 		t.Fatalf("parsed %d files", parsed)
 	}
-	if last := calls[len(calls)-1]; last.Done != last.Total || last.Total != len(sample) {
+	// Nothing reads the Makefile.
+	if last := calls[len(calls)-1]; last.Done != last.Total || last.Total != len(sample)-1 {
 		t.Errorf("last progress = %+v", last)
 	}
 	second := run()
@@ -129,7 +130,7 @@ func TestUnreadableFileIsReported(t *testing.T) {
 	if got := ix.Files(); len(got) != 1 || got[0] != "a.java" {
 		t.Errorf("files = %v", got)
 	}
-	if got := ix.Skipped(); len(got) != 1 || got[0] != (Skipped{"b.java", SkipUnreadable}) {
+	if got := ix.Skipped(); len(got) != 1 || got[0] != (Skipped{Path: "b.java", Reason: SkipUnreadable}) {
 		t.Errorf("skipped = %v", got)
 	}
 }
@@ -186,4 +187,23 @@ func build(t *testing.T, files map[string]string) *Index {
 		t.Fatal(err)
 	}
 	return ix
+}
+
+func TestFolderReplacedByAJunctionAfterDiscoveryIsNotRead(t *testing.T) {
+	outside := writeProject(t, map[string]string{"A.java": "class Secret {}"})
+	dir := writeProject(t, map[string]string{"src/A.java": "class A {}"})
+	root := openRoot(t, dir)
+	paths, _, err := walk(context.Background(), root, Options{})
+	if err != nil || len(paths) != 1 {
+		t.Fatalf("walk = %v, %v", paths, err)
+	}
+	src := filepath.Join(dir, "src")
+	if err := os.RemoveAll(src); err != nil {
+		t.Fatal(err)
+	}
+	linkDir(t, src, outside)
+	file, reason, err := load(context.Background(), root, paths[0], Options{}, NewMemoryCache(), make(chan struct{}, 1))
+	if file != nil || reason != SkipOutsideRoot || err != nil {
+		t.Errorf("load = %v, %q, %v", file, reason, err)
+	}
 }

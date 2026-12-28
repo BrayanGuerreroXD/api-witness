@@ -2,11 +2,7 @@ package core
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
-	"fmt"
-	"io"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -61,9 +57,9 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	s.indexMu.Lock()
 	defer s.indexMu.Unlock()
 
-	options := reader.Options{Exclude: p.cfg.Exclude}
+	options := s.readerOptions(p)
 	report(app.Progress{Stage: "checking", Message: "looking for changes"})
-	digest, err := sourceDigest(ctx, root, options)
+	digest, err := reader.Digest(ctx, root, options)
 	if err != nil {
 		return err
 	}
@@ -112,38 +108,8 @@ func (s *Service) analysisState(digest string) string {
 	return strings.Join(append(state, digest), " ")
 }
 
-// sourceDigest computes reader.Index.Digest without parsing anything.
-func sourceDigest(ctx context.Context, root *project.Root, options reader.Options) (string, error) {
-	paths, _, err := reader.Discover(ctx, root, options)
-	if err != nil {
-		return "", err
-	}
-	all := sha256.New()
-	for _, path := range paths {
-		if err := ctx.Err(); err != nil {
-			return "", err
-		}
-		hash, err := fileHash(root, path)
-		if err != nil {
-			continue // reader.Build skips what cannot be read
-		}
-		fmt.Fprintf(all, "%s\x00%s\n", path, hash)
-	}
-	return "sha256:" + hex.EncodeToString(all.Sum(nil)), nil
-}
-
-func fileHash(root *project.Root, path string) (hash string, err error) {
-	file, err := root.Open(path)
-	if err != nil {
-		return "", err
-	}
-	defer func() { err = errors.Join(err, file.Close()) }()
-	sum := sha256.New()
-	if _, err := io.Copy(sum, io.LimitReader(file, reader.MaxFileSize+1)); err != nil {
-		return "", fmt.Errorf("read %s: %w", path, err)
-	}
-	if info, err := file.Stat(); err != nil || info.Size() > reader.MaxFileSize {
-		return "", fmt.Errorf("read %s: too large", path)
-	}
-	return "sha256:" + hex.EncodeToString(sum.Sum(nil)), nil
+// readerOptions says what the analysis of a project reads: only the languages
+// the packs understand are parsed.
+func (s *Service) readerOptions(p registered) reader.Options {
+	return reader.Options{Exclude: p.cfg.Exclude, Languages: s.opts.Registry.Languages()}
 }

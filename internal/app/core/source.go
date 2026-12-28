@@ -4,8 +4,6 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"fmt"
-	"io"
 	"io/fs"
 	"path"
 	"slices"
@@ -19,7 +17,9 @@ import (
 // maxSourceLines is the most lines one excerpt holds (CL-7).
 const maxSourceLines = 200
 
-// SearchSymbols finds declarations whose name holds the query.
+// SearchSymbols finds declarations whose name holds the query, in every
+// supported language, also those no pack analyses. The first search parses the
+// sources that the analysis left out.
 func (s *Service) SearchSymbols(ctx context.Context, req app.SearchSymbolsRequest) (app.Page[app.SymbolView], error) {
 	var none app.Page[app.SymbolView]
 	p, _, err := s.open(ctx, req.ProjectID)
@@ -28,7 +28,7 @@ func (s *Service) SearchSymbols(ctx context.Context, req app.SearchSymbolsReques
 	}
 	s.indexMu.Lock()
 	defer s.indexMu.Unlock()
-	index, err := s.index(ctx, p)
+	index, err := s.index(ctx, p, reader.Options{Exclude: p.cfg.Exclude})
 	if err != nil {
 		return none, err
 	}
@@ -53,9 +53,12 @@ func (s *Service) SearchSymbols(ctx context.Context, req app.SearchSymbolsReques
 	return paginate(all, req.PageRequest)
 }
 
-// readable returns the content of a file the reader reads. Everything else is
-// refused: secrets, excluded folders, links and binaries are never returned.
+// readable returns the content of a file the reader may read. Secrets,
+// excluded folders, links and binaries are refused.
 func readable(ctx context.Context, p registered, file string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", wrap(err)
+	}
 	root, err := project.NewRoot(p.cfg.Root)
 	if err != nil {
 		return "", wrap(err)
@@ -65,28 +68,17 @@ func readable(ctx context.Context, p registered, file string) (string, error) {
 		return "", wrap(err)
 	}
 	clean := path.Clean(strings.ReplaceAll(file, `\`, "/"))
-	files, skipped, err := reader.Discover(ctx, root, reader.Options{Exclude: p.cfg.Exclude})
-	if err != nil {
-		return "", wrap(err)
-	}
-	if !slices.Contains(files, clean) {
-		for _, skip := range skipped {
-			if clean == skip.Path || strings.HasPrefix(clean, skip.Path+"/") {
-				return "", failure(app.CodeBlockedByPolicy, file+" is not read: "+string(skip.Reason),
-					"secret, excluded, linked and binary files are never returned")
-			}
-		}
+	content, reason, err := reader.ReadFile(root, clean, reader.Options{Exclude: p.cfg.Exclude})
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
 		return "", notFound("the project has no file "+file, "use a path as facts and symbols give it")
-	}
-	f, err := root.Open(clean)
-	if err != nil {
+	case err != nil:
 		return "", wrap(err)
+	case reason != "":
+		return "", failure(app.CodeBlockedByPolicy, file+" is not read: "+string(reason),
+			"secret, excluded, linked and binary files are never returned")
 	}
-	text, err := readText(f)
-	if err != nil {
-		return "", wrap(err)
-	}
-	return text, nil
+	return string(content), nil
 }
 
 // GetSource returns at most 200 masked lines of a project file.
@@ -116,14 +108,4 @@ func (s *Service) GetSource(ctx context.Context, req app.SourceRequest) (app.Sou
 		TotalLines: len(lines), Truncated: end < wanted,
 		UntrustedText: s.opts.Mask(strings.Join(lines[start-1:end], "\n")),
 	}, nil
-}
-
-// readText reads and closes a file that was checked against the size limit.
-func readText(f io.ReadCloser) (text string, err error) {
-	defer func() { err = errors.Join(err, f.Close()) }()
-	data, err := io.ReadAll(io.LimitReader(f, reader.MaxFileSize))
-	if err != nil {
-		return "", fmt.Errorf("read source: %w", err)
-	}
-	return string(data), nil
 }

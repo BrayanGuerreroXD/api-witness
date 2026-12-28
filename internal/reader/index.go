@@ -2,8 +2,6 @@ package reader
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"runtime"
 	"slices"
@@ -31,12 +29,13 @@ type Index struct {
 	children  map[string][]Symbol // by qualified name of a supertype
 }
 
-// Build reads and parses the project, at most GOMAXPROCS files at a time. A
-// file that cannot be read is listed in Skipped. A nil cache keeps nothing and
-// a nil progress is not called; progress calls never overlap. Cancelling ctx
-// makes Build fail; indexes built earlier stay valid.
+// Build reads the project and parses its sources: many files are read at once
+// and at most GOMAXPROCS are parsed. A file that cannot be read is listed in
+// Skipped. A nil cache keeps nothing and a nil progress is not called; progress
+// calls never overlap. Cancelling ctx makes Build fail; indexes built earlier
+// stay valid.
 func Build(ctx context.Context, root *project.Root, opts Options, cache Cache, progress func(Progress)) (*Index, error) {
-	paths, skipped, err := Discover(ctx, root, opts)
+	paths, skipped, err := walk(ctx, root, opts)
 	if err != nil {
 		return nil, fmt.Errorf("build index: %w", err)
 	}
@@ -47,45 +46,34 @@ func Build(ctx context.Context, root *project.Root, opts Options, cache Cache, p
 
 	var (
 		mu       sync.Mutex
-		wg       sync.WaitGroup
 		done     int
 		firstErr error
 	)
-	jobs := make(chan string)
-	for range runtime.GOMAXPROCS(0) {
-		wg.Go(func() {
-			for path := range jobs {
-				if ctx.Err() != nil {
-					continue
-				}
-				file, reason, err := load(ctx, root, path, cache)
-				mu.Lock()
-				done++
-				switch {
-				case err != nil:
-					if firstErr == nil {
-						firstErr = err
-					}
-				case reason != "":
-					ix.skipped = append(ix.skipped, Skipped{Path: path, Reason: reason})
-				default:
-					ix.files[path] = file
-				}
-				if progress != nil && err == nil {
-					progress(Progress{Done: done, Total: len(paths), Path: path})
-				}
-				mu.Unlock()
+	parsing := make(chan struct{}, runtime.GOMAXPROCS(0))
+	forEach(ctx, len(paths), func(i int) {
+		path := paths[i]
+		file, reason, err := load(ctx, root, path, opts, cache, parsing)
+		mu.Lock()
+		defer mu.Unlock()
+		done++
+		switch {
+		case err != nil:
+			if firstErr == nil {
+				firstErr = err
 			}
-		})
-	}
-	for _, path := range paths {
-		if ctx.Err() != nil {
-			break
+			return
+		case reason != "":
+			ix.skipped = append(ix.skipped, Skipped{Path: path, Reason: reason})
+		default:
+			ix.files[path] = file
 		}
-		jobs <- path
-	}
-	close(jobs)
-	wg.Wait()
+		if progress != nil && ctx.Err() == nil {
+			progress(Progress{Done: done, Total: len(paths), Path: path})
+		}
+	})
+	// Wait for a call in progress: none is made after this.
+	mu.Lock()
+	defer mu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("build index: %w", err)
 	}
@@ -105,25 +93,28 @@ func Build(ctx context.Context, root *project.Root, opts Options, cache Cache, p
 	return ix, nil
 }
 
-// load reads one file and parses it unless the cache has it.
-func load(ctx context.Context, root *project.Root, path string, cache Cache) (*File, SkipReason, error) {
-	// One byte more than the limit shows a file that grew since discovery.
-	content, reason := readFile(root, path, MaxFileSize+1)
-	if reason == "" && len(content) > MaxFileSize {
-		reason = SkipTooLarge
-	}
+// load reads one file and parses it unless the cache has it. parsing bounds how
+// many files are parsed at once.
+func load(ctx context.Context, root *project.Root, path string, opts Options, cache Cache,
+	parsing chan struct{}) (*File, SkipReason, error) {
+	content, reason := readWhole(root, path)
 	if reason != "" {
 		return nil, reason, nil
 	}
-	sum := sha256.Sum256(content)
-	hash := "sha256:" + hex.EncodeToString(sum[:])
+	hash := contentHash(content)
 	language, source := syntax.ForFile(path)
-	if !source {
+	if !source || !opts.parses(language) {
 		return &File{Path: path, Hash: hash, content: content}, "", nil
 	}
 	if f, ok := cache.Load(path, hash); ok {
 		return f, "", nil
 	}
+	select {
+	case parsing <- struct{}{}:
+	case <-ctx.Done():
+		return nil, "", ctx.Err()
+	}
+	defer func() { <-parsing }()
 	tree, err := syntax.Parse(ctx, language, content)
 	if err != nil {
 		return nil, "", fmt.Errorf("parse %s: %w", path, err)
@@ -151,9 +142,9 @@ func (ix *Index) File(path string) (*File, bool) {
 
 // Digest identifies the paths and contents of the indexed files.
 func (ix *Index) Digest() string {
-	h := sha256.New()
-	for _, path := range ix.paths {
-		fmt.Fprintf(h, "%s\x00%s\n", path, ix.files[path].Hash)
+	hashes := make([]string, len(ix.paths))
+	for i, p := range ix.paths {
+		hashes[i] = ix.files[p].Hash
 	}
-	return "sha256:" + hex.EncodeToString(h.Sum(nil))
+	return digest(ix.paths, hashes)
 }

@@ -83,19 +83,21 @@ type EvidenceView struct {
 
 // FactView is a fact as shown to a person or an agent. It is a result only.
 type FactView struct {
-	ID          string         `json:"id"`
-	Kind        FactKind       `json:"kind"`
-	Operation   string         `json:"operation,omitempty"`
-	Subject     string         `json:"subject,omitempty"`
-	Value       Value          `json:"value"`
-	Origin      Origin         `json:"origin"`
-	Label       Label          `json:"label"`
-	ProposedBy  string         `json:"proposed_by,omitempty"`
-	Accepted    bool           `json:"accepted,omitempty"`
-	Observation *Observation   `json:"observation,omitempty"`
-	Stale       bool           `json:"stale"`
-	Conflicts   []string       `json:"conflicts,omitempty"`
-	Evidence    []EvidenceView `json:"evidence,omitempty"`
+	ID          string       `json:"id"`
+	Kind        FactKind     `json:"kind"`
+	Operation   string       `json:"operation,omitempty"`
+	Subject     string       `json:"subject,omitempty"`
+	Value       Value        `json:"value"`
+	Origin      Origin       `json:"origin"`
+	Label       Label        `json:"label"`
+	ProposedBy  string       `json:"proposed_by,omitempty"`
+	Accepted    bool         `json:"accepted,omitempty"`
+	Observation *Observation `json:"observation,omitempty"`
+	// Observations is the latest one of each environment.
+	Observations []Observation  `json:"observations,omitempty"`
+	Stale        bool           `json:"stale"`
+	Conflicts    []string       `json:"conflicts,omitempty"`
+	Evidence     []EvidenceView `json:"evidence,omitempty"`
 }
 
 // NewFactView builds the view of a fact, computing its origin and label. The

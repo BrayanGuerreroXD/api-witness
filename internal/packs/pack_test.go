@@ -13,6 +13,7 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/brayanguerrero/apiwitness/internal/project"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
 )
 
 type fake struct {
@@ -228,5 +229,36 @@ func TestRegister(t *testing.T) {
 	}
 	if all := r.All(); len(all) != 2 || all[0].Name() != "a" {
 		t.Errorf("All = %v", all)
+	}
+}
+
+type speaking struct {
+	fake
+	languages []syntax.Language
+}
+
+func (s speaking) Languages() []syntax.Language { return s.languages }
+
+func TestLanguages(t *testing.T) {
+	var r Registry
+	if r.Languages() != nil {
+		t.Error("no pack means every language")
+	}
+	for _, p := range []Pack{
+		speaking{fake{name: "a"}, []syntax.Language{syntax.Python, syntax.Java}},
+		speaking{fake{name: "b"}, []syntax.Language{syntax.Java}},
+	} {
+		if err := r.Register(p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := r.Languages(); !slices.Equal(got, []syntax.Language{syntax.Java, syntax.Python}) {
+		t.Errorf("Languages = %v", got)
+	}
+	if err := r.Register(fake{name: "c"}); err != nil {
+		t.Fatal(err)
+	}
+	if r.Languages() != nil {
+		t.Error("a pack that does not say needs every language")
 	}
 }

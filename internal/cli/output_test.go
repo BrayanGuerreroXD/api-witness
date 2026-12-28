@@ -185,3 +185,28 @@ func validateData(t *testing.T, name, stdout string) {
 		t.Errorf("%s: %v\n%s", name, err, document.Data)
 	}
 }
+
+func TestConfigGetPrintsOnlyTheValue(t *testing.T) {
+	got := newFake().do(t, invocation{args: []string{"config", "get", "scenarios-dir"}})
+	if got.code != ExitOK || got.stdout != "/old\n" {
+		t.Errorf("%+v", got)
+	}
+	got = newFake().do(t, invocation{args: []string{"config", "get", "scenarios-dir", "--json"}})
+	if !strings.Contains(got.stdout, `"source":"default"`) {
+		t.Errorf("json: %+v", got)
+	}
+}
+
+func TestScenarioFilesAreShownRelativeToTheFolder(t *testing.T) {
+	dir := t.TempDir()
+	tests := map[string]string{
+		filepath.Join(dir, "a.yaml"):           "a.yaml",
+		filepath.Join(dir, "drafts", "b.yaml"): filepath.Join("drafts", "b.yaml"),
+		"elsewhere.yaml":                       "elsewhere.yaml",
+	}
+	for file, want := range tests {
+		if got := relative(dir, file); got != want {
+			t.Errorf("%s: %s, want %s", file, got, want)
+		}
+	}
+}

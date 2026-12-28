@@ -69,7 +69,11 @@ func printOperation(w io.Writer, view app.OperationView) {
 
 func printFact(w io.Writer, fact app.FactView) {
 	marks := []string{}
-	if o := fact.Observation; o != nil {
+	observations := fact.Observations
+	if len(observations) == 0 && fact.Observation != nil {
+		observations = []app.Observation{*fact.Observation}
+	}
+	for _, o := range observations {
 		marks = append(marks, fmt.Sprintf("%s on %s %s", o.Result, o.Environment, o.At.Format("2006-01-02")))
 	}
 	if fact.Stale {
