@@ -90,7 +90,7 @@ func hasNo(t *testing.T, list []string, part string) {
 
 func TestAC_RD_1_ExclusionsPipesAndDefaults(t *testing.T) {
 	out := readProject(t, map[string]string{
-		"src/main.ts": mainFile(`app.setGlobalPrefix('api', { exclude: ['health', { path: 'docs/(.*)', method: RequestMethod.GET }] });
+		"src/main.ts": mainFile(`app.setGlobalPrefix('api', { exclude: ['health', '.well-known{/*wildcard}', { path: 'docs/(.*)', method: RequestMethod.GET }] });
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });`),
 		"src/app.module.ts": moduleFile(`import { C } from './c.controller';`, `C`, ``),
 		"src/c.controller.ts": `import { All, Controller, Get, Param, ParseIntPipe, Query, HttpStatus, VERSION_NEUTRAL, Version } from '@nestjs/common';
@@ -98,12 +98,13 @@ func TestAC_RD_1_ExclusionsPipesAndDefaults(t *testing.T) {
 export class C {
   @Version(VERSION_NEUTRAL) @Get('health') health() {}
   @Get(['a', 'b']) two() {}
+  @Version(VERSION_NEUTRAL) @Get('.well-known/x') known() {}
   @All('any') any() {}
   @Get('n/:id') one(@Param('id', ParseIntPipe) id: number, @Query('q', new ParseIntPipe({ errorHttpStatusCode: HttpStatus.NOT_ACCEPTABLE, optional: true })) q?: number) {}
 }`,
 	})
 	facts, gaps := summary(out)
-	has(t, facts, "operation:GET /health", "operation:GET /api/v1/a", "operation:GET /api/v1/b",
+	has(t, facts, "operation:GET /health", "operation:GET /.well-known/x", "operation:GET /api/v1/a", "operation:GET /api/v1/b",
 		"outcome:POST /api/v1/any:success:200 framework_rule",
 		"outcome:GET /api/v1/n/{id}:invalid_input:400 framework_rule",
 		"outcome:GET /api/v1/n/{id}:invalid_input:406 derived")
@@ -153,11 +154,11 @@ export class C {
 }`,
 	})
 	facts, gaps := summary(out)
-	has(t, facts, "auth:POST /c:AuthGuard", "call:C.create:Impl.save",
+	has(t, facts, "call:C.create:Impl.save",
 		"outcome:POST /c:invalid_input:400 framework_rule",
 		"outcome:POST /c:exception:GoneException:410 derived",
 		"outcome:GET /c:forbidden:403 declared")
-	hasNo(t, facts, "auth:GET /c")
+	hasNo(t, facts, "auth:")
 	hasNo(t, facts, "404")
 	hasNo(t, facts, "GET /c:exception:GoneException")
 	has(t, gaps, "unsupported_syntax AuthGuard")

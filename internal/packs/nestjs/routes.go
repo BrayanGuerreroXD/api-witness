@@ -1,6 +1,7 @@
 package nestjs
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -235,12 +236,15 @@ func segments(paths ...string) []string {
 	return out
 }
 
+var optionalRest = regexp.MustCompile(`\{/\*[^}]*\}|/?\(\.\*\)`)
+
 func excluded(list []exclusion, verb string, route []string) bool {
 	return slices.ContainsFunc(list, func(e exclusion) bool {
 		if e.method != "" && e.method != "ALL" && e.method != verb {
 			return false
 		}
-		want := segments(e.path)
+		// "{/*name}" and "(.*)" stand for whatever follows, or nothing.
+		want := segments(optionalRest.ReplaceAllString(e.path, "/*"))
 		for i, w := range want {
 			if strings.Contains(w, "*") {
 				return len(route) >= i
