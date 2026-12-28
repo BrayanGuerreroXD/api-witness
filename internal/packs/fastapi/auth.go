@@ -18,11 +18,15 @@ var securitySchemes = schemeSet{
 type authUse struct {
 	scheme string
 	refs   []knowledge.SourceRef
+	// class is the class of fastapi.security behind the scheme.
+	class      string
+	overridden bool // the project answers missing credentials itself
+	optional   bool // the class lets a request without credentials through
 }
 
 // schemeClass returns the scheme of a class of fastapi.security or of a
 // project subclass of one.
-func (c *code) schemeClass(d *def) (string, bool) {
+func (c *code) schemeClass(d *def) (string, string, bool) {
 	name := libraryName(d, framework)
 	if d.kind == defClass {
 		for _, b := range c.lineage(d) {
@@ -33,15 +37,29 @@ func (c *code) schemeClass(d *def) (string, bool) {
 		}
 	}
 	scheme, ok := securitySchemes[name]
-	return scheme, ok
+	return scheme, name, ok
 }
 
 func (a *analysis) authFacts(operation string, uses []authUse) {
 	done := map[string]bool{}
 	for _, u := range uses {
-		if !done[u.scheme] {
+		if !done[u.scheme] && !u.optional {
 			done[u.scheme] = true
 			a.fact(knowledge.KindAuth, operation, "", knowledge.Value{Scheme: u.scheme}, sources(u.refs...)...)
 		}
 	}
+}
+
+// answersItself reports a project scheme that replaces how missing credentials
+// are answered.
+func (c *code) answersItself(class *def) bool {
+	if class == nil || class.kind != defClass {
+		return false
+	}
+	for _, name := range []string{"__call__", "make_not_authenticated_error"} {
+		if m, ok := c.member(class, name, 0); ok && m.kind == defFunction {
+			return true
+		}
+	}
+	return false
 }

@@ -17,7 +17,7 @@ const framework = "fastapi"
 type buildModule struct {
 	dir               string
 	version, pydantic string
-	declares          bool
+	declares, exact   bool
 	evidence          knowledge.SourceRef
 }
 
@@ -84,6 +84,7 @@ func buildModules(ctx context.Context, idx *reader.Index) ([]*buildModule, error
 			switch r.name {
 			case framework, framework + "-slim":
 				version := lowest(r.spec)
+				m.exact = m.exact || exactSpec(r.spec)
 				if !m.declares || m.version == "" && version != "" {
 					m.declares, m.version = true, version
 					m.evidence = idx.RefLines(file, r.line, r.line, "")

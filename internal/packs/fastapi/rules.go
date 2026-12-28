@@ -3,6 +3,7 @@ package fastapi
 import (
 	_ "embed"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/goccy/go-yaml"
@@ -47,12 +48,10 @@ func loadRules() (map[string]packs.Rule, error) {
 // Rules returns the documented behaviours, sorted by id.
 func (p *Pack) Rules() []packs.Rule {
 	var out []packs.Rule
-	for _, id := range []string{successRule, invalidInputRule} {
-		if r, ok := p.rules[id]; ok {
-			out = append(out, r)
-		}
+	for _, id := range slices.Sorted(maps.Keys(p.rules)) {
+		out = append(out, p.rules[id])
 	}
-	return slices.Clip(out)
+	return out
 }
 
 // byRule emits an outcome a rule states for the version of the file's module.
@@ -62,17 +61,9 @@ func (a *analysis) byRule(operation, id, file string, trigger knowledge.SourceRe
 	if !ok {
 		return
 	}
-	version, best := "", -1
-	for _, m := range a.modules {
-		within := m.Module == "" || len(file) > len(m.Module) && file[:len(m.Module)+1] == m.Module+"/"
-		if within && len(m.Module) > best {
-			version, best = m.Version, len(m.Module)
-		}
-	}
+	version, _ := a.version(file)
 	if holds, err := packs.MatchVersion(rule.VersionRange, version); err != nil || !holds {
 		version = ""
 	}
-	a.outcome(operation, rule.Condition, rule.Status, knowledge.Evidence{Type: knowledge.EvidenceRule,
-		Rule: &knowledge.RuleRef{ID: rule.ID, Framework: rule.Framework, VersionRange: rule.VersionRange,
-			DetectedVersion: version, DocURL: rule.DocURL, Trigger: trigger}})
+	a.outcome(operation, rule.Condition, rule.Status, ruleEvidence(rule, version, trigger))
 }
