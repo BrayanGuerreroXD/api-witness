@@ -122,3 +122,19 @@ func TestInstallWritesOnlyAfterAYesOnATerminal(t *testing.T) {
 		}
 	}
 }
+
+func TestNoTraceIsNotShownAsRejected(t *testing.T) {
+	var out strings.Builder
+	printInvestigation(&out, app.InvestigationView{
+		NoAnswer: true, CannotShow: agentText, AgentWords: "first\r\n" + agentText,
+	}, nil)
+	text := out.String()
+	for _, want := range []string{"gave no answer", "cannot show it", "untrusted, not a fact", "  > first"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("%q lacks %q", text, want)
+		}
+	}
+	if strings.Contains(text, "No trace was accepted") || strings.ContainsAny(text, "\x1b\u202e\r") {
+		t.Errorf("output: %q", text)
+	}
+}

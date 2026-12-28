@@ -110,10 +110,11 @@ func (p *codebase) hasStatusMarker(s reader.Symbol) bool {
 // exception, or the exception class that states its own status.
 func (p *codebase) verifyHandler(l *link, chain []*link) error {
 	if len(chain) == 0 || chain[len(chain)-1].step.Relation != RelThrows {
-		return errors.New("\"handled_by\" follows the \"throws\" step of that exception")
+		return errors.New("\"handled_by\" comes right after the \"throws\" step of that exception: add that step first")
 	}
 	if len(l.from.decls) == 0 || !isType(l.from.first()) || len(l.to.decls) == 0 {
-		return errors.New("\"handled_by\" joins an exception type of the project to a symbol of the project")
+		return errors.New("\"handled_by\" goes from the exception type of the project to the method that handles " +
+			"it, or to the exception class itself when its annotation states the status")
 	}
 	lineage := p.lineage(l.from.first())
 	candidates, err := p.handlers(lineage, chain)
@@ -122,7 +123,7 @@ func (p *codebase) verifyHandler(l *link, chain []*link) error {
 	}
 	if isType(l.to.first()) {
 		if len(candidates) > 0 {
-			return fmt.Errorf("a handler takes %q, so its class does not decide the response", short(l.step.From))
+			return fmt.Errorf("a handler method takes %q: set \"to\" to that method, not to a class", short(l.step.From))
 		}
 		for _, a := range lineage {
 			marked := a.symbol.Name != "" && p.hasStatusMarker(a.symbol)
@@ -135,29 +136,33 @@ func (p *codebase) verifyHandler(l *link, chain []*link) error {
 			s, ok := header(l.to, l.file, l.quote)
 			quoted := ok && slices.ContainsFunc(markers(l.file, l.quote), func(m marker) bool { return statusMarkers[m.name] })
 			if !marked || !quoted {
-				return errors.New("quote the status annotation on the declaration of the exception class")
+				return errors.New("quote the status annotation together with the declaration line of the exception class")
 			}
 			l.within = s
 			return nil
 		}
-		return fmt.Errorf("%q is not %q nor one of its supertypes", short(l.step.To), short(l.step.From))
+		return fmt.Errorf("%q is not %q nor one of its supertypes; name the handler method instead", short(l.step.To),
+			short(l.step.From))
 	}
 	s, ok := inside(l.to, l.file, l.quote)
 	if !ok {
-		return errors.New("the quote is not inside the declaration of the handler")
+		return fmt.Errorf("quote lines of %q, the handler, including what states the status", short(l.step.To))
 	}
 	l.within = s
 	i := slices.IndexFunc(candidates, func(h handler) bool {
 		return h.symbol.Qualified == l.to.qualified && h.symbol.File == l.file.Path
 	})
 	if i < 0 {
-		return fmt.Errorf("%q does not handle %q, or a nearer handler does", short(l.step.To), short(l.step.From))
+		return fmt.Errorf("%q does not handle %q, or a nearer handler does; search_symbols shows the other "+
+			"handlers, name the nearest one", short(l.step.To), short(l.step.From))
 	}
 	if candidates[i].unsure {
-		return fmt.Errorf("whether %q takes %q cannot be checked", short(l.step.To), short(l.step.From))
+		return fmt.Errorf("whether %q takes %q cannot be checked, so this cannot be shown: do not claim it",
+			short(l.step.To), short(l.step.From))
 	}
 	if len(candidates) > 1 {
-		return fmt.Errorf("several handlers take %q equally; which one runs cannot be checked", short(l.step.From))
+		return fmt.Errorf("several handlers take %q equally; which one runs cannot be checked: do not claim it",
+			short(l.step.From))
 	}
 	return nil
 }

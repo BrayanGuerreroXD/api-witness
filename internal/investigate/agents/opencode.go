@@ -141,6 +141,7 @@ type opencodeLine struct {
 	Type string `json:"type"`
 	Part struct {
 		Tool string   `json:"tool"`
+		Text string   `json:"text"`
 		Cost *float64 `json:"cost"`
 	} `json:"part"`
 	Error json.RawMessage `json:"error"`
@@ -169,6 +170,8 @@ func (OpenCode) ParseResult(output []byte) Report {
 			continue
 		}
 		switch {
+		case in.Type == "text" && strings.TrimSpace(in.Part.Text) != "":
+			out.Words = in.Part.Text
 		case in.Type == "step_finish" && in.Part.Cost != nil:
 			total, reported = total+*in.Part.Cost, true
 		case in.Type == "error":

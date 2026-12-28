@@ -66,6 +66,8 @@ type Event struct {
 type Report struct {
 	Usage   string // only as the agent reports it (IN-20)
 	Problem string // why it failed, if it says
+	// Words is the last text of the agent, as it wrote it: untrusted.
+	Words string
 }
 
 // Adapter drives one agent (IN-11).

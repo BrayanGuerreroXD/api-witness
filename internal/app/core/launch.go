@@ -104,7 +104,8 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	if err != nil {
 		return none, err
 	}
-	view.Result = verdict
+	view.Result, view.NoAnswer = verdict, !submitted
+	view = s.keepWords(view, said.Words)
 	switch {
 	case verdict.Accepted:
 		return view, nil // stored, whatever happened afterwards
@@ -124,7 +125,6 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 		return none, failure(app.CodeAgentUnavailable, adapter.Name()+" failed: "+reason,
 			"check that "+adapter.Name()+" works and is signed in")
 	}
-	view.Result.Failures = []app.CheckFailure{{Check: "none", Message: "the agent submitted no trace"}}
 	return view, nil
 }
 

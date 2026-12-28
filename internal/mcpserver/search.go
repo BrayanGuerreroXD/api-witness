@@ -22,7 +22,8 @@ type searchSymbolsInput struct {
 func (s *Server) addSearchTools() {
 	addTool(s, "list_gaps",
 		"Use to see what the analysis could not resolve: gap id, reason, symbol, place, candidate "+
-			"declarations and the operations it blocks. A trace answers a gap by its id. "+
+			"declarations and the operations it blocks. A trace answers a gap by its id, except an external_type "+
+			"one, which code of a library decides. "+
 			"Never claim as fact what a gap leaves open.", true,
 		func(ctx context.Context, _ *mcp.CallToolRequest, in listGapsInput) (app.Page[app.GapView], string, error) {
 			page, err := s.service.ListGaps(ctx, app.ListGapsRequest{
