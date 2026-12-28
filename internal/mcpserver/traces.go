@@ -30,13 +30,3 @@ func (s *Server) addTraceTool() {
 			return result, fmt.Sprintf("Trace accepted: %t.", result.Accepted), err
 		})
 }
-
-// agentName is the name the client gave when it connected.
-func agentName(req *mcp.CallToolRequest) string {
-	if req.Session != nil {
-		if params := req.Session.InitializeParams(); params != nil && params.ClientInfo != nil {
-			return params.ClientInfo.Name
-		}
-	}
-	return "unknown agent"
-}
