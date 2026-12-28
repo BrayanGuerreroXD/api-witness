@@ -22,7 +22,8 @@
           }
         },
         "allow_non_loopback": {"type": "boolean"}, "allow_unattended": {"type": "boolean"},
-        "follow_redirects": {"type": "boolean"}
+        "follow_redirects": {"type": "boolean"},
+        "vars": {"type": "object", "additionalProperties": {"type": "string"}}
       }
     }}
   },

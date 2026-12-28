@@ -125,8 +125,9 @@ func newFixture(t *testing.T) *fixture {
 	}
 	f.options = Options{
 		Paths: paths, Registry: registry,
-		Getenv: func(k string) string { return f.env[k] },
-		Mask:   func(text string) string { return strings.ReplaceAll(text, "201", "***") },
+		Getenv:  func(k string) string { return f.env[k] },
+		Keyring: &config.MemoryKeyring{},
+		Mask:    func(text string) string { return strings.ReplaceAll(text, "201", "***") },
 	}
 	f.Service = newService(t, f.options)
 	return f

@@ -1,12 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["id", "method", "path", "facts", "stale_facts"],
+  "required": ["id", "method", "path", "facts", "gaps", "gap_details", "stale_facts"],
   "additionalProperties": false,
   "properties": {
     "id": {"type": "string"}, "method": {"type": "string"}, "path": {"type": "string"},
     "handler": {"type": "string"}, "facts": {"type": "integer"}, "stale_facts": {"type": "integer"},
-    "gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+    "gaps": {"type": "integer"},
+    "gap_details": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
     "declaration": {"$ref": "#/$defs/facts"},
     "parameters": {"$ref": "#/$defs/facts"},
     "schema_fields": {"$ref": "#/$defs/facts"},

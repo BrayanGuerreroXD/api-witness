@@ -1,12 +1,12 @@
 # ApiWitness
 
-ApiWitness will read the source code of an API project and turn it into API
+ApiWitness reads the source code of an API project and turns it into API
 scenarios backed by evidence: what each endpoint expects, where in the code that
 comes from, and what is still unknown. It is planned as a command line tool, an
 MCP server and a desktop app.
 
-**Status: early development, nothing usable yet.** The binary only reports its
-version.
+**Status: early development.** The command line works for Spring projects. The
+MCP server, the desktop features and other frameworks are not there yet.
 
 ## Build
 
@@ -18,6 +18,134 @@ go run ./internal/devtools/check
 ```
 
 The second command runs formatting, vet, build and test checks.
+
+## Use
+
+Run the commands inside the project folder, or name it with `--project`.
+ApiWitness never starts your API and never writes to the analysed project,
+unless you put a scenario folder or an export there yourself.
+
+```sh
+apiwitness analyze .
+apiwitness ops --filter users
+apiwitness show "POST /api/users"
+apiwitness gaps
+
+apiwitness scenario new "Create user" --op "POST /api/users"
+apiwitness scenario list
+apiwitness scenario validate create-user
+
+apiwitness env add local --url http://localhost:8080
+apiwitness run create-user --env local
+apiwitness export postman create-user --env local --out users.postman_collection.json
+
+apiwitness config list
+apiwitness doctor
+```
+
+| Command | Does |
+|---|---|
+| `analyze [path]` | Analyses and registers a project. An unchanged project is not parsed again |
+| `ops`, `show <operation>`, `gaps` | Lists operations; shows facts with their evidence; lists what could not be resolved |
+| `scenario new\|list\|validate` | Writes a starting scenario from the facts; lists and checks scenario files |
+| `run <scenario> --env <name>` | Shows the requests and, once you confirm, sends them |
+| `export postman <scenario>` | Writes a collection and an environment file; `--overwrite` replaces files |
+| `env add\|list\|remove` | Manages the APIs that scenarios run against |
+| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout` |
+| `doctor` | Checks folders, configuration and database; exits with 1 when a check fails |
+
+Every command that reads takes `--json`; the shapes are in `schemas/cli/`.
+Results go to standard output, progress and errors to standard error.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | An assertion failed, the run was cancelled or a check failed |
+| 2 | Invalid input |
+| 3 | Blocked by policy |
+| 4 | The target could not be reached |
+| 5 | Internal error |
+
+### Environments and secrets
+
+Secrets are never written to configuration or scenario files. Give them as
+`env:NAME` (an environment variable) or `keyring:name` (Windows Credential
+Manager; `--set-secret` asks for the value).
+
+```sh
+apiwitness env add ci --url http://localhost:8080 --token env:API_TOKEN --allow-unattended
+apiwitness env add local --url http://localhost:8080 --var tenant=acme --var key=keyring:api --set-secret
+```
+
+`--var` sets what a scenario reads as `{{env.name}}`: a literal or a reference.
+A scenario reaches nothing else, and a name that looks sensitive must be a
+reference. Only this machine is reachable unless an environment has
+`--allow-non-loopback`. `run` asks for confirmation; `--yes` works only with
+`--allow-unattended`. Press Ctrl+C once to stop and still run the cleanup
+steps, twice to stop those too.
+
+### Where files are
+
+Scenarios are YAML files (`schemas/scenario.v1.json`). The folder is, in this
+order: `--scenarios-dir`, `APIWITNESS_SCENARIOS_DIR`, the project setting, and
+the default under your user folder. Configuration and data are under `%APPDATA%`
+and `%LOCALAPPDATA%`; `APIWITNESS_HOME` moves all of it under one folder.
+
+## Spring support
+
+Spring Boot 2 to 4, Spring MVC and WebFlux, Java. The rules for the default 200
+and the 400 of a failed validation need a version that can be read from the
+build file; without one they are labelled "Needs review".
+
+Read:
+
+- annotated controllers and mappings, class prefixes and constants of the project;
+- path, query, header and body parameters;
+- classes, records, enums, nested and generic DTOs of the project;
+- Bean Validation constraints, including nested `@Valid`;
+- statuses from `ResponseEntity`, `@ResponseStatus`, `ResponseStatusException`
+  and exception handlers;
+- context and base paths from `application.properties` and `application.yml`.
+
+Read in part:
+
+- calls through injected components: followed while there is exactly one
+  implementation, to depth 8;
+- Spring Security: its presence is reported, not which rule applies to a route;
+- custom validators: recorded by name only.
+
+Not read, and reported as a gap:
+
+- `RouterFunction` routes;
+- mappings inherited from library or generated interfaces;
+- custom argument resolvers and types from libraries;
+- statuses computed at run time and values that depend on the active profile.
+
+Filters and interceptors are not read, and no gap marks them. Kotlin is not read.
+
+## Limits
+
+- A label says where a claim comes from, not that the running API behaves so.
+  Only a run confirms or contradicts it.
+- Masking of secrets is best effort: a secret that is hashed, split or encoded
+  twice is not found.
+- A local address may forward to a remote system. ApiWitness sees only the local
+  address.
+- An agent with its own shell or file access is outside ApiWitness's control.
+- A program running as the same Windows user can read the same files.
+- The Postman collection cannot express everything a run does, such as `always`
+  after a cancelled run or the time and size limits. The export lists what is
+  left out. Set secret values in the Postman environment yourself.
+
+## Checks done by hand
+
+- AC-RN-6, **open**: export a fixture scenario with
+  `apiwitness export postman create-and-fetch --env local --out c.postman_collection.json`,
+  import both files into the Postman app, set `aw.token` if the API needs one,
+  and run the collection against a running API.
+
+The Newman comparison runs apart from the other tests: `npm ci` in
+`internal/devtools/newman`, then `go test -tags newman ./internal/devtools/newman`.
 
 ## Licence
 

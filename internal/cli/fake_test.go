@@ -23,6 +23,7 @@ type fake struct {
 	closed int
 
 	gapMessage  string
+	unhealthy   bool // doctor reports a failed check
 	operations  []app.OperationSummary
 	plan        app.RunPlan
 	run         func(ctx context.Context, req app.RunRequest, progress app.ProgressFunc) (app.RunView, error)
@@ -105,7 +106,7 @@ func (f *fake) gap() app.GapView {
 
 func (f *fake) GetOperation(_ context.Context, req app.OperationRequest) (app.OperationView, error) {
 	ref := app.SourceRef{Path: "src/Users.java", StartLine: 12, EndLine: 12}
-	view := app.OperationView{OperationSummary: f.operations[0], Gaps: []app.GapView{f.gap()}}
+	view := app.OperationView{OperationSummary: f.operations[0], GapDetails: []app.GapView{f.gap()}}
 	view.Parameters = []app.FactView{{
 		ID: "p1", Kind: "parameter", Subject: "name", Label: app.LabelDeclared, Origin: "declared",
 		Value:    app.Value{Location: "body", Type: "string"},
@@ -216,7 +217,7 @@ func (f *fake) SetSecret(_ context.Context, req app.SetSecretRequest) error {
 }
 
 func (f *fake) Doctor(context.Context, app.ProjectRequest) (app.DoctorReport, error) {
-	return app.DoctorReport{Version: "dev", Checks: []app.DoctorCheck{{Name: "database", OK: true}}}, f.note("Doctor")
+	return app.DoctorReport{Version: "dev", Checks: []app.DoctorCheck{{Name: "database", OK: !f.unhealthy}}}, f.note("Doctor")
 }
 
 // invocation is one run of the command line against a fake.

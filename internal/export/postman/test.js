@@ -55,6 +55,8 @@ function hasType(v, type) {
     var text = typeof v === "string";
     switch (type) {
         case "unknown": return true;
+        case "array": return Array.isArray(v);
+        case "map": return object;
         case "string":
         case "binary": return text;
         case "integer": return Number.isInteger(v);

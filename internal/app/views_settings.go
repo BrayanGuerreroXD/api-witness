@@ -148,6 +148,8 @@ type EnvironmentView struct {
 	AllowNonLoopback bool     `json:"allow_non_loopback,omitempty"`
 	AllowUnattended  bool     `json:"allow_unattended,omitempty"`
 	FollowRedirects  bool     `json:"follow_redirects,omitempty"`
+	// Vars are the values of {{env.name}}: literals or secret references.
+	Vars map[string]string `json:"vars,omitempty"`
 }
 
 // EnvironmentRequest names an environment.
