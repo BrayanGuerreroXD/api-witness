@@ -12,7 +12,16 @@ export const contractMessages = {
   remove: "Remove contract",
   file: (path: string, version: string, operations: number) =>
     `${path} · OpenAPI ${version} · ${operations} ${operations === 1 ? "operation" : "operations"}`,
-  matched: (n: number) => `${n} statements match.`,
+  operations: (both: number, code: number, contract: number) =>
+    `Operations: ${both} in both, ${code} only in code, ${contract} only in the contract.`,
+  facts: (different: number, matching: number) =>
+    `Facts of the shared operations: ${different} different, ${matching} matching.`,
+  basePath: "Base path",
+  basePathHint: "Optional. Put before the paths of the contract, such as /api/v1.",
+  offer: (both: number, shared: number) =>
+    `${both} operations match; ${shared} would with another base path. Nothing was changed.`,
+  addPrefix: (prefix: string) => `Compare adding ${prefix}`,
+  stripPrefix: (prefix: string) => `Compare removing ${prefix}`,
   notRead: "Not read",
   different: "Different",
   onlyCode: "Only in code",

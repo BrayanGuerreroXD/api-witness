@@ -54,3 +54,15 @@ describe("OpenAPI comparison", () => {
     expect(await screen.findByRole("searchbox")).toBeTruthy();
   });
 });
+
+describe("OpenAPI base path", () => {
+  it("offers a base path and applies it only when asked", async () => {
+    await openComparison();
+    type("OpenAPI file", "unprefixed.yaml");
+    click("Compare");
+    expect(await screen.findByText(/0 in both, 5 only in code/)).toBeTruthy();
+    click("Compare adding /api");
+    expect(await screen.findByText(/5 in both, 0 only in code/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Compare adding /api" })).toBeNull();
+  });
+});
