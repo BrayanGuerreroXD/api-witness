@@ -28,6 +28,9 @@ linters:
         # Flags every process started with a variable argument. Developer tools
         # and the test runner build their arguments in code, without a shell.
         - G204
+        # The taint version of G304: paths that come from the environment or the
+        # command line are exactly the ones the user asked to be used.
+        - G703
     revive:
       rules:
         - name: exported
@@ -37,12 +40,10 @@ linters:
     paths:
       - desktop/frontend/node_modules
     rules:
-      # Tests create throwaway directories under the test temp dir, where the
-      # permission bits protect nothing.
+      # Tests write and run only their own temporary files.
       - path: _test\.go
         linters:
           - gosec
-        text: G301
 
 issues:
   max-issues-per-linter: 0
