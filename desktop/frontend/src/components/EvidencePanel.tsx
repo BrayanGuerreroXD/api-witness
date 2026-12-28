@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import type { Evidence, FactView, Label, SourceRef, SourceView } from "../api/types";
 import { messages } from "../messages";
+import { Breakable } from "./Breakable";
 import { CodeView } from "./CodeView";
 import { EvidenceLabel } from "./EvidenceLabel";
 import { Marks } from "./Marks";
@@ -27,7 +28,9 @@ function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "su
   const place = messages.evidence.lines(cite.path ?? "", start, end);
   return (
     <div className="flex flex-col gap-1">
-      <p className="break-all font-mono text-muted text-sm">{place}</p>
+      <p className="break-words font-mono text-muted text-sm">
+        <Breakable text={place} />
+      </p>
       {view ? (
         <CodeView
           text={view.untrusted_text}
