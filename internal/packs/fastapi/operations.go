@@ -62,6 +62,7 @@ func (a *analysis) operation(r *route, routers []*router) {
 	}
 	a.authFacts(operation, sig.auth)
 	raised = append(raised, a.follow(r.handler, 0).raised...)
+	a.reportCuts()
 	for _, x := range raised {
 		a.raisedOutcome(operation, x, table)
 	}
