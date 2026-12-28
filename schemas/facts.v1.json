@@ -189,6 +189,7 @@
         "message": { "type": "string" },
         "source": { "$ref": "#/$defs/sourceRef" },
         "candidates": { "type": "array", "items": { "$ref": "#/$defs/sourceRef" } },
+        "outside_repository": { "type": "boolean" },
         "blocks": { "$ref": "#/$defs/strings" }
       }
     }

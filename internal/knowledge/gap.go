@@ -38,6 +38,9 @@ type Gap struct {
 	Source     SourceRef   `json:"source,omitzero"`
 	Candidates []SourceRef `json:"candidates,omitempty"`
 	Blocks     []string    `json:"blocks,omitempty"`
+	// Outside says that code of a library decides what is missing, so no
+	// reading or trace of this repository can show it.
+	Outside bool `json:"outside_repository,omitempty"`
 }
 
 // Framework is a framework detected in one module of a project.

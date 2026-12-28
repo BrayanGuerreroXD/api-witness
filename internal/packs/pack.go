@@ -134,6 +134,7 @@ func (r *Registry) Analyze(ctx context.Context, idx *reader.Index) (knowledge.Ex
 		return fail("%w", err)
 	}
 	out.Gaps = append(out.Gaps, idx.ParseGaps()...)
+	markOutside(out.Gaps)
 	facts, err := mergeFacts(out.Facts)
 	if err != nil {
 		return fail("%w", err)
