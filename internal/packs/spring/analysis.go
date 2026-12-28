@@ -20,7 +20,9 @@ type analysis struct {
 	ordered  []*class          // in file and source order
 	modules  []*module
 	handlers []*handler
-	packages map[string]bool // first two segments of the project packages
+	// bodyAdvice changes the status of responses after the handler.
+	bodyAdvice *class
+	packages   map[string]bool // of the project sources
 
 	facts   []knowledge.Fact
 	seen    map[string]bool // call ids and schema names already emitted
@@ -31,6 +33,7 @@ type analysis struct {
 type gapKey struct {
 	reason       knowledge.GapReason
 	symbol, path string
+	operation    string // only for gaps kept for each operation
 }
 
 func newAnalysis(ctx context.Context, idx *reader.Index, rules []packs.Rule) *analysis {
@@ -78,7 +81,11 @@ func (a *analysis) fact(kind knowledge.FactKind, operation, subject string, valu
 // gap records something that was not resolved. One gap is kept for each
 // reason, symbol and file; the operations it affects are listed in Blocks.
 func (a *analysis) gap(reason knowledge.GapReason, symbol, message, operation string, source knowledge.SourceRef, candidates ...knowledge.SourceRef) {
-	key := gapKey{reason, symbol, source.Path}
+	a.addGap(gapKey{reason: reason, symbol: symbol, path: source.Path}, message, operation, source, candidates...)
+}
+
+func (a *analysis) addGap(key gapKey, message, operation string, source knowledge.SourceRef, candidates ...knowledge.SourceRef) {
+	reason, symbol := key.reason, key.symbol
 	g, ok := a.gaps[key]
 	if !ok {
 		g = &knowledge.Gap{
@@ -98,10 +105,16 @@ func (a *analysis) unsupported(symbol, message, operation string, source knowled
 	a.gap(knowledge.GapUnsupportedSyntax, symbol, message, operation, source)
 }
 
+// gapList returns the gaps; one that affects a single operation names it.
 func (a *analysis) gapList() []knowledge.Gap {
 	out := make([]knowledge.Gap, 0, len(a.gapKeys))
 	for _, k := range a.gapKeys {
-		out = append(out, *a.gaps[k])
+		g := *a.gaps[k]
+		if len(g.Blocks) == 1 {
+			g.Operation = g.Blocks[0]
+			g.ID = knowledge.GapID(g.Reason, g.Operation, g.Symbol, g.Source.Path)
+		}
+		out = append(out, g)
 	}
 	return out
 }
