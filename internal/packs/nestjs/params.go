@@ -166,11 +166,8 @@ func (a *analysis) body(r route, p syntax.Node, name string, t *rtype, pipes []c
 		Enum: enumOf(t), Required: &required}
 	a.fact(knowledge.KindParameter, operation, subject, value, sourceEvidence(ref))
 	a.schema(t, operation, ref, 0)
-	if name != "" {
-		return
-	}
-	if t.class == nil && t.elem == nil && t.external == "" && (t.kind == "object" || t.kind == typeUnknown) ||
-		t.kind == knowledge.TypeMap {
+	if name == "" && (t.class == nil && t.elem == nil && t.external == "" && (t.kind == "object" || t.kind == typeUnknown) ||
+		t.kind == knowledge.TypeMap) {
 		a.unsupported(symbol, "The body has no DTO class; its shape is not described.", operation, ref)
 	}
 	a.validated(r, t, pipes, operation, ref, in)

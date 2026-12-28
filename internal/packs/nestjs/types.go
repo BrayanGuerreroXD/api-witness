@@ -152,8 +152,14 @@ func (a *analysis) named(file, name string, args []*rtype, env map[string]*rtype
 	if s, ok := a.idx.Resolve(file, name); ok && s.Kind == reader.KindEnum {
 		return a.enumType(s)
 	}
-	if at, v, ok := a.alias(file, name); ok {
-		return a.typeOf(at, v, nil, depth+1)
+	if at, n, ok := a.alias(file, name); ok {
+		bound := map[string]*rtype{}
+		for i, p := range childrenOfKind(n.Field("type_parameters"), "type_parameter") {
+			if i < len(args) {
+				bound[p.Field("name").Text()] = args[i]
+			}
+		}
+		return a.typeOf(at, n.Field("value"), bound, depth+1)
 	}
 	module, exported := a.origin(file, name)
 	switch {
@@ -161,7 +167,7 @@ func (a *analysis) named(file, name string, args []*rtype, env map[string]*rtype
 		return scalar("datetime")
 	case module == "" && exported == "Object":
 		return scalar("object")
-	case module == "" && exported == "Buffer":
+	case module == "" && exported == "Buffer", module == "@nestjs/common" && exported == "StreamableFile":
 		return scalar("binary")
 	}
 	return &rtype{kind: typeUnknown, external: exported}
@@ -189,7 +195,7 @@ func (a *analysis) alias(file, name string) (string, syntax.Node, bool) {
 			n = n.Field("declaration")
 		}
 		if n.Kind() == "type_alias_declaration" && n.Field("name").Text() == name {
-			return file, n.Field("value"), true
+			return file, n, true
 		}
 	}
 	return "", syntax.Node{}, false
