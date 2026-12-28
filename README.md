@@ -136,7 +136,7 @@ apiwitness doctor
 | `run <scenario> --env <name>` | Shows the requests and, once you confirm, sends them |
 | `export postman <scenario>` | Writes a collection and an environment file; `--overwrite` replaces files |
 | `env add\|list\|remove` | Manages the APIs that scenarios run against |
-| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout`; `get` prints the value alone |
+| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout`, `agents.billing`; `get` prints the value alone |
 | `doctor` | Checks folders, configuration and database; exits with 1 when a check fails |
 
 Every command that reads takes `--json`; the shapes are in `schemas/cli/`.
@@ -268,8 +268,26 @@ a trace that passes; the gap then stays open.
 **What is sent.** The agent reads the code through ApiWitness and sends what it
 reads to its model provider under your account: facts, symbol names and source
 excerpts with common secret formats masked (best effort). Nothing starts until
-you accept this on a terminal, once for each project and agent. Cost is shown
-only as the agent reports it.
+you accept this on a terminal or in the desktop app, for each project and agent.
+Cost is shown only as the agent reports it.
+
+**Who pays.** By default an agent is started only on a subscription
+(`agents.billing` is `subscription`), so that no investigation spends API money
+by surprise:
+
+- Claude Code is asked how it is signed in (`claude auth status`; only the
+  sign-in method, provider, key source and subscription type are read). It is not
+  launched when it is not signed in with a subscription or when that cannot be
+  told. `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, the Bedrock, Vertex and
+  Foundry switches, custom headers and another `ANTHROPIC_BASE_URL` are not
+  passed to it. The cost it reports is then an estimate.
+- OpenCode does not say how its provider charges, so it is not launched.
+
+`apiwitness config set agents.billing any` allows the rest; those variables are
+then passed on, and the notice and `apiwitness agents` say "billed by API use".
+You are asked to accept again when this setting or who pays changes. This covers
+investigations that ApiWitness starts, not an agent you start yourself and
+connect over MCP.
 
 **How the agent is restricted.** It starts in an empty folder of ApiWitness,
 with the read tools of the project and `submit_trace` only, for the one gap you
