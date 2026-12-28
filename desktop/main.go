@@ -26,6 +26,7 @@ func init() {
 	application.RegisterEvent[services.AnalyzeProgress](services.AnalyzeProgressEvent)
 	application.RegisterEvent[services.RunProgress](services.RunProgressEvent)
 	application.RegisterEvent[application.Void](services.CloseRequestedEvent)
+	application.RegisterEvent[services.InvestigationProgress](services.InvestigationProgressEvent)
 }
 
 func main() {
@@ -50,7 +51,13 @@ func run() (err error) {
 	var window *application.App
 	emit := func(name string, data any) { window.Event.Emit(name, data) }
 	pick := func() (string, error) { return chooseFolder(window) }
-	unsaved := services.NewWindow(func() { window.Quit() })
+	investigations := services.NewInvestigations(service, emit)
+	// No agent outlives the window.
+	defer investigations.StopAll()
+	unsaved := services.NewWindow(func() {
+		investigations.StopAll()
+		window.Quit()
+	})
 	window = application.New(application.Options{
 		// The log of a debug build would repeat every argument of a call,
 		// secrets included.
@@ -65,6 +72,7 @@ func run() (err error) {
 			bind(services.NewScenarios(service)),
 			bind(services.NewRuns(service, emit)),
 			bind(services.NewSettings(service)),
+			bind(investigations),
 			bind(unsaved),
 		},
 		Assets: application.AssetOptions{
