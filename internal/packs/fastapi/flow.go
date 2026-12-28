@@ -101,7 +101,7 @@ type callKey struct {
 
 // outcome is what one analysed function and what it calls can raise.
 type outcome struct {
-	raised []raised
+	raised []exception
 }
 
 // follow emits the calls reachable from a function and returns what can reach

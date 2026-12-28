@@ -11,7 +11,7 @@ const httpException = "HTTPException"
 var webPackages = []string{framework, "starlette"}
 
 // raised is an exception that can leave a function.
-type raised struct {
+type exception struct {
 	name   string
 	class  *def // project or library class, nil when unknown
 	http   bool // an HTTPException, which carries its status
@@ -27,19 +27,19 @@ type raised struct {
 
 // raisedBy reads a raise statement. A bare raise and unknown values give
 // nothing.
-func (a *analysis) raisedBy(fn *def, s *scope, n nodeT) (raised, bool) {
+func (a *analysis) raisedBy(fn *def, s *scope, n nodeT) (exception, bool) {
 	children := namedChildren(n)
 	if len(children) == 0 {
-		return raised{}, false
+		return exception{}, false
 	}
-	r := raised{at: a.ix.Ref(fn.file, n, fn.symbol()), symbol: fn.symbol(), file: fn.file, node: n}
+	r := exception{at: a.ix.Ref(fn.file, n, fn.symbol()), symbol: fn.symbol(), file: fn.file, node: n}
 	mark := len(a.code.used)
-	ok := a.exception(&r, s, convert(children[0]), 0)
+	ok := a.raisedException(&r, s, convert(children[0]), 0)
 	r.defaults = slices.Clone(a.code.used[mark:])
 	return r, ok
 }
 
-func (a *analysis) exception(r *raised, s *scope, e expr, depth int) bool {
+func (a *analysis) raisedException(r *exception, s *scope, e expr, depth int) bool {
 	c := a.code
 	if depth > maxDepth {
 		return false
@@ -57,7 +57,7 @@ func (a *analysis) exception(r *raised, s *scope, e expr, depth int) bool {
 	}
 	switch d.kind {
 	case defVariable:
-		return a.exception(r, d.scope, d.value(), depth+1)
+		return a.raisedException(r, d.scope, d.value(), depth+1)
 	case defFunction:
 		if !call {
 			return false
@@ -66,7 +66,7 @@ func (a *analysis) exception(r *raised, s *scope, e expr, depth int) bool {
 		found := false
 		walkBody(d.node.Field("body"), func(x nodeT) {
 			if x.Kind() == "return_statement" && !found && len(namedChildren(x)) == 1 {
-				found = a.exception(r, inner, convert(namedChildren(x)[0]), depth+1)
+				found = a.raisedException(r, inner, convert(namedChildren(x)[0]), depth+1)
 			}
 		})
 		return found
@@ -159,7 +159,7 @@ func identity(d *def) string {
 }
 
 // caught reports whether an except clause stops an exception.
-func (a *analysis) caught(r raised, guards []guard) bool {
+func (a *analysis) caught(r exception, guards []guard) bool {
 	names := a.identities(r.class)
 	for _, g := range guards {
 		if len(g.classes) == 0 {

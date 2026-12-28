@@ -147,7 +147,7 @@ func (a *analysis) answerOf(fn *def) answer {
 }
 
 // lookup finds the handler of an exception, the nearest class first.
-func (a *analysis) lookup(t handlerTable, r raised) (answer, bool) {
+func (a *analysis) lookup(t handlerTable, r exception) (answer, bool) {
 	for _, id := range a.identities(r.class) {
 		// HTTPException has a default handler, which wins over a catch-all.
 		if r.http && (id == "Exception" || id == "BaseException") {

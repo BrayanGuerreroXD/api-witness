@@ -48,7 +48,7 @@ func (a *analysis) invalidInput(r *route, operation string, trigger input, t han
 }
 
 // raisedOutcome emits what an exception that reaches the client answers.
-func (a *analysis) raisedOutcome(operation string, x raised, t handlerTable) {
+func (a *analysis) raisedOutcome(operation string, x exception, t handlerTable) {
 	status, handled := x.status, false
 	h, found := a.lookup(t, x)
 	unreadable := func() {
@@ -163,6 +163,10 @@ func (a *analysis) responseSchema(r *route, operation string) {
 		if _, is := c.responseClass(s, e.text); is {
 			return
 		}
+	}
+	if v, ok := r.call.arg("response_model_by_alias"); ok && v.text == "False" {
+		c.byName = true
+		defer func() { c.byName = false }()
 	}
 	t := c.typeOf(s, e, nil, 0)
 	if t.kind == kindSpecial || t.kind == kindPlain || t.typ == "unknown" && t.external == "" {

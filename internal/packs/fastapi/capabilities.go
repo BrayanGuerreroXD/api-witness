@@ -19,6 +19,8 @@ func (*Pack) Capabilities() []packs.Capability {
 		yes("response_model, return annotations and status_code"),
 		yes("HTTPException and exception handlers"),
 		yes("Depends with functions and classes of the project"),
+		yes("class based views bound to a router by a decorator"),
+		yes("401 and 403 of the security classes for missing credentials"),
 		partly("security helpers", "the scheme is read; scopes are not"),
 		partly("calls", "followed while the class of the object is known"),
 		partly("values from constants", "settings that the environment can change become gaps"),
