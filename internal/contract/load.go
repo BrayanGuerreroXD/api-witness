@@ -20,10 +20,11 @@ import (
 
 // The errors that reading a contract reports, wrapped with the file concerned.
 var (
-	ErrSwagger  = errors.New("the file is Swagger 2.0, which is not supported; use OpenAPI 3.0 or 3.1")
-	ErrVersion  = errors.New("not an OpenAPI 3.0 or 3.1 document")
-	ErrInvalid  = errors.New("the contract is not valid")
-	ErrTooLarge = errors.New("the contract is larger than the limit")
+	ErrSwagger    = errors.New("the file is Swagger 2.0, which is not supported; use OpenAPI 3.0 or 3.1")
+	ErrVersion    = errors.New("not an OpenAPI 3.0 or 3.1 document")
+	ErrInvalid    = errors.New("the contract is not valid")
+	ErrTooLarge   = errors.New("the contract is larger than the limit")
+	ErrSecretFile = errors.New("the file holds secrets by its name and is not read")
 )
 
 // Note is something in a contract that was not read, such as a remote

@@ -15,6 +15,8 @@ import (
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/brayanguerrero/apiwitness/internal/yamlguard"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -63,7 +65,7 @@ func (s *sources) read(rel string) ([]byte, error) {
 	var parsed any
 	if trimmed := bytes.TrimSpace(raw); len(trimmed) > 0 && trimmed[0] == '{' {
 		err = json.Unmarshal(raw, &parsed)
-	} else {
+	} else if err = yamlguard.Check(string(raw)); err == nil {
 		err = yaml.Unmarshal(raw, &parsed)
 	}
 	if err != nil {
@@ -86,6 +88,11 @@ func (s *sources) bytes(rel string) ([]byte, error) {
 	abs, err := s.root.Resolve(rel)
 	if err != nil {
 		return nil, err
+	}
+	// Environment files and keys are never read, whatever refers to them (SE-4).
+	// The reader tells them by name; its other reasons do not apply here.
+	if _, reason, err := reader.ReadFile(s.root, rel, reader.Options{}); err == nil && reason == reader.SkipSecret {
+		return nil, fmt.Errorf("%q: %w", rel, ErrSecretFile)
 	}
 	info, err := statRegular(abs)
 	if err != nil {
