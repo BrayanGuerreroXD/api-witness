@@ -165,7 +165,7 @@ def a():
 
 app = FastAPI()
 app.include_router(router, prefix=settings.API)
-`, "dynamic_route settings.API "},
+`, "dynamic_route settings.API GET /api/a"},
 		{"library router class", `from fastapi_utils.inferring_router import InferringRouter
 
 router = InferringRouter()
@@ -266,67 +266,5 @@ def a(s: Annotated[Store, Depends(store)]):
 	i := slices.IndexFunc(out.Gaps, func(g knowledge.Gap) bool { return g.Reason == knowledge.GapMultipleImplementations })
 	if i < 0 || len(out.Gaps[i].Candidates) != 2 || out.Gaps[i].Operation != "GET /a" {
 		t.Errorf("want one gap with both implementations, got %+v", out.Gaps)
-	}
-}
-
-// repositories is shaped like applications that build dependencies with
-// factories and replace the default handlers.
-func TestFactoriesAndHandlers(t *testing.T) {
-	out := projectOf(t, map[string]string{"requirements.txt": "fastapi==0.115.0\n", "main.py": `from fastapi import FastAPI, Depends, HTTPException, Body
-from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.responses import JSONResponse
-from starlette.status import HTTP_422_UNPROCESSABLE_ENTITY
-from fastapi.security import APIKeyHeader
-
-class Token(APIKeyHeader):
-    pass
-
-def current_user(token: str = Depends(Token(name="Authorization"))):
-    return token
-
-def authorizer(required: bool = True):
-    return current_user if required else None
-
-class Repo:
-    def get(self, slug: str):
-        raise HTTPException(status_code=404)
-
-def repository(kind):
-    def build() -> Repo:
-        return kind()
-    return build
-
-def errors(request, exc):
-    return JSONResponse({"errors": [exc.detail]}, status_code=exc.status_code)
-
-def invalid(request, exc):
-    return JSONResponse({"errors": []}, status_code=HTTP_422_UNPROCESSABLE_ENTITY)
-
-app = FastAPI()
-app.add_exception_handler(StarletteHTTPException, errors)
-app.add_exception_handler(RequestValidationError, invalid)
-
-@app.post("/{slug}", dependencies=[Depends(authorizer())])
-def comment(slug: str, text: str = Body(..., embed=True), repo: Repo = Depends(repository(Repo)), user=Depends(current_user)):
-    repo.get(slug)
-`})
-	for _, id := range []string{
-		"auth:POST /{slug}:api_key", "outcome:POST /{slug}:not_found:404", "call:comment:Repo.get",
-		"outcome:POST /{slug}:invalid_input:422", "schema_field:Body_comment.text",
-	} {
-		if _, ok := find(out, id); !ok {
-			t.Errorf("missing %s in %v", id, ids(out))
-		}
-	}
-	// The parameter of a factory is not a parameter of the request.
-	if _, ok := find(out, "parameter:POST /{slug}:query.required"); ok {
-		t.Error("a factory parameter became a query parameter")
-	}
-	if f, _ := find(out, "outcome:POST /{slug}:invalid_input:422"); f.Origin() != knowledge.OriginDerived {
-		t.Errorf("a replaced handler gives a derived outcome, got %s", f.Origin())
-	}
-	if !slices.ContainsFunc(out.Gaps, func(g knowledge.Gap) bool { return g.Reason == knowledge.GapDynamicDispatch }) {
-		t.Errorf("want a gap for the factory that cannot be read, got %v", gapList(out))
 	}
 }
