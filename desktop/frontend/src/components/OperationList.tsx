@@ -31,7 +31,8 @@ export function OperationList({ operations, selected, onSelect }: Props) {
   const indexes = Array.from({ length: Math.max(0, last - first) }, (_, i) => first + i);
   // The active row always exists, so that aria-activedescendant points at it.
   if (active >= 0 && (active < first || active >= last)) indexes.push(active);
-  const gaps = operations.reduce((n, o) => n + o.gaps, 0);
+  // One gap can affect several operations, so operations are counted, not gaps.
+  const gaps = operations.filter((o) => o.gaps > 0).length;
 
   useEffect(() => {
     const element = list.current;

@@ -29,7 +29,8 @@ export function ApiScreen(props: Props) {
   /** True while the gaps that belong to no operation are shown. */
   const [outside, setOutside] = useState(false);
   const gaps = useResource(projectId, () => client.listGaps(projectId), revision);
-  const loose = (gaps.data ?? []).filter((g) => !g.operation);
+  // A gap without an operation may still block some; those show it themselves.
+  const loose = (gaps.data ?? []).filter((g) => !g.operation && !g.blocks?.length);
 
   const list = useResource(projectId, () => client.listOperations(projectId), revision);
   const rows = list.data ?? [];

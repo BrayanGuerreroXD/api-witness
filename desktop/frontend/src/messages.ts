@@ -166,7 +166,7 @@ export const messages = {
     filter: "Filter by method or path",
     noMatch: "No operation matches the filter.",
     total: (shown: number, total: number, gaps: number) =>
-      `${shown} of ${count(total, "operation")} · ${count(gaps, "gap")} on operations`,
+      `${shown} of ${count(total, "operation")} · ${gaps} with gaps`,
     gaps: (n: number) => count(n, "gap"),
   },
   facts: {
