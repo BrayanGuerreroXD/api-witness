@@ -24,18 +24,43 @@ GTK 4 and WebKitGTK 6.0 development packages and `CGO_ENABLED=1`.
 
 ## Systems
 
-Windows is the system ApiWitness is made on. Linux means WSL 2 with Ubuntu
-24.04. macOS is not supported yet and is untested.
+Version 0.1.0 is for Windows and for Linux through WSL 2 with Ubuntu 24.04.
+macOS is not supported yet and is untested.
 
-Outside Windows, files open in the editor set in ApiWitness, else in VS Code
-(`code -g`), else in `$VISUAL` or `$EDITOR` when they name a graphical editor. A
-terminal editor cannot open from the window.
+| Part | Windows | Linux (WSL 2, Ubuntu 24.04) |
+|---|---|---|
+| Automated tests | Yes | Yes, run in a Debian container |
+| Command line: analyse, show, run, Postman export, `doctor` | Yes | Tried with the released binary |
+| MCP server over stdio | Yes | Tried with the released binary |
+| Projects on a Windows drive (`/mnt/c`) | | Tried; reading is slower than on the Linux disk |
+| Secrets as `env:NAME` | Yes | Yes |
+| Secrets as `keyring:name` | Credential Manager | Needs a Secret Service; not tried with one |
+| Desktop app | In the release | Not in the release: compiles, never opened |
+
+Outside Windows, the desktop app opens files in the editor set in ApiWitness,
+else in VS Code (`code -g`), else in `$VISUAL` or `$EDITOR` when they name a
+graphical editor. This is tested with a fake machine only.
+
+## Install on Linux
+
+A release holds `apiwitness-<version>-linux-amd64.tar.gz`: the command line and
+the MCP server.
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf apiwitness-0.1.0-linux-amd64.tar.gz
+install -D apiwitness-0.1.0-linux-amd64/apiwitness ~/.local/bin/apiwitness
+```
+
+WSL starts no keyring service, so `keyring:name` fails with a message and nothing
+is stored; give secrets as `env:NAME`. To remove, delete the program; your files
+stay in `~/ApiWitness`, `~/.config/apiwitness` and `~/.local/share/apiwitness`.
 
 ## Install on Windows
 
 There is no published release yet; build one as described below. A release is
 `apiwitness-<version>-windows-amd64.zip`, an installer
-(`...-windows-amd64-setup.exe`) and `SHA256SUMS`.
+(`...-windows-amd64-setup.exe`), the Linux archive and `SHA256SUMS`.
 
 **From the zip:** unpack it to a folder you can write to, for example
 `%LOCALAPPDATA%\Programs\ApiWitness`, and run `apiwitness.exe` or
