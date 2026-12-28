@@ -83,12 +83,14 @@ func expected(t *testing.T, fixture string) expectation {
 	return e
 }
 
-// at is where a fact is stated: its first source record or its rule trigger.
+// at is where a fact is stated: its first source record, else its rule trigger.
 func at(f knowledge.Fact) knowledge.SourceRef {
 	for _, e := range f.Evidence {
 		if e.Source != nil {
 			return *e.Source
 		}
+	}
+	for _, e := range f.Evidence {
 		if e.Rule != nil {
 			return e.Rule.Trigger
 		}

@@ -32,6 +32,12 @@ Also in edge-cases: a file with a syntax error (`app/support/legacy.py`,
 users-api pins the version in `pyproject.toml`, orders-api in
 `requirements.txt`.
 
+## Security classes
+
+custom-errors `app/orders.py`: a route behind `HTTPBearer` on a pinned version
+answers 403. orders-api merges the 401 of `OAuth2PasswordBearer` with the one
+the project raises.
+
 ## Replaced exception handlers
 
 custom-errors `app/main.py` replaces the 422 with a readable status (`derived`,
@@ -70,7 +76,14 @@ Security
 - `auth:<operation>:bearer` is one fact per protected operation, cited where
   the operation or its router attaches the dependency. It is `derived` when a
   project function links that line to the security scheme.
-- The 401 is listed only because project code raises it. A security dependency
+- A security class that refuses a request without credentials gives an
+  `unauthenticated` framework rule cited where the dependency is attached: 401
+  for `HTTPBasic` and the OAuth2 bearer flows, and for the other classes 403
+  before FastAPI 0.122.0 and 401 from it on (`hypothesis` when the version is
+  only a lower bound below it). It is left out with `auto_error=False` or a
+  subclass that answers itself, and follows a replaced `HTTPException` handler.
+  When project code also raises that status, the fact is `derived` and cites
+  the `raise`. A security dependency
   adds no parameter.
 
 Symbols and facts
