@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"maps"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -165,6 +166,31 @@ func TestEnvAddTakesVariables(t *testing.T) {
 	for _, bad := range [][]string{{"--var", "hunter2"}, {"--var", "a=1", "--var", "a=2"}} {
 		got := newFake().do(t, invocation{args: append([]string{"env", "add", "local", "--url", "http://x"}, bad...)})
 		if got.code != ExitInvalid || strings.Contains(got.stderr, "hunter2") {
+			t.Errorf("%v: %+v", bad, got)
+		}
+	}
+}
+
+func TestRunOfAFileAsksAPersonAndOpensNoProject(t *testing.T) {
+	args := []string{"run", "--file", "s.yaml", "--url", "http://localhost:1", "--var", "a=1", "--token", "env:T"}
+	f := newFake()
+	f.plan.Note = "citations cannot be checked"
+	got := f.do(t, invocation{args: args, interactive: true, stdin: "y\n"})
+	target := f.runRequest.Standalone
+	if got.code != ExitOK || target == nil || target.Vars["a"] != "1" || target.Token != "env:T" ||
+		!filepath.IsAbs(target.File) || len(f.resolved) != 0 || !strings.Contains(got.stderr, "citations cannot") {
+		t.Errorf("%+v %+v %v", got, target, f.resolved)
+	}
+	for _, refused := range []invocation{{args: append(args, "--yes"), interactive: true}, {args: args}} {
+		if got := newFake().do(t, refused); got.code != ExitBlocked {
+			t.Errorf("%v: %+v", refused.args, got)
+		}
+	}
+	for _, bad := range [][]string{
+		{"run", "--file", "s.yaml"}, {"run", "s", "--file", "s.yaml", "--url", "http://x"},
+		{"run", "--file", "s.yaml", "--url", "http://x", "--env", "local"}, {"run", "s", "--env", "local", "--url", "u"},
+	} {
+		if got := newFake().do(t, invocation{args: bad}); got.code != ExitInvalid {
 			t.Errorf("%v: %+v", bad, got)
 		}
 	}

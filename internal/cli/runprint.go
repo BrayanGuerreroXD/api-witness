@@ -19,6 +19,9 @@ func printPlan(w io.Writer, plan app.RunPlan) {
 	for _, a := range plan.Unproven {
 		fmt.Fprintf(w, "  [%s] step %s assertion %d\n", clean(string(a.Label)), clean(a.StepID), a.Index+1)
 	}
+	if plan.Note != "" {
+		fmt.Fprintf(w, "Note: %s\n", clean(plan.Note))
+	}
 }
 
 // printFailure shows a failed assertion: what it is, and one sentence about it.
@@ -82,5 +85,8 @@ func (s *session) printRun(view app.RunView) error {
 			}
 		}
 		fmt.Fprintf(w, "Run %s: %s\n", clean(run.ID), paint(colourOf(run.State == runPassed), clean(string(run.State))))
+		if view.Note != "" {
+			fmt.Fprintf(w, "Note: %s\n", clean(view.Note))
+		}
 	})
 }
