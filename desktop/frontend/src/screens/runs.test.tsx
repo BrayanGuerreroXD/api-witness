@@ -64,6 +64,24 @@ describe("runs", () => {
   });
 });
 
+describe("assertions without recorded values", () => {
+  it("shows no empty expected and received line", async () => {
+    const client = createFakeClient();
+    const [step] = client.state.runs[0]?.steps ?? [];
+    client.state.runs.splice(1);
+    const [run] = client.state.runs;
+    if (run && step) {
+      const passed = { assertion: { body: "code", equals: 200 }, passed: true, label: "Declared" };
+      run.steps = [{ ...step, message: "", assertions: [passed as never] }];
+    }
+    await openProject(client);
+    click("Runs");
+    const list = await screen.findByRole("region", { name: "Assertions" });
+    expect(list.textContent).toContain("body code equals 200");
+    expect(list.textContent).not.toContain("Expected");
+  });
+});
+
 describe("approvals", () => {
   it("approves a run only after the code is typed", async () => {
     const client = createFakeClient();
