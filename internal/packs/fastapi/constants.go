@@ -6,12 +6,13 @@ import (
 )
 
 // text evaluates a string that the source states: a literal, a constant of the
-// project or a concatenation of them. A setting that the environment can
-// change is not stated.
+// project, the default of a setting or a concatenation of them.
 func (c *code) text(s *scope, e expr, depth int) (string, bool) {
 	if depth > maxDepth {
 		return "", false
 	}
+	var v constantValue
+	ok := false
 	switch e.kind {
 	case exprString:
 		return e.text, true
@@ -26,28 +27,28 @@ func (c *code) text(s *scope, e expr, depth int) (string, bool) {
 		}
 		return out, true
 	case exprName:
-		value, at, ok := c.constant(s, e.text)
-		if !ok {
-			return "", false
-		}
-		return c.text(at, value, depth+1)
+		v, ok = c.valueNamed(s, e.text)
+	case exprAttr:
+		v, ok = c.attribute(s, e)
 	}
-	return "", false
+	if !ok {
+		return "", false
+	}
+	out, ok := c.text(v.s, v.e, depth+1)
+	if ok {
+		c.use(v, s, e, out)
+	}
+	return out, ok
 }
 
 // constant returns the value of a named constant and the scope to read it in.
-// Attributes of settings classes are not constants.
+// Settings are not constants.
 func (c *code) constant(s *scope, name string) (expr, *scope, bool) {
-	d, ok := c.denote(s, name)
-	if !ok || d.kind != defVariable {
+	v, ok := c.valueNamed(s, name)
+	if !ok || v.from != nil {
 		return expr{}, nil, false
 	}
-	if d.owner != nil {
-		if _, settings := c.extends(d.owner, []string{"pydantic", "pydantic_settings"}, "BaseSettings"); settings {
-			return expr{}, nil, false
-		}
-	}
-	return d.value(), d.scope, true
+	return v.e, v.s, true
 }
 
 var statusName = regexp.MustCompile(`^(?:HTTP|WS)_(\d{3})_`)
@@ -79,9 +80,27 @@ func (c *code) status(s *scope, e expr, depth int) (int, bool) {
 			n, ok := httpStatus[last(d.name)]
 			return n, ok
 		}
-		if value, at, ok := c.constant(s, e.text); ok {
-			return c.status(at, value, depth+1)
-		}
+		return c.namedStatus(s, e, depth)
+	case e.kind == exprAttr:
+		return c.namedStatus(s, e, depth)
 	}
 	return 0, false
+}
+
+func (c *code) namedStatus(s *scope, e expr, depth int) (int, bool) {
+	var v constantValue
+	ok := false
+	if e.kind == exprName {
+		v, ok = c.valueNamed(s, e.text)
+	} else {
+		v, ok = c.attribute(s, e)
+	}
+	if !ok {
+		return 0, false
+	}
+	n, ok := c.status(v.s, v.e, depth+1)
+	if ok {
+		c.use(v, s, e, strconv.Itoa(n))
+	}
+	return n, ok
 }

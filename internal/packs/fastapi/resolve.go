@@ -17,6 +17,8 @@ type code struct {
 	modules map[string]*scope
 	strings map[string]*syntax.Tree // parsed forward references
 	schemas map[string]*schema      // models to describe, by name
+	used    []setting               // defaults taken for settings, in order
+	v1      bool                    // the project uses Pydantic 1
 	names   map[string]string       // schema name of each model
 }
 
@@ -34,11 +36,12 @@ func (c *code) module(file string) *scope {
 	return s
 }
 
-// files returns the Python files of the index, sorted.
+// files returns the Python files of the application, sorted: tests are not part
+// of the API.
 func (c *code) files() []string {
 	return slices.DeleteFunc(c.ix.Files(), func(p string) bool {
 		f, ok := c.ix.File(p)
-		return !ok || f.Language != syntax.Python || f.Tree == nil
+		return isTestFile(p) || !ok || f.Language != syntax.Python || f.Tree == nil
 	})
 }
 
@@ -247,4 +250,16 @@ func (c *code) extends(class *def, packages []string, names ...string) (string, 
 		}
 	}
 	return "", false
+}
+
+// isTestFile reports whether a path holds test code.
+func isTestFile(file string) bool {
+	parts := strings.Split(file, "/")
+	for _, dir := range parts[:len(parts)-1] {
+		if dir == "tests" || dir == "test" {
+			return true
+		}
+	}
+	base := parts[len(parts)-1]
+	return base == "conftest.py" || strings.HasPrefix(base, "test_") || strings.HasSuffix(base, "_test.py")
 }

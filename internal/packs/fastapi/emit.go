@@ -14,22 +14,23 @@ type nodeT = syntax.Node
 
 // analysis is the state of one extraction.
 type analysis struct {
-	code     *code
-	ix       *reader.Index
-	modules  []knowledge.Framework
-	rules    map[string]knowledgeRule
-	facts    []knowledge.Fact
-	gaps     []knowledge.Gap
-	gapIDs   map[string]bool
-	handlers map[*router][]handlerReg
-	flows    map[key]*flow
-	bodies   map[string]key  // synthetic body names and their handlers
-	dynamic  bool            // some routes are added in a way that cannot be read
-	current  string          // operation being described, if any
-	memo     map[key]outcome // what each function raises, per operation
-	calls    map[callKey]bool
-	schema   string                   // schema being described, if any
-	deferred map[string][]deferredGap // gaps of schemas, until their users are known
+	code        *code
+	ix          *reader.Index
+	modules     []knowledge.Framework
+	rules       map[string]knowledgeRule
+	facts       []knowledge.Fact
+	gaps        []knowledge.Gap
+	gapIDs      map[string]bool
+	handlers    map[*router][]handlerReg
+	flows       map[key]*flow
+	bodies      map[string]key  // synthetic body names and their handlers
+	dynamic     bool            // some routes are added in a way that cannot be read
+	current     string          // operation being described, if any
+	memo        map[key]outcome // what each function raises, per operation
+	calls       map[callKey]bool
+	schema      string // schema being described, if any
+	assumptions map[string]*assumption
+	deferred    map[string][]deferredGap // gaps of schemas, until their users are known
 }
 
 // callable resolves an endpoint.
@@ -116,15 +117,29 @@ func (a *analysis) schemaGaps() {
 			}
 		}
 	}
-	a.current = ""
+	// A declaration shared by several schemas is reported once.
+	merged := map[string]*deferredGap{}
+	var order []string
 	for _, schema := range slices.Sorted(maps.Keys(a.deferred)) {
 		for _, d := range a.deferred[schema] {
-			d.gap.Blocks = slices.Sorted(maps.Keys(users[schema]))
-			if len(d.gap.Blocks) == 1 {
-				a.current = d.gap.Blocks[0]
+			id := knowledge.GapID(d.gap.Reason, "", d.gap.Symbol, d.file)
+			have, ok := merged[id]
+			if !ok {
+				have = &d
+				merged[id], order = have, append(order, id)
 			}
-			a.addGap(d.gap, d.file)
-			a.current = ""
+			have.gap.Blocks = append(have.gap.Blocks, slices.Collect(maps.Keys(users[schema]))...)
 		}
 	}
+	for _, id := range order {
+		d := merged[id]
+		slices.Sort(d.gap.Blocks)
+		d.gap.Blocks = slices.Compact(d.gap.Blocks)
+		a.current = ""
+		if len(d.gap.Blocks) == 1 {
+			a.current = d.gap.Blocks[0]
+		}
+		a.addGap(d.gap, d.file)
+	}
+	a.current = ""
 }
