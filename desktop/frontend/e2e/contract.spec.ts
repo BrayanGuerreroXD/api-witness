@@ -38,3 +38,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.screenshot({ path: `test-results/access/contract-${colorScheme}.png` });
   });
 }
+
+test("TestAC_DK_5_a cut comparison has no serious issue", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 492 });
+  await page.goto("/?fake=large");
+  await page.getByRole("button", { name: /^users-mvc/ }).click();
+  await page
+    .getByRole("navigation", { name: "Sections" })
+    .getByRole("button", { name: "API" })
+    .click();
+  await page.getByRole("button", { name: "Compare with OpenAPI" }).click();
+  await expect(page.getByRole("button", { name: /^Show more/ }).first()).toBeVisible();
+  await audit(page, "cut report");
+});

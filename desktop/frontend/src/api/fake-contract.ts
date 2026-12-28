@@ -104,3 +104,27 @@ export function createFakeContracts(): ContractClient {
     },
   };
 }
+
+/** A report of the size a large project gives: thousands of statements. */
+export function largeReport(): ContractReport {
+  const [difference] = fakeReport.different ?? [];
+  const [entry] = fakeReport.only_in_code ?? [];
+  if (!difference || !entry) return fakeReport;
+  const many = <T>(n: number, make: (i: number) => T) =>
+    Array.from({ length: n }, (_, i) => make(i));
+  const renamed = (side: string) =>
+    many(side === "code" ? 1265 : 1345, (i) => ({
+      fact: { ...entry.fact, id: `${side}-${i}`, subject: `Schema${i}.field` },
+    }));
+  return {
+    ...fakeReport,
+    compared: { both: 201, only_in_code: 85, only_in_contract: 6 },
+    matched: 3622,
+    different: many(124, (i) => ({
+      ...difference,
+      code: { ...difference.code, id: `different-${i}`, subject: `Schema${i}.field` },
+    })),
+    only_in_code: renamed("code"),
+    only_in_contract: renamed("contract"),
+  };
+}
