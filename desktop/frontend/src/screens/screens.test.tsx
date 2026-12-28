@@ -17,7 +17,7 @@ function open(section: string) {
 describe("screens", () => {
   it("TestAC_DK_7_shows operations together with gaps", () => {
     open("API");
-    expect(screen.getByText("Spring Boot 3.5.0 · 5 operations · 1 gap")).toBeDefined();
+    expect(screen.getByText("Spring Boot 3.3.4 · 5 operations · 1 gap")).toBeDefined();
   });
 
   it("TestAC_DK_2_shows the evidence of a selected fact", () => {

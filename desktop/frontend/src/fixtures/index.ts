@@ -23,7 +23,7 @@ export const fixtureWorkspace: Workspace = {
     id: "users-mvc",
     name: "users-mvc",
     root: "testdata/spring/users-mvc",
-    frameworks: [{ name: "Spring Boot", version: "3.5.0" }],
+    frameworks: [{ name: "Spring Boot", version: "3.3.4" }],
     operations: operations.length,
     facts: sum((o) => o.facts),
     gaps: sum((o) => o.gaps?.length ?? 0),

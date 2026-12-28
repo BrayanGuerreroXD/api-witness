@@ -45,7 +45,7 @@ export function derived(...refs: SourceRef[]): Support {
 }
 
 export function rule(id: string, trigger: SourceRef): Support {
-  const ref = { id, framework: "spring-boot", detected_version: "3.5.0", trigger };
+  const ref = { id, framework: "spring-boot", detected_version: "3.3.4", trigger };
   return { origin: "framework_rule", evidence: [{ type: "rule", rule: ref }] };
 }
 
