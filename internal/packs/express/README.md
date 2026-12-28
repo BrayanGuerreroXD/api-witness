@@ -11,8 +11,7 @@ only what the code writes, and much of what a request body holds needs review.
 - Applications and routers, mounted across files with literal prefixes.
 - zod and joi schemas, used by a validation middleware (celebrate included) or
   parsed in a handler.
-- Route tables: a loop over a list written in the source whose paths are taken
-  from its items.
+- Loops over a list written in the source, when every path can be computed.
 - `res.status` and `res.sendStatus` with literal values, and error middleware
   that chooses a status by class or by a literal status of the error.
 

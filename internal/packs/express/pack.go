@@ -87,7 +87,7 @@ func (Pack) Capabilities() []packs.Capability {
 		partial("request bodies without a schema", "the fields a handler reads are hypotheses"),
 		partial("authentication", "middleware is recognised by its name; what it checks is not read"),
 		partial("calls", "followed while the class of the object is known, to depth 8"),
-		yes("route tables: loops over a written list whose paths are taken from its items", ""),
+		yes("loops over a written list, when every path can be computed", ""),
 		no("routes composed in loops or from configuration", "reported as a gap; a literal default is used with a gap"),
 		no("wildcard, optional and regular expression paths", "reported as a gap"),
 		no("status computed at run time", "reported as a gap"),
