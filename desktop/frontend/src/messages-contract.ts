@@ -17,7 +17,7 @@ export const contractMessages = {
   facts: (different: number, matching: number) =>
     `Facts of the shared operations: ${different} different, ${matching} matching.`,
   basePath: "Base path",
-  basePathHint: "Optional. Put before the paths of the contract, such as /api/v1.",
+  basePathHint: "Optional. Put before the paths of the contract, such as /api/v1. It is not saved.",
   offer: (both: number, shared: number) =>
     `${both} operations match; ${shared} would with another base path. Nothing was changed.`,
   addPrefix: (prefix: string) => `Compare adding ${prefix}`,
@@ -28,6 +28,7 @@ export const contractMessages = {
   onlyContract: "Only in the contract",
   section: (title: string, n: number) => `${title} (${n})`,
   nothing: "Nothing.",
+  more: (hidden: number) => `Show more (${hidden} hidden)`,
   codeSide: "Code",
   contractSide: "Contract",
   differs: (fields: string) => `Differs in ${fields}`,

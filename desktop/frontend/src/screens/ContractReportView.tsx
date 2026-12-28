@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { BasePathHint, ContractEntry, ContractReport } from "../api/contract";
 import type { FactView, GapView, SourceRef } from "../api/types";
+import { CappedList } from "../components/CappedList";
 import { describeFact } from "../components/describe";
 import { EvidenceLabel } from "../components/EvidenceLabel";
 import { messages } from "../messages";
@@ -35,16 +36,20 @@ export function Report({
         <Offer hint={report.base_path_hint} both={report.compared.both} onApply={onApply} />
       )}
       {report.notes?.length ? (
-        <Group title={m.notRead} count={report.notes.length}>
-          {report.notes.map((note) => (
+        <Group
+          title={m.notRead}
+          items={report.notes}
+          render={(note) => (
             <li key={`${note.file} ${note.pointer} ${note.message}`} className="break-words">
               {[note.file, note.pointer].filter(Boolean).join(" ")}: {note.message}
             </li>
-          ))}
-        </Group>
+          )}
+        />
       ) : null}
-      <Group title={m.different} count={different.length}>
-        {different.map((d) => (
+      <Group
+        title={m.different}
+        items={different}
+        render={(d) => (
           <li key={`${d.code.id} ${d.contract.id}`} className="rounded border border-line p-2">
             <h3 className="break-words font-medium">{subject(d.code)}</h3>
             <p className="text-warning">{m.differs((d.fields ?? []).join(", "))}</p>
@@ -52,8 +57,8 @@ export function Report({
             <Side name={m.contractSide} fact={d.contract} onOpenSource={onOpenSource} />
             <Gaps gaps={d.gaps} />
           </li>
-        ))}
-      </Group>
+        )}
+      />
       <Only
         title={m.onlyCode}
         side={m.codeSide}
@@ -67,24 +72,30 @@ export function Report({
         onOpenSource={onOpenSource}
       />
       {report.gaps?.length ? (
-        <section>
-          <h2 className="font-semibold">{m.mayHide}</h2>
-          <Gaps gaps={report.gaps} />
-        </section>
+        <Group
+          title={m.mayHide}
+          items={report.gaps}
+          render={(g) => <GapLine key={g.id} gap={g} />}
+        />
       ) : null}
     </>
   );
 }
 
-function Group(props: { title: string; count: number; children: ReactNode }) {
-  const title = m.section(props.title, props.count);
+function Group<T>(props: { title: string; items: T[]; render: (item: T) => ReactNode }) {
+  const title = m.section(props.title, props.items.length);
   return (
-    <section aria-label={title}>
+    <section aria-label={title} className="flex flex-col gap-2">
       <h2 className="font-semibold">{title}</h2>
-      {props.count === 0 ? (
+      {props.items.length === 0 ? (
         <p className="text-muted">{m.nothing}</p>
       ) : (
-        <ul className="flex flex-col gap-2">{props.children}</ul>
+        <CappedList
+          className="flex flex-col gap-2"
+          items={props.items}
+          render={props.render}
+          more={m.more}
+        />
       )}
     </section>
   );
@@ -96,16 +107,20 @@ function Only(props: {
   entries: ContractEntry[];
   onOpenSource: OpenSource;
 }) {
+  // Whole operations come before their details, so that none hides among them.
+  const rank = (entry: ContractEntry) => (entry.fact.kind === "operation" ? 0 : 1);
   return (
-    <Group title={props.title} count={props.entries.length}>
-      {props.entries.map(({ fact, gaps }) => (
+    <Group
+      title={props.title}
+      items={[...props.entries].sort((a, b) => rank(a) - rank(b))}
+      render={({ fact, gaps }) => (
         <li key={fact.id} className="rounded border border-line p-2">
           <h3 className="break-words font-medium">{subject(fact)}</h3>
           <Side name={props.side} fact={fact} onOpenSource={props.onOpenSource} />
           <Gaps gaps={gaps} />
         </li>
-      ))}
-    </Group>
+      )}
+    />
   );
 }
 
@@ -154,13 +169,20 @@ function Side(props: { name: string; fact: FactView; onOpenSource: OpenSource })
 function Gaps({ gaps }: { gaps?: Gap[] | null }) {
   if (!gaps?.length) return null;
   return (
-    <ul className="text-muted text-sm">
-      {gaps.map((g) => (
-        <li key={g.id} className="break-words">
-          {messages.detail.gapReasons[g.reason]}: {g.message}
-        </li>
-      ))}
-    </ul>
+    <CappedList
+      className="text-muted text-sm"
+      items={gaps}
+      render={(g) => <GapLine key={g.id} gap={g} />}
+      more={m.more}
+    />
+  );
+}
+
+function GapLine({ gap }: { gap: Gap }) {
+  return (
+    <li className="break-words">
+      {messages.detail.gapReasons[gap.reason]}: {gap.message}
+    </li>
   );
 }
 
