@@ -8,7 +8,8 @@ import (
 // Codex is offered through MCP only: no version of it has been checked.
 type Codex struct{}
 
-const codexReason = "not checked against the restrictions, so it is not launched; use apiwitness mcp install codex"
+const codexReason = "not checked against the restrictions, so it is not launched; in the app use " +
+	"Settings, Connect an agent to this project, or run apiwitness mcp install codex"
 
 // Name returns "codex".
 func (Codex) Name() string { return "codex" }

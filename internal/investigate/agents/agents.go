@@ -108,14 +108,14 @@ func detect(ctx context.Context, name, tested string, lookPath func(string) (str
 	case ".cmd", ".bat", ".ps1":
 		out.MCPOnly = true
 		out.Message = "installed as a " + ext + " script, which would start it through a shell; " +
-			"use apiwitness mcp install"
+			connectYourself
 		return out
 	}
 	timed, cancel := context.WithTimeout(ctx, versionTimeout)
 	defer cancel()
 	text, err := exec.CommandContext(timed, path, "--version").Output()
 	if err != nil {
-		out.MCPOnly, out.Message = true, "its version cannot be read; use apiwitness mcp install"
+		out.MCPOnly, out.Message = true, "its version cannot be read; "+connectYourself
 		return out
 	}
 	if fields := strings.Fields(string(text)); len(fields) > 0 {
