@@ -49,6 +49,45 @@ export class AnalyzeProgress {
 }
 
 /**
+ * InvestigationProgress is one progress event of one investigation.
+ */
+export class InvestigationProgress {
+    /**
+     * OperationID is the id the interface gave to the call of Investigate.
+     */
+    "operation_id": string;
+
+    /**
+     * Progress is what the core reported.
+     */
+    "progress": app$0.Progress;
+
+    /** Creates a new InvestigationProgress instance. */
+    constructor($$source: Partial<InvestigationProgress> = {}) {
+        if (!("operation_id" in $$source)) {
+            this["operation_id"] = "";
+        }
+        if (!("progress" in $$source)) {
+            this["progress"] = (new app$0.Progress());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new InvestigationProgress instance from a string or object.
+     */
+    static createFrom($$source: any = {}): InvestigationProgress {
+        const $$createField1_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("progress" in $$parsedSource) {
+            $$parsedSource["progress"] = $$createField1_0($$parsedSource["progress"]);
+        }
+        return new InvestigationProgress($$parsedSource as Partial<InvestigationProgress>);
+    }
+}
+
+/**
  * RunProgress is one progress event of one run. The id in Progress is the run
  * id that CancelRun takes.
  */
