@@ -23,7 +23,7 @@ describe("OperationList", () => {
   it("TestAC_DK_6_builds only the visible rows of 1000 operations", () => {
     render(<Harness />);
     expect(screen.getAllByRole("option").length).toBeLessThan(50);
-    expect(screen.getByText("1000 of 1000 operations · 2 gaps on operations")).toBeDefined();
+    expect(screen.getByText("1000 of 1000 operations · 1 with gaps")).toBeDefined();
   });
 
   it("TestAC_DK_5_moves the selection with the keyboard", () => {
@@ -45,7 +45,7 @@ describe("OperationList", () => {
   it("filters by method and path and keeps the gap count of the whole project", () => {
     render(<Harness />);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "items/99" } });
-    expect(screen.getByText("11 of 1000 operations · 2 gaps on operations")).toBeDefined();
+    expect(screen.getByText("11 of 1000 operations · 1 with gaps")).toBeDefined();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "nothing" } });
     expect(screen.getByText("No operation matches the filter.")).toBeDefined();
   });

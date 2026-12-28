@@ -52,8 +52,9 @@ type Service struct {
 
 	opts Options
 
-	mu  sync.Mutex // guards dbs
-	dbs map[string]*store.DB
+	mu    sync.Mutex // guards dbs and facts
+	dbs   map[string]*store.DB
+	facts map[string]*factCache
 
 	// indexMu serialises every use of the parse caches: cached trees must be
 	// used by one goroutine at a time.
@@ -96,7 +97,7 @@ func New(opts Options) (*Service, error) {
 		opts.Keyring = config.SystemKeyring{}
 	}
 	return &Service{
-		opts: opts, dbs: map[string]*store.DB{}, caches: map[string]*reader.MemoryCache{},
+		opts: opts, dbs: map[string]*store.DB{}, facts: map[string]*factCache{}, caches: map[string]*reader.MemoryCache{},
 		active: map[string]*activeRun{},
 	}, nil
 }
@@ -141,6 +142,7 @@ func (s *Service) closeDB(id string) error {
 		return nil
 	}
 	delete(s.dbs, id)
+	delete(s.facts, id)
 	return db.Close()
 }
 

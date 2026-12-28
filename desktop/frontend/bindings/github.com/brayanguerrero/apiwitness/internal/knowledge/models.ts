@@ -62,6 +62,61 @@ export class ContractRef {
 }
 
 /**
+ * Evidence is one record supporting a fact. Exactly the field that matches
+ * Type is set.
+ */
+export class Evidence {
+    "type": EvidenceType;
+    "source"?: SourceRef | null;
+
+    /**
+     * Parts lists the other places of one statement written in several
+     * places, such as a class prefix and a method path. Source records only.
+     */
+    "parts"?: SourceRef[];
+    "rule"?: RuleRef | null;
+    "contract"?: ContractRef | null;
+    "trace"?: TraceRef | null;
+
+    /** Creates a new Evidence instance. */
+    constructor($$source: Partial<Evidence> = {}) {
+        if (!("type" in $$source)) {
+            this["type"] = EvidenceType.$zero;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Evidence instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Evidence {
+        const $$createField1_0 = $$createType1;
+        const $$createField2_0 = $$createType2;
+        const $$createField3_0 = $$createType4;
+        const $$createField4_0 = $$createType6;
+        const $$createField5_0 = $$createType8;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("source" in $$parsedSource) {
+            $$parsedSource["source"] = $$createField1_0($$parsedSource["source"]);
+        }
+        if ("parts" in $$parsedSource) {
+            $$parsedSource["parts"] = $$createField2_0($$parsedSource["parts"]);
+        }
+        if ("rule" in $$parsedSource) {
+            $$parsedSource["rule"] = $$createField3_0($$parsedSource["rule"]);
+        }
+        if ("contract" in $$parsedSource) {
+            $$parsedSource["contract"] = $$createField4_0($$parsedSource["contract"]);
+        }
+        if ("trace" in $$parsedSource) {
+            $$parsedSource["trace"] = $$createField5_0($$parsedSource["trace"]);
+        }
+        return new Evidence($$parsedSource as Partial<Evidence>);
+    }
+}
+
+/**
  * EvidenceType says what kind of support a record gives.
  */
 export enum EvidenceType {
@@ -358,8 +413,8 @@ export class TraceRef {
      * Creates a new TraceRef instance from a string or object.
      */
     static createFrom($$source: any = {}): TraceRef {
-        const $$createField3_0 = $$createType1;
-        const $$createField4_0 = $$createType2;
+        const $$createField3_0 = $$createType2;
+        const $$createField4_0 = $$createType9;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("citations" in $$parsedSource) {
             $$parsedSource["citations"] = $$createField3_0($$parsedSource["citations"]);
@@ -415,8 +470,8 @@ export class Value {
      * Creates a new Value instance from a string or object.
      */
     static createFrom($$source: any = {}): Value {
-        const $$createField6_0 = $$createType3;
-        const $$createField7_0 = $$createType2;
+        const $$createField6_0 = $$createType10;
+        const $$createField7_0 = $$createType9;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("args" in $$parsedSource) {
             $$parsedSource["args"] = $$createField6_0($$parsedSource["args"]);
@@ -430,6 +485,13 @@ export class Value {
 
 // Private type creation functions
 const $$createType0 = SourceRef.createFrom;
-const $$createType1 = $Create.Array($$createType0);
-const $$createType2 = $Create.Array($Create.Any);
-const $$createType3 = $Create.Map($Create.Any, $Create.Any);
+const $$createType1 = $Create.Nullable($$createType0);
+const $$createType2 = $Create.Array($$createType0);
+const $$createType3 = RuleRef.createFrom;
+const $$createType4 = $Create.Nullable($$createType3);
+const $$createType5 = ContractRef.createFrom;
+const $$createType6 = $Create.Nullable($$createType5);
+const $$createType7 = TraceRef.createFrom;
+const $$createType8 = $Create.Nullable($$createType7);
+const $$createType9 = $Create.Array($Create.Any);
+const $$createType10 = $Create.Map($Create.Any, $Create.Any);

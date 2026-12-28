@@ -3,16 +3,25 @@
 
 import * as Knowledge from "./knowledge.js";
 import * as Projects from "./projects.js";
+import * as Runs from "./runs.js";
+import * as Scenarios from "./scenarios.js";
+import * as Settings from "./settings.js";
 import * as System from "./system.js";
 import * as Watcher from "./watcher.js";
+import * as Window from "./window.js";
 export {
     Knowledge,
     Projects,
+    Runs,
+    Scenarios,
+    Settings,
     System,
-    Watcher
+    Watcher,
+    Window
 };
 
 export {
     AnalyzeProgress,
+    RunProgress,
     SystemInfo
 } from "./models.js";
