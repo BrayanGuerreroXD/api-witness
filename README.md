@@ -6,7 +6,8 @@ comes from, and what is still unknown. It is planned as a command line tool, an
 MCP server and a desktop app.
 
 **Status: early development.** The command line and the MCP server work for
-Spring projects. The desktop features and other frameworks are not there yet.
+Spring and FastAPI projects. The desktop app shows projects, operations and
+evidence. Other frameworks are not there yet.
 
 ## Build
 
@@ -175,6 +176,46 @@ Not read, and reported as a gap:
 - statuses computed at run time and values that depend on the active profile.
 
 Filters and interceptors are not read, and no gap marks them. Kotlin is not read.
+
+## FastAPI support
+
+FastAPI and Pydantic 1 or 2, Python. The version is read from `pyproject.toml`,
+`requirements*.txt` or `setup.cfg`: an exact pin or a lower bound. Framework
+rules (the default 200, the 422 of rejected input, the 401 or 403 of a security
+class without credentials) without a readable version are labelled "Needs
+review".
+
+Read:
+
+- `FastAPI`, `APIRouter` and its subclasses, `include_router` with prefixes,
+  mounted applications, decorators, `add_api_route` and class based views;
+- path, query, header, cookie, form and body parameters;
+- Pydantic models, dataclasses and SQLModel classes, enums, generics and aliases,
+  including the alias generators of Pydantic and pyhumps;
+- `Field` and parameter constraints;
+- `response_model`, return annotations, `status_code`, `HTTPException` and
+  exception handlers, including one that replaces the 422;
+- `Depends` with functions and classes of the project, and the security classes.
+
+Read in part:
+
+- calls: followed while the class of the object is known, to depth 8;
+- security helpers: the scheme is read, scopes are not;
+- prefixes and statuses from settings: a literal default is used and a gap says
+  the environment can change it;
+- custom validators: recorded by name only.
+
+Not read, and reported as a gap:
+
+- routers registered in loops or built at run time;
+- settings with no literal default and conditional paths;
+- statuses computed at run time;
+- dependencies and models from libraries;
+- alias generators that are code of their own: the field names are then
+  labelled "Needs review".
+
+Websockets and middleware are not read, and no gap marks them. Test files are
+not part of the API. A route added behind a condition is listed, with a gap.
 
 ## Limits
 

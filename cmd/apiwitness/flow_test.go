@@ -112,13 +112,33 @@ func api(t *testing.T, options testapi.Options) string {
 	return server.URL
 }
 
+// flowCase is one framework's project that the flow runs on. Both behave as
+// the same API, apart from the status of invalid input.
+type flowCase struct {
+	fixture, scenarios string
+	source             string          // a file the citations of creation name
+	api, wrong         testapi.Options // the API as the project, and one that is not
+}
+
+var springCase = flowCase{
+	fixture: fixtureDir, scenarios: scenariosDir, source: "UserController.java:",
+	wrong: testapi.Options{WrongValidationStatus: true},
+}
+
+var fastapiCase = flowCase{
+	fixture:   filepath.Join("..", "..", "testdata", "fastapi", "users-api"),
+	scenarios: filepath.Join("..", "..", "testdata", "scenarios", "fastapi-users"),
+	source:    "users.py:",
+	api:       testapi.Options{InvalidInputStatus: 422},
+}
+
 // fullFlow is the path a user takes: analyse, read, validate, run, export and
 // diagnose. home is the APIWITNESS_HOME the commands use.
-func fullFlow(t *testing.T, run command, home string) {
+func fullFlow(t *testing.T, run command, home string, c flowCase) {
 	t.Helper()
 	work := t.TempDir()
-	s := session{t: t, command: run, project: copyFiles(t, fixtureDir, filepath.Join(work, "users-mvc"))}
-	scenarios := copyFiles(t, scenariosDir, filepath.Join(work, "scenarios"))
+	s := session{t: t, command: run, project: copyFiles(t, c.fixture, filepath.Join(work, "project"))}
+	scenarios := copyFiles(t, c.scenarios, filepath.Join(work, "scenarios"))
 	before := snapshot(t, s.project)
 
 	s.ok(0, "analyze", ".")
@@ -135,12 +155,12 @@ func fullFlow(t *testing.T, run command, home string) {
 		t.Errorf("operations: %+v %v", operations, err)
 	}
 	show := s.ok(0, "show", "POST /api/users").stdout
-	if !strings.Contains(show, "UserController.java:") || strings.Contains(show, "confirmed") {
+	if !strings.Contains(show, c.source) || strings.Contains(show, "confirmed") {
 		t.Errorf("show before any run:\n%s", show)
 	}
 
 	s.ok(0, "config", "set", "scenarios-dir", scenarios)
-	s.ok(0, "env", "add", "local", "--url", api(t, testapi.Options{}), "--token", "env:API_TOKEN", "--allow-unattended")
+	s.ok(0, "env", "add", "local", "--url", api(t, c.api), "--token", "env:API_TOKEN", "--allow-unattended")
 	names := []string{"blank-name", "create-and-fetch", "duplicate-email", "unknown-id"}
 	for _, name := range names {
 		s.ok(0, "scenario", "validate", name)
@@ -156,7 +176,7 @@ func fullFlow(t *testing.T, run command, home string) {
 	if show := s.ok(0, "show", "POST /api/users").stdout; !strings.Contains(show, "confirmed on local ") {
 		t.Errorf("AC-RN-4: no confirmed outcome:\n%s", show)
 	}
-	s.ok(0, "env", "add", "wrong", "--url", api(t, testapi.Options{WrongValidationStatus: true}),
+	s.ok(0, "env", "add", "wrong", "--url", api(t, c.wrong),
 		"--token", "env:API_TOKEN", "--allow-unattended")
 	s.ok(1, "run", "blank-name", "--env", "wrong", "--yes")
 	if show := s.ok(0, "show", "POST /api/users").stdout; !strings.Contains(show, "contradicted on wrong ") ||

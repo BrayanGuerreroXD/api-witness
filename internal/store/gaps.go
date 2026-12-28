@@ -37,10 +37,18 @@ type GapFilter struct {
 	Page
 }
 
-// Gaps returns the matching gaps ordered by id, and how many match in all.
+// Gaps returns the matching gaps ordered by id, and how many match in all. A
+// gap matches an operation it belongs to or blocks.
 func (db *DB) Gaps(ctx context.Context, filter GapFilter) ([]knowledge.Gap, int, error) {
+	var blocked []clause
+	if filter.Operation != "" {
+		blocked = append(blocked, clause{
+			sql:  "(operation = ? OR EXISTS (SELECT 1 FROM json_each(body, '$.blocks') WHERE value = ?))",
+			args: []any{filter.Operation, filter.Operation},
+		})
+	}
 	return selectPage[knowledge.Gap](ctx, db.sql, "gaps", filter.Page,
-		map[string]string{"operation": filter.Operation, "reason": string(filter.Reason)})
+		map[string]string{"reason": string(filter.Reason)}, blocked...)
 }
 
 // Gap returns one gap, or ErrNotFound.
@@ -147,10 +155,16 @@ type rowsQuerier interface {
 	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
 }
 
+// clause is one more condition of a query, with its arguments.
+type clause struct {
+	sql  string
+	args []any
+}
+
 // selectPage decodes the body column of a table. table and the column names are
 // constants of this package; empty values match everything.
 func selectPage[T any](ctx context.Context, db rowsQuerier, table string, page Page,
-	equals map[string]string) (items []T, total int, err error) {
+	equals map[string]string, extra ...clause) (items []T, total int, err error) {
 	var where []string
 	var args []any
 	for column, value := range equals {
@@ -158,6 +172,10 @@ func selectPage[T any](ctx context.Context, db rowsQuerier, table string, page P
 			where = append(where, column+" = ?")
 			args = append(args, value)
 		}
+	}
+	for _, c := range extra {
+		where = append(where, c.sql)
+		args = append(args, c.args...)
 	}
 	from := " FROM " + table
 	if len(where) > 0 {

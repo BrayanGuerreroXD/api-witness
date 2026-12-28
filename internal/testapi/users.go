@@ -19,11 +19,12 @@ const basePath = "/api/users"
 // is above the default response limit of the runner.
 const HugeBodySize = 6 << 20
 
-// Options changes how the API behaves. The zero value behaves like the fixture,
-// without authentication.
+// Options changes how the API behaves. The zero value behaves like the Spring
+// fixture, without authentication.
 type Options struct {
 	Token                 string        // when set, requests need this bearer token
 	WrongValidationStatus bool          // answer 422 instead of 400 on validation failures
+	InvalidInputStatus    int           // the status of a validation failure; 0 means 400
 	Slow                  time.Duration // delay before every answer
 	RedirectTo            string        // redirect every request to this URL
 	HugeBody              bool          // pad response bodies beyond HugeBodySize

@@ -67,11 +67,11 @@ func (c *code) enum(d *def) (values []string, typ string, ok bool) {
 	return values, typ, true
 }
 
-// valueType puts a neutral type into the fact field that carries it.
+// valueType puts a neutral type into a value. A reference also names its
+// schema, as every pack does.
 func valueType(typ string, v *knowledge.Value) {
+	v.Type = typ
 	if name, ok := strings.CutPrefix(typ, knowledge.TypeRef+":"); ok {
 		v.Schema = name
-		return
 	}
-	v.Type = typ
 }
