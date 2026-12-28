@@ -69,8 +69,7 @@ go build -o bin/apiwitness-desktop.exe -ldflags "-H windowsgui" ./desktop
 There is no installer yet. For a release executable, build the frontend, then:
 
 ```sh
-go build -tags production -trimpath -ldflags "-s -w -H windowsgui" \
-  -o bin/apiwitness-desktop.exe ./desktop
+go build -tags production -trimpath -ldflags "-s -w -H windowsgui" -o bin/apiwitness-desktop.exe ./desktop
 ```
 
 Set the version by adding
