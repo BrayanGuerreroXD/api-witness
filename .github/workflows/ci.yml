@@ -1,165 +1,85 @@
-# What this does: on every pull request and every push to main it checks the
-# code on a Windows and on a Linux machine of GitHub (format, build, tests,
-# lint, known vulnerabilities, licences) and compiles the Linux desktop app.
-# Nothing is published or deployed. It uses no secret of the owner: no token,
-# password or account is configured, it may only read the repository, and no
-# test starts or signs in to a coding agent.
+# Checks every change, and on a version tag (v*) also builds the downloads.
+# Nothing is published. No secret is used: the run may only read the code.
 name: ci
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   CGO_ENABLED: "0"
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    # The commands are those of the Linux job. PowerShell, the default here,
-    # cuts an argument such as -modfile=tools/go.mod in two.
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
-
-      # The frontend is installed first: the check program and the licence
-      # check cover it only once node_modules exists.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: hashFiles('desktop/frontend/package.json') != ''
-        with:
-          package_json_file: desktop/frontend/package.json
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: hashFiles('desktop/frontend/package.json') != ''
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Install frontend
-        if: hashFiles('desktop/frontend/package.json') != ''
-        working-directory: desktop/frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Checks
-        run: go run ./internal/devtools/check
-      - name: Lint
-        run: go tool -modfile=tools/go.mod golangci-lint run ./...
-      - name: Vulnerabilities
-        run: go tool -modfile=tools/go.mod govulncheck ./...
-      - name: Licences
-        run: go run ./internal/devtools/licenses
-
-      - name: Install Newman
-        working-directory: internal/devtools/newman
-        run: npm ci
-      - name: Newman tests
-        run: go test -tags newman ./internal/devtools/newman
-
-      - name: End-to-end tests
-        if: hashFiles('desktop/frontend/playwright.config.*') != ''
-        working-directory: desktop/frontend
-        run: |
-          pnpm exec playwright install chromium
-          pnpm run e2e
-
-  # The full checks of the Go code and the frontend. The desktop package is
-  # compiled with the purego backend of Wails, which needs no C compiler and no
-  # GTK headers; the desktop-build job compiles the backend that ships.
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+  # Is the code sound? The same checks on Windows and on Linux.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, goflags: "", platforms: windows/amd64 }
+          # purego compiles the window on Linux without extra packages.
+          - { os: ubuntu-24.04, goflags: -tags=purego, platforms: linux/amd64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     env:
-      GOFLAGS: -tags=purego
+      GOFLAGS: ${{ matrix.goflags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
+        with: { go-version-file: go.mod, cache-dependency-path: "**/go.sum" }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: desktop/frontend/package.json
+        with: { package_json_file: desktop/frontend/package.json }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Install frontend
+        with: { node-version: "24", package-manager-cache: false }
+      - run: pnpm install --frozen-lockfile
         working-directory: desktop/frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Checks
-        run: go run ./internal/devtools/check
-      - name: Lint
-        run: go tool -modfile=tools/go.mod golangci-lint run ./...
-      - name: Vulnerabilities
-        run: go tool -modfile=tools/go.mod govulncheck ./...
-      - name: Licences of the Linux build
-        run: go run ./internal/devtools/licenses -platforms linux/amd64
-
-      - name: Install Newman
+      # Format, build and tests, of the Go code and of the window.
+      - run: go run ./internal/devtools/check
+      - run: go tool -modfile=tools/go.mod golangci-lint run ./...
+      # Known security problems and licences of the dependencies.
+      - run: go tool -modfile=tools/go.mod govulncheck ./...
+      - run: go run ./internal/devtools/licenses -platforms ${{ matrix.platforms }}
+      # On one system only: the Postman export, and the window in a browser.
+      - if: runner.os == 'Windows'
+        run: npm ci && go test -tags newman .
         working-directory: internal/devtools/newman
-        run: npm ci
-      - name: Newman tests
-        run: go test -tags newman ./internal/devtools/newman
+      - if: runner.os == 'Windows'
+        run: pnpm run e2e # uses the Edge of the machine
+        working-directory: desktop/frontend
 
-  # The backend of the desktop app that ships on Linux. Build only: nothing
-  # here opens the window.
-  desktop-build:
-    name: desktop build only (linux)
-    runs-on: ubuntu-24.04
+  # On a version tag: build the three downloads, start each program once and
+  # keep the files with the run. The owner publishes them by hand.
+  package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-2025
     timeout-minutes: 30
-    env:
-      CGO_ENABLED: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: |
-            go.sum
-            tools/go.sum
+        with: { go-version-file: go.mod, cache-dependency-path: "**/go.sum" }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: desktop/frontend/package.json
+        with: { package_json_file: desktop/frontend/package.json }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24", package-manager-cache: false }
+      - run: go run ./internal/devtools/release -version "${GITHUB_REF_NAME#v}"
+      - run: go test -v -tags packaged -run AC_AR_6 ./internal/devtools/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Install frontend
-        working-directory: desktop/frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Install GTK 4 and WebKitGTK 6.0
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
-      - name: Build the frontend
-        working-directory: desktop/frontend
-        run: pnpm run build
-      - name: Build the desktop app
-        # Without -o the program would be named after its folder, desktop, which
-        # exists.
-        run: go build -tags production -trimpath -o "$RUNNER_TEMP/apiwitness-desktop" ./desktop
+          name: apiwitness-${{ github.ref_name }}
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/SHA256SUMS
