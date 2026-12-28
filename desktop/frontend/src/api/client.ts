@@ -1,4 +1,4 @@
-import type { SystemInfo } from "../../bindings/github.com/brayanguerrero/apiwitness/desktop/services/models";
+import type { SystemInfo } from "@backend/desktop/services/models";
 import type { ContractClient } from "./contract";
 import type {
   AgentStatus,

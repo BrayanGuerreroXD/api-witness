@@ -19,7 +19,7 @@ import * as app$0 from "../../internal/app/models.js";
  * AcceptConsent records that the person accepted the notice.
  */
 export function AcceptConsent(req: app$0.ConsentRequest): $CancellablePromise<app$0.ConsentView> {
-    return $Call.ByID(891489577, req).then(($result: any) => {
+    return $Call.ByID(2494928838, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -28,7 +28,7 @@ export function AcceptConsent(req: app$0.ConsentRequest): $CancellablePromise<ap
  * GetConsent returns the notice the person reads before an agent runs.
  */
 export function GetConsent(req: app$0.ConsentRequest): $CancellablePromise<app$0.ConsentView> {
-    return $Call.ByID(3886002695, req).then(($result: any) => {
+    return $Call.ByID(4168701450, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -37,7 +37,7 @@ export function GetConsent(req: app$0.ConsentRequest): $CancellablePromise<app$0
  * GetTrace returns an accepted trace.
  */
 export function GetTrace(req: app$0.TraceRequest): $CancellablePromise<app$0.TraceView> {
-    return $Call.ByID(2293194396, req).then(($result: any) => {
+    return $Call.ByID(48233993, req).then(($result: any) => {
         return $$createType1($result);
     });
 }
@@ -47,7 +47,7 @@ export function GetTrace(req: app$0.TraceRequest): $CancellablePromise<app$0.Tra
  * its processes have ended.
  */
 export function Investigate(operationID: string, req: app$0.InvestigateRequest): $CancellablePromise<app$0.InvestigationView> {
-    return $Call.ByID(2836635532, operationID, req).then(($result: any) => {
+    return $Call.ByID(571058879, operationID, req).then(($result: any) => {
         return $$createType2($result);
     });
 }
@@ -56,7 +56,7 @@ export function Investigate(operationID: string, req: app$0.InvestigateRequest):
  * Stop ends the agent of one investigation; an unknown id does nothing.
  */
 export function Stop(operationID: string): $CancellablePromise<void> {
-    return $Call.ByID(3031373357, operationID);
+    return $Call.ByID(4007173228, operationID);
 }
 
 // Private type creation functions

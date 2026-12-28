@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // maxRefChain bounds references that point at references.

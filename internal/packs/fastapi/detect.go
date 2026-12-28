@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 const framework = "fastapi"

@@ -13,10 +13,10 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/schemas"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/schemas"
 )
 
 // factsOf analyses a fixture with the shipped packs.

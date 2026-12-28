@@ -1,11 +1,12 @@
 package spring
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // maxCallDepth bounds how far calls are followed.
@@ -16,7 +17,10 @@ type walk struct {
 	a         *analysis
 	operation string
 	stack     map[string]bool // the bodies being walked, by receiver and method
-	done      map[string]bool
+	// done holds the depth each body was last walked at: it is walked again
+	// when reached from a shallower caller, which sees further below it.
+	done map[string]int
+	cut  map[string]*method // bodies the depth limit stopped at
 
 	thrown   []thrown
 	entities []statusSite // statuses of response entities
@@ -50,7 +54,7 @@ type localVar struct {
 }
 
 func (a *analysis) newWalk(operation string) *walk {
-	return &walk{a: a, operation: operation, stack: map[string]bool{}, done: map[string]bool{}}
+	return &walk{a: a, operation: operation, stack: map[string]bool{}, done: map[string]int{}, cut: map[string]*method{}}
 }
 
 // method walks a method that runs on an instance of self.
@@ -58,26 +62,22 @@ func (w *walk) method(self *class, m *method, depth int, caught []string) {
 	if w.a.ctx.Err() != nil {
 		return
 	}
-	limit := func(why string) {
-		w.a.gap(knowledge.GapLimitReached, m.symbol(), why, w.operation,
-			w.a.ref(m.owner.file, m.node.Field("name"), m.symbol()))
-	}
+	body := self.qualified + " " + m.owner.qualified + " " + signature(m)
+	key := body + " " + strings.Join(caught, ",")
 	if depth > maxCallDepth {
-		limit("Calls go deeper than the limit and are not followed further.")
+		w.cut[key] = m
 		return
 	}
-	body := self.qualified + " " + m.owner.qualified + " " + signature(m)
 	// A recursion adds nothing: this body is being walked for this receiver, and
 	// a call inside it catches no less than the call that started it. Another
 	// receiver dispatches elsewhere, so it is walked.
 	if w.stack[body] {
 		return
 	}
-	key := body + " " + strings.Join(caught, ",")
-	if w.done[key] {
+	if before, ok := w.done[key]; ok && before <= depth {
 		return
 	}
-	w.done[key] = true
+	w.done[key] = depth
 	w.stack[body] = true
 	defer delete(w.stack, body)
 
@@ -158,5 +158,17 @@ func (w *walk) try(n syntax.Node, f frame) {
 		} else {
 			w.node(c, f)
 		}
+	}
+}
+
+// finish reports the methods that were never walked because of the depth limit.
+func (w *walk) finish() {
+	for _, key := range slices.Sorted(maps.Keys(w.cut)) {
+		if _, walked := w.done[key]; walked {
+			continue
+		}
+		m := w.cut[key]
+		w.a.gap(knowledge.GapLimitReached, m.symbol(), "Calls go deeper than the limit and are not followed further.",
+			w.operation, w.a.ref(m.owner.file, m.node.Field("name"), m.symbol()))
 	}
 }

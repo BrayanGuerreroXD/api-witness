@@ -4,7 +4,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
 )
 
 // sweepInvestigations removes the control files that investigations left

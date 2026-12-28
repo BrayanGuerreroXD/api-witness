@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // conflict is what an application declares that another one already listed.

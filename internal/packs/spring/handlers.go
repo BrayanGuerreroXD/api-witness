@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // handler is one @ExceptionHandler method.
@@ -161,6 +161,7 @@ func (a *analysis) handlerFor(controller *class, chain []string) (best *handler,
 func (a *analysis) statuses(h *handler, m *method) (sites []statusSite, viaInternal, resolved bool) {
 	w := a.newWalk("")
 	w.method(h.class, m, 0, nil)
+	w.finish()
 	if len(w.thrown) > 0 {
 		sites, resolved = a.rethrown(w.thrown)
 		return sites, false, resolved

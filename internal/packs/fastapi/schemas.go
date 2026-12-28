@@ -3,7 +3,7 @@ package fastapi
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // describeSchemas emits the facts of every model the facts refer to, and of

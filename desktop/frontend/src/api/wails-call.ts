@@ -8,8 +8,7 @@ export const pageSize = 500;
  * The bindings are loaded on demand, so that the Wails runtime never starts in
  * a plain browser.
  */
-export const services = () =>
-  import("../../bindings/github.com/brayanguerrero/apiwitness/desktop/services");
+export const services = () => import("@backend/desktop/services");
 
 export async function call<T>(run: () => PromiseLike<T>): Promise<Wire<T>> {
   try {

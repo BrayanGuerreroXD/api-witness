@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 func TestAC_RD_6_UnchangedProjectParsesNothing(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // keyed is a fact with what is needed to order it.

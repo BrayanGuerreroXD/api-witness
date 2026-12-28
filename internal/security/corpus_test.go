@@ -17,9 +17,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/cli"
-	"github.com/brayanguerrero/apiwitness/internal/mcpserver"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/cli"
+	"github.com/BrayanGuerreroXD/api-witness/internal/mcpserver"
 )
 
 // fake builds a secret at run time, so that no file of the repository holds

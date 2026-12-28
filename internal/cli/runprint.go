@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 func printPlan(w io.Writer, plan app.RunPlan) {

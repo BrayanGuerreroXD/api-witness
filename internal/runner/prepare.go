@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/redact"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/redact"
 )
 
 // prepare checks the environment and resolves its secrets before anything is

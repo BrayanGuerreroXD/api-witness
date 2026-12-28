@@ -9,7 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 type args = map[string]any

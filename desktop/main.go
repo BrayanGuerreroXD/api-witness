@@ -11,8 +11,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
-	"github.com/brayanguerrero/apiwitness/desktop/services"
-	"github.com/brayanguerrero/apiwitness/internal/app/core"
+	"github.com/BrayanGuerreroXD/api-witness/desktop/services"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
 )
 
 // assets holds the built frontend. Only .gitkeep is there until it is built,

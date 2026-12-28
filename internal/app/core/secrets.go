@@ -4,7 +4,7 @@ import (
 	"context"
 	"regexp"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 var keyringName = regexp.MustCompile(`^[^\s[:cntrl:]]+$`)

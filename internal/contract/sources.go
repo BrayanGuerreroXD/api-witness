@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/yamlguard"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/yamlguard"
 	"go.yaml.in/yaml/v4"
 )
 

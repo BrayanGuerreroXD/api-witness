@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
 
 func TestMain(m *testing.M) {
@@ -32,7 +32,7 @@ func build(t *testing.T) string {
 			return
 		}
 		product.path = filepath.Join(product.dir, "apiwitness.exe")
-		build := exec.Command("go", "build", "-o", product.path, "github.com/brayanguerrero/apiwitness/cmd/apiwitness")
+		build := exec.Command("go", "build", "-o", product.path, ".")
 		build.Env = append(os.Environ(), "CGO_ENABLED=0")
 		if out, err := build.CombinedOutput(); err != nil {
 			product.err = fmt.Errorf("%w: %s", err, out)

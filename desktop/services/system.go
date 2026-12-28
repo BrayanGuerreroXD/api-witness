@@ -5,7 +5,7 @@ package services
 import (
 	"runtime"
 
-	"github.com/brayanguerrero/apiwitness/internal/version"
+	"github.com/BrayanGuerreroXD/api-witness/internal/version"
 )
 
 // SystemInfo identifies the running build.

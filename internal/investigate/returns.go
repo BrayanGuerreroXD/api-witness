@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // verifyReturn proves "returns". To itself, the quote shows where the symbol

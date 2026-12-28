@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
 )
 
 func TestAC_SC_9_AFileRunsWithoutAProject(t *testing.T) {

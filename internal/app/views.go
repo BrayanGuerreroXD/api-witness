@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // Progress is one event of a long operation.

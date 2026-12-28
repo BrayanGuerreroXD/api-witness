@@ -13,8 +13,8 @@ import (
 	"github.com/goccy/go-yaml/token"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/brayanguerrero/apiwitness/internal/yamlguard"
-	"github.com/brayanguerrero/apiwitness/schemas"
+	"github.com/BrayanGuerreroXD/api-witness/internal/yamlguard"
+	"github.com/BrayanGuerreroXD/api-witness/schemas"
 )
 
 // Limits of one submitted trace (IN-1).

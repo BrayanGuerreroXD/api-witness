@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
 )
 
 // The two arms.

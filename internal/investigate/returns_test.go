@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 const menuService = "package x;\nimport java.util.List;\nclass Menus {\n" +

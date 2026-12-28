@@ -3,7 +3,7 @@ package fastapi
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 var statusConditions = map[int]knowledge.Condition{

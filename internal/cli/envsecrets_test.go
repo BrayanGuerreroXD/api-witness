@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 func TestEnvAddWithAFailingKeyringChangesNothing(t *testing.T) {

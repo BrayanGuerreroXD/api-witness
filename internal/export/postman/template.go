@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 var reference = regexp.MustCompile(`\{\{[^{}]*\}\}`)

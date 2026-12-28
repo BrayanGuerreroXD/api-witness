@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
 )
 
 func TestAC_CL_3_EveryExitCode(t *testing.T) {

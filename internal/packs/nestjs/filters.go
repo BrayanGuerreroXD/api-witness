@@ -3,8 +3,8 @@ package nestjs
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // site is a place where a filter states a status.

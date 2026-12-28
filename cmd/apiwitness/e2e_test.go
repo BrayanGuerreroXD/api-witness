@@ -14,11 +14,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/app/core"
-	"github.com/brayanguerrero/apiwitness/internal/cli"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/testapi"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
+	"github.com/BrayanGuerreroXD/api-witness/internal/cli"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/testapi"
 )
 
 // compiled runs the built program with its data under home.

@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // guard is the except clauses around a statement that stop an exception there.
@@ -103,6 +103,8 @@ type callKey struct {
 // outcome is what one analysed function and what it calls can raise.
 type outcome struct {
 	raised []exception
+	cut    bool // something below was not read for the depth limit
+	depth  int  // it was read at, which matters when cut
 }
 
 // pending is a function whose calls are not all resolved yet: it calls, or is
@@ -111,6 +113,8 @@ type pending struct {
 	raised     []exception
 	calls      []edge
 	index, low int
+	depth      int
+	cut        bool // something below it was not read for the depth limit
 }
 
 // edge is a call with what stops an exception there.
@@ -127,6 +131,14 @@ type reach struct {
 	order []key
 }
 
+// tooDeep is a call the depth limit stopped at.
+type tooDeep struct {
+	to     key
+	symbol string
+	file   string
+	node   nodeT
+}
+
 // follow emits the calls reachable from a function and returns what can reach
 // its caller. Only complete results are kept: functions that call each other
 // are completed together, so that none misses what another raises.
@@ -135,17 +147,30 @@ func (a *analysis) follow(fn *def, depth int) outcome {
 	return out
 }
 
+// reportCuts reports the functions that were never read for this operation
+// because of the depth limit.
+func (a *analysis) reportCuts() {
+	for _, c := range a.cuts {
+		if _, read := a.memo[c.to]; !read {
+			a.gap(knowledge.GapLimitReached, c.symbol, c.file, c.node, "Calls are nested too deeply to follow.")
+		}
+	}
+	a.cuts = nil
+}
+
 // visit returns what a function raises as far as it is known, and the position
 // of the earliest function still open that the result depends on.
 func (a *analysis) visit(fn *def, r *reach, depth int) (outcome, int) {
-	if done, ok := a.memo[fn.key()]; ok {
+	// What was cut short is read again from a shallower caller, which sees
+	// further below it.
+	if done, ok := a.memo[fn.key()]; ok && (!done.cut || depth >= done.depth) {
 		return done, math.MaxInt
 	}
 	if p, ok := r.open[fn.key()]; ok {
-		return outcome{p.raised}, p.index
+		return outcome{raised: p.raised}, p.index
 	}
 	f := a.flowOf(fn)
-	p := &pending{index: len(r.order), low: math.MaxInt}
+	p := &pending{index: len(r.order), low: math.MaxInt, depth: depth}
 	r.open[fn.key()] = p
 	r.order = append(r.order, fn.key())
 	for _, ev := range f.events {
@@ -176,11 +201,13 @@ func (a *analysis) visit(fn *def, r *reach, depth int) (outcome, int) {
 				sources(at, a.ix.Ref(target.file, target.node.Field("name"), target.symbol()))...)
 		}
 		if _, open := r.open[target.key()]; !open && depth >= maxDepth {
-			a.gap(knowledge.GapLimitReached, target.symbol(), fn.file, ev.node, "Calls are nested too deeply to follow.")
+			a.cuts = append(a.cuts, tooDeep{target.key(), target.symbol(), fn.file, ev.node})
+			p.cut = true
 			continue
 		}
 		called, low := a.visit(target, r, depth+1)
 		p.low = min(p.low, low)
+		p.cut = p.cut || called.cut
 		p.calls = append(p.calls, edge{target.key(), ev.guards, at})
 		for _, x := range called.raised {
 			if !a.caught(x, ev.guards) {
@@ -189,7 +216,7 @@ func (a *analysis) visit(fn *def, r *reach, depth int) (outcome, int) {
 		}
 	}
 	if p.low < p.index {
-		return outcome{p.raised}, p.low
+		return outcome{raised: p.raised, cut: p.cut}, p.low
 	}
 	a.complete(r, p.index)
 	return a.memo[fn.key()], math.MaxInt
@@ -225,8 +252,10 @@ func (a *analysis) complete(r *reach, from int) {
 			}
 		}
 	}
+	cut := slices.ContainsFunc(members, func(member key) bool { return r.open[member].cut })
 	for _, member := range members {
-		a.memo[member] = outcome{r.open[member].raised}
+		p := r.open[member]
+		a.memo[member] = outcome{raised: p.raised, cut: cut, depth: p.depth}
 		delete(r.open, member)
 	}
 	r.order = r.order[:from]

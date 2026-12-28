@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/app/core"
-	"github.com/brayanguerrero/apiwitness/internal/cli"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
+	"github.com/BrayanGuerreroXD/api-witness/internal/cli"
 	"golang.org/x/term"
 )
 

@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/contract"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/contract"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
 )
 
 // notesKey is the meta key of the notes of the last analysis.

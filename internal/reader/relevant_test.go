@@ -8,7 +8,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 func TestRelevant(t *testing.T) {

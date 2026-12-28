@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // draftText returns the file text of a draft, marked with its author. Comments

@@ -1,11 +1,11 @@
 package core
 
 import (
-	"github.com/brayanguerrero/apiwitness/internal/packs"
-	"github.com/brayanguerrero/apiwitness/internal/packs/express"
-	"github.com/brayanguerrero/apiwitness/internal/packs/fastapi"
-	"github.com/brayanguerrero/apiwitness/internal/packs/nestjs"
-	"github.com/brayanguerrero/apiwitness/internal/packs/spring"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs/express"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs/fastapi"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs/nestjs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs/spring"
 )
 
 // DefaultRegistry returns the packs shipped with the product. The command line

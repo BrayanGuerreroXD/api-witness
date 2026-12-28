@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 func TestAC_RD_1_ScenariosValidateAgainstTheFacts(t *testing.T) {

@@ -1,0 +1,11 @@
+Usage: 0.1177 USD in 11 turns, as Claude Code reports
+Trace trace-oxnbqxex2viamn6e5pl2ntof2r by claude, model claude-opus-5-5, 2026-12-27 22:49:14
+  1. OrderService.create implements StandardOrderService.create
+     src/main/java/shop/StandardOrderService.java:8-8  public class StandardOrderService implements OrderService
+  2. StandardOrderService.create throws CreditLimitException
+     src/main/java/shop/StandardOrderService.java:12-14  throw new CreditLimitException();
+  3. CreditLimitException handled_by ApiErrors.creditLimit
+     src/main/java/shop/ApiErrors.java:17-19  @ResponseStatus(HttpStatus.PAYMENT_REQUIRED)
+  Assumes: StandardOrderService is annotated @Primary (line 6) and PremiumOrderService only exists under @Profile("premium"); so StandardOrderService is the bean injected into OrderController whether or not that profile is active.
+  Assumes: The exception is thrown only when request.quantity() > 50 (line 12).
+[Traced by agent] outcome:POST /api/orders:exception:CreditLimitException:402

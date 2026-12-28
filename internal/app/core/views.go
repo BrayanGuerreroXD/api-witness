@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // agentPrefix starts the created_by of a scenario written by an agent.

@@ -3,7 +3,7 @@ package contract
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // OperationCounts says how many operations each side has.

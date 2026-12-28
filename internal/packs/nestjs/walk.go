@@ -1,12 +1,13 @@
 package nestjs
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // walk follows what one operation runs.
@@ -14,8 +15,11 @@ type walk struct {
 	a         *analysis
 	operation string
 	thrown    []thrown
-	visited   map[string]bool
-	read      int // bodies read
+	// visited holds the depth each body was last read at: it is read again when
+	// reached from a shallower caller, which sees further below it.
+	visited map[string]int
+	cut     map[string]cut // bodies the depth limit stopped at
+	read    int            // bodies read
 }
 
 // frame is the function being read.
@@ -30,7 +34,7 @@ type frame struct {
 }
 
 func (a *analysis) newWalk(operation string) *walk {
-	return &walk{a: a, operation: operation, visited: map[string]bool{}}
+	return &walk{a: a, operation: operation, visited: map[string]int{}, cut: map[string]cut{}}
 }
 
 func (w *walk) method(m member, self *class, depth int, swallowed bool, call knowledge.SourceRef) {
@@ -45,16 +49,25 @@ func (w *walk) body(body syntax.Node, f frame) {
 	if f.swallowed {
 		key += " caught"
 	}
-	if body.IsZero() || f.depth > maxDepth || w.visited[key] {
+	if body.IsZero() {
 		return
 	}
-	w.visited[key] = true
-	if w.read >= maxBodiesPerOperation || w.a.calls >= maxCalls {
-		w.a.limited("calls", limitedCalls, w.operation,
-			w.a.ref(f.file, body, f.symbol))
+	if f.depth > maxDepth {
+		w.cut[key] = cut{f.symbol, w.a.ref(f.file, body, f.symbol)}
 		return
 	}
-	w.read++
+	before, again := w.visited[key]
+	if again && before <= f.depth {
+		return
+	}
+	w.visited[key] = f.depth
+	if !again {
+		if w.read >= maxBodiesPerOperation || w.a.calls >= maxCalls {
+			w.a.limited("calls", limitedCalls, w.operation, w.a.ref(f.file, body, f.symbol))
+			return
+		}
+		w.read++
+	}
 	read := w.a.readBody(f.file, body)
 	f.locals = read.locals
 	for _, s := range read.sites {
@@ -183,9 +196,12 @@ func (w *walk) creation(n syntax.Node, f frame) {
 	if p := n.Parent(); p.Kind() == "throw_statement" {
 		site = p
 	}
-	w.thrown = append(w.thrown, thrown{
-		name: exported, class: c, args: arguments(n), file: f.file, ref: a.ref(f.file, site, f.symbol), call: f.call,
-	})
+	ref := a.ref(f.file, site, f.symbol)
+	// A body read twice throws the same again.
+	if slices.ContainsFunc(w.thrown, func(t thrown) bool { return t.ref == ref && t.name == exported }) {
+		return
+	}
+	w.thrown = append(w.thrown, thrown{name: exported, class: c, args: arguments(n), file: f.file, ref: ref, call: f.call})
 }
 
 func (w *walk) invocation(n syntax.Node, f frame) {
@@ -241,4 +257,20 @@ func (w *walk) function(name string, f frame, ref knowledge.SourceRef) {
 		n = v
 	}
 	w.body(n.Field("body"), frame{file: s.File, symbol: s.Name, depth: f.depth + 1, swallowed: f.swallowed, call: ref})
+}
+
+// cut is a body that was not read because it lies too deep.
+type cut struct {
+	symbol string
+	at     knowledge.SourceRef
+}
+
+// finish reports the bodies that were never read because of the depth limit.
+func (w *walk) finish() {
+	for _, key := range slices.Sorted(maps.Keys(w.cut)) {
+		if _, read := w.visited[key]; !read {
+			w.a.limited(w.cut[key].symbol, "Calls go deeper than the limit and are not followed further.",
+				w.operation, w.cut[key].at)
+		}
+	}
 }

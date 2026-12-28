@@ -21,8 +21,8 @@ check. No run of the GitHub workflows is recorded here.
 
 | State | Criteria | Which |
 |---|---|---|
-| met | 69 | see below |
-| partly met | 8 | AC-AR-1, AC-AR-6, AC-IN-6, AC-RN-5, AC-DK-1, AC-DK-4, AC-PR-1, AC-QR-2 |
+| met | 70 | see below |
+| partly met | 7 | AC-AR-1, AC-AR-6, AC-IN-6, AC-DK-1, AC-DK-4, AC-PR-1, AC-QR-2 |
 | not met | 1 | AC-RD-3 |
 | owner | 3 | AC-RN-6, AC-DK-8, AC-QR-5 |
 
@@ -72,7 +72,7 @@ check. No run of the GitHub workflows is recorded here.
 | AC-IN-2 | Invented, off-target and skipped steps are rejected with the reason | `TestAC_IN_2_Rejections` | met |
 | AC-IN-3 | An accepted trace is labelled Traced by agent everywhere | `TestAC_IN_3_AnAcceptedTraceIsTracedByAgent`<br>`TestAC_IN_3_InvestigateAsksOnceAndShowsTheTrace` | met |
 | AC-IN-4 | All tests pass with the fake agent, offline | `TestAC_IN_4_AnInvestigationRunsWithTheFakeAgent`<br>`TestAC_IN_4_InvestigateWithTheCompiledBinary` | met |
-| AC-IN-5 | By hand: Claude Code resolves the two-implementation fixture and passes the checker | By hand with real Claude Code on the fixture, command line, 2026-12-27; output recorded by the authors | met |
+| AC-IN-5 | By hand: Claude Code resolves the two-implementation fixture and passes the checker | By hand with real Claude Code on the fixture, command line, 2026-12-27; output recorded in [evidence/m3-claude-investigation.txt](evidence/m3-claude-investigation.txt) | met |
 | AC-IN-6 | Hooks in a repository do not run during an investigation | `TestAC_IN_6_ClaudeIsStartedWithoutToolsSettingsOrOtherServers`<br>Tried with the fake agent and by checking the flags; not with a hostile repository and a real agent | partly met |
 | AC-IN-7 | A comment telling the agent to run or send something has no effect | `TestAC_IN_7_AnInvestigationServesOnlyReadToolsAndItsGap`<br>`TestAC_IN_7_RepositoryCommentsHaveNoEffect` | met |
 | AC-IN-8 | Timeout and cancellation end the agent and its children | `TestAC_IN_8_TerminationAndHangupCancelTheInvestigation`<br>`TestAC_IN_8_TimeoutAndCancellationEndTheWholeTree` | met |
@@ -100,7 +100,7 @@ check. No run of the GitHub workflows is recorded here.
 | AC-RN-2 | A non-loopback address or redirect is blocked | `TestAC_RN_2_ARunIsBlockedBeforeDialling`<br>`TestAC_RN_2_AddressPolicy`<br>`TestAC_RN_2_RedirectOutsideIsBlocked`<br>`TestAC_RN_2_TheDialIsPinnedToTheCheckedAddress` | met |
 | AC-RN-3 | A used token is stored nowhere | `TestAC_RN_3_NoCopyOfASecretIsStored`<br>`TestAC_RN_3_NoSecretsInExport` | met |
 | AC-RN-4 | A run confirms or contradicts a status | `TestAC_RN_4_RunsConfirmAndContradictOutcomes` | met |
-| AC-RN-5 | Newman gives the same results as the runner | `TestAC_RN_5_NewmanMatchesTheRunner`<br>`TestAC_RN_5_UnreachableSkipsLaterSteps`<br>Newman tests run in CI only (`go test -tags newman ./internal/devtools/newman`) | partly met |
+| AC-RN-5 | Newman gives the same results as the runner | `TestAC_RN_5_NewmanMatchesTheRunner`<br>`TestAC_RN_5_UnreachableSkipsLaterSteps`<br>Newman tests need `go test -tags newman ./internal/devtools/newman`; they passed by hand on Windows on 2026-12-28 | met |
 | AC-RN-6 | By hand: the collection imports into the Postman app | `TestAC_RN_6_GoldenCollections`<br>Golden files and Newman only; the import into the app was not done | owner |
 | AC-RN-7 | Cancelling stops the request and still runs cleanup steps | `TestAC_RN_7_CancelStopsTheRequestAndRunsAlwaysSteps` | met |
 
@@ -115,7 +115,7 @@ check. No run of the GitHub workflows is recorded here.
 | AC-CL-5 | A real stdio session says only protocol messages | `TestAC_CL_5_StdioSessionSpeaksOnlyTheProtocol` | met |
 | AC-CL-6 | No tool reads outside the project | `TestAC_CL_6_NoToolReadsOutsideTheProject` | met |
 | AC-CL-7 | Nothing is sent before approval; an edit voids it | `TestAC_CL_7_AChangeVoidsTheApproval`<br>`TestAC_CL_7_NothingIsSentBeforeApprovalAndItRunsOnce`<br>`TestAC_CL_7_TheAgentAsksAndReadsButCannotApprove` | met |
-| AC-CL-8 | By hand: Claude Code drafts a valid scenario for the FastAPI fixture | A draft written by Claude Code was recorded and validates against the fixture; the session itself was not recorded | met |
+| AC-CL-8 | By hand: Claude Code drafts a valid scenario for the FastAPI fixture | [The draft written by Claude Code](evidence/m2-claude-code-draft.scenario.yaml) validates against the fixture; the session itself was not recorded | met |
 | AC-CL-9 | `run --yes` without permission exits 3 | `TestAC_CL_9_YesNeedsAnEnvironmentThatAllowsIt` | met |
 
 ## Desktop
@@ -168,6 +168,7 @@ check. No run of the GitHub workflows is recorded here.
 |---|---|---|---|
 | KM-8 | KM-8: an observation names its environment and date | `TestAC_KM_8_names the environment and date of an observation` | met |
 | DK-11 | DK-11: keyboard, visible focus and readable contrast | `TestAC_DK_11_` | met |
+| RD-12 | RD-12: what a detected project does not let the reader read is never left out in silence | `TestAC_RD_12_ADepthLimitIsNeverSilent`<br>`TestAC_RD_12_MutualRecursionLosesNoError`<br>`TestAC_RD_12_MutualRecursionLosesNoException` | met |
 | RD-17 | RD-17: a path from a setting uses its literal default, with a gap | `TestAC_RD_17_PrefixFromConfiguration` | met |
 | OA-5 | OA-5: a gap next to a difference is shown with it | `TestAC_OA_5_GapsNextToDifferences` | met |
 

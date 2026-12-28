@@ -3,7 +3,7 @@ package scenario
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // FactSource is what validation needs to know about an API.

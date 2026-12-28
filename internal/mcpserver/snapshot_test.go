@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 var update = flag.Bool("update", false, "rewrite the tool snapshot")

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 func TestEachEnvironmentKeepsItsLatestObservation(t *testing.T) {

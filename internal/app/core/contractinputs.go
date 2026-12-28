@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
 )
 
 // inputsKey is the meta key of the contract files an analysis read, with their

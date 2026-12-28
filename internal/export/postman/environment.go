@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
 )
 
 // Names of the environment variables. The "aw." prefix keeps them apart from

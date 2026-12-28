@@ -18,11 +18,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/export/postman"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
-	"github.com/brayanguerrero/apiwitness/internal/testapi"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/export/postman"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/testapi"
 )
 
 const token = "test-token"

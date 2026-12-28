@@ -3,11 +3,10 @@ package express
 import (
 	"fmt"
 	"maps"
-	"math"
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 const maxCallDepth = 8
@@ -331,61 +330,4 @@ func (w *walker) never(f frame, condition node) bool {
 		}
 	}
 	return false
-}
-
-// enter reads a called function once per operation, within the budget. Its
-// errors are raised again wherever it is called.
-func (w *walker) enter(f frame, call node, inner frame, body node) {
-	r := w.r
-	bindings := make([]string, 0, len(inner.roles)+len(inner.env))
-	for name, role := range inner.roles {
-		bindings = append(bindings, name+"="+role)
-	}
-	for name, v := range inner.env {
-		bindings = append(bindings, fmt.Sprint(name, ":", v.kind, v.text, v.node.Range().StartByte))
-	}
-	slices.Sort(bindings)
-	key := fmt.Sprint(inner.f.path, body.Range().StartByte, bindings, len(f.caught) > 0)
-	if raised, ok := r.walked[key]; ok {
-		r.raise(f.sink, raised...)
-		return
-	}
-	if r.followed >= maxFollowed || inner.depth > maxCallDepth {
-		r.a.gap(knowledge.GapLimitReached, inner.symbol, "This call was not followed: the limit of calls was reached.",
-			r.op.id, r.a.line(f.f, call, f.symbol))
-		return
-	}
-	r.followed++
-	var raised []thrown
-	sink := inner.sink
-	inner.sink = &raised
-	outer := r.cut
-	r.cut = math.MaxInt
-	w.visit(inner, body)
-	// What was cut short by a recursion into a caller is not the whole answer
-	// of this function: it is read again where it is called from elsewhere.
-	if own := len(inner.stack) - 1; r.cut >= own {
-		r.walked[key] = raised
-		r.cut = outer
-	} else {
-		r.cut = min(outer, r.cut)
-	}
-	r.raise(sink, raised...)
-}
-
-// raise adds errors to those that leave a function, without repeating one.
-func (r *run) raise(sink *[]thrown, errors ...thrown) {
-	for _, t := range errors {
-		same := func(have thrown) bool {
-			return have.name == t.name && have.status == t.status && have.ref == t.ref && have.forwarded == t.forwarded
-		}
-		if slices.ContainsFunc(*sink, same) {
-			continue
-		}
-		if len(*sink) >= maxErrors {
-			r.a.gap(knowledge.GapLimitReached, t.name, "Errors were not followed: the limit of errors was reached.", r.op.id, t.ref)
-			return
-		}
-		*sink = append(*sink, t)
-	}
 }

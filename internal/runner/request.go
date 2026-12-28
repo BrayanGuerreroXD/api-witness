@@ -13,8 +13,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/redact"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/redact"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 const (

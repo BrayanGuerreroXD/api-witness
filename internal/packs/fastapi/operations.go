@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // operation emits every fact of one operation.
@@ -62,6 +62,7 @@ func (a *analysis) operation(r *route, routers []*router) {
 	}
 	a.authFacts(operation, sig.auth)
 	raised = append(raised, a.follow(r.handler, 0).raised...)
+	a.reportCuts()
 	for _, x := range raised {
 		a.raisedOutcome(operation, x, table)
 	}

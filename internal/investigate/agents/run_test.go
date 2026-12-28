@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
 
 func TestAC_IN_8_TimeoutAndCancellationEndTheWholeTree(t *testing.T) {

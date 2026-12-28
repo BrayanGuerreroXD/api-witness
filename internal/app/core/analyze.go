@@ -5,11 +5,11 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/store"
-	"github.com/brayanguerrero/apiwitness/internal/version"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/version"
 )
 
 // analysisKey is the meta key that says what the stored results were made of.

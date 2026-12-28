@@ -1,4 +1,4 @@
-module github.com/brayanguerrero/apiwitness/tools
+module github.com/BrayanGuerreroXD/api-witness/tools
 
 go 1.27.0
 

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
 )
 
 // factCache keeps the facts and gaps of one open database. Every write of them

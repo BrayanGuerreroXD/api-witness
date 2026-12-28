@@ -19,7 +19,7 @@ import * as app$0 from "../../internal/app/models.js";
  * the call in the interface cancels ctx.
  */
 export function Analyze(operationID: string, req: app$0.AnalyzeRequest): $CancellablePromise<app$0.ProjectView> {
-    return $Call.ByID(2775965450, operationID, req).then(($result: any) => {
+    return $Call.ByID(1761216145, operationID, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -28,21 +28,21 @@ export function Analyze(operationID: string, req: app$0.AnalyzeRequest): $Cancel
  * ChooseFolder opens the native folder picker.
  */
 export function ChooseFolder(): $CancellablePromise<string> {
-    return $Call.ByID(3072939759);
+    return $Call.ByID(3794726970);
 }
 
 /**
  * DeleteProject removes the data of a project.
  */
 export function DeleteProject(req: app$0.DeleteProjectRequest): $CancellablePromise<void> {
-    return $Call.ByID(56079214, req);
+    return $Call.ByID(3586643705, req);
 }
 
 /**
  * GetProject returns the overview of a project.
  */
 export function GetProject(req: app$0.ProjectRequest): $CancellablePromise<app$0.ProjectView> {
-    return $Call.ByID(2558354263, req).then(($result: any) => {
+    return $Call.ByID(1311958458, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -51,7 +51,7 @@ export function GetProject(req: app$0.ProjectRequest): $CancellablePromise<app$0
  * ListProjects returns the registered projects.
  */
 export function ListProjects(req: app$0.PageRequest): $CancellablePromise<app$0.Page<app$0.ProjectSummary>> {
-    return $Call.ByID(211225996, req).then(($result: any) => {
+    return $Call.ByID(1709171917, req).then(($result: any) => {
         return $$createType2($result);
     });
 }
@@ -60,7 +60,7 @@ export function ListProjects(req: app$0.PageRequest): $CancellablePromise<app$0.
  * ResolveProject returns the project that contains a folder.
  */
 export function ResolveProject(req: app$0.ResolveProjectRequest): $CancellablePromise<app$0.ProjectSummary> {
-    return $Call.ByID(205385931, req).then(($result: any) => {
+    return $Call.ByID(3694807066, req).then(($result: any) => {
         return $$createType1($result);
     });
 }

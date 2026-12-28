@@ -3,7 +3,7 @@ package core
 import (
 	"strconv"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // The page sizes of lists (CL-7).

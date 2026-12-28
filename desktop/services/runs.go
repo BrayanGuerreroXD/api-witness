@@ -3,7 +3,7 @@ package services
 import (
 	"context"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // RunProgressEvent is the event that carries the progress of a run.
