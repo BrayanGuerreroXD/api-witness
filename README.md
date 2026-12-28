@@ -6,8 +6,8 @@ comes from, and what is still unknown. It is planned as a command line tool, an
 MCP server and a desktop app.
 
 **Status: early development.** The command line works for Spring and FastAPI
-projects. The
-MCP server, the desktop features and other frameworks are not there yet.
+projects. The MCP server, the desktop features and other frameworks are not
+there yet.
 
 ## Build
 
