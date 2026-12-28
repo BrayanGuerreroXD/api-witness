@@ -5,8 +5,8 @@ scenarios backed by evidence: what each endpoint expects, where in the code that
 comes from, and what is still unknown. It is planned as a command line tool, an
 MCP server and a desktop app.
 
-**Status: early development.** The command line works for Spring projects. The
-MCP server, the desktop features and other frameworks are not there yet.
+**Status: early development.** The command line and the MCP server work for
+Spring projects. The desktop features and other frameworks are not there yet.
 
 ## Build
 
@@ -104,6 +104,45 @@ Scenarios are YAML files (`schemas/scenario.v1.json`). The folder is, in this
 order: `--scenarios-dir`, `APIWITNESS_SCENARIOS_DIR`, the project setting, and
 the default under your user folder. Configuration and data are under `%APPDATA%`
 and `%LOCALAPPDATA%`; `APIWITNESS_HOME` moves all of it under one folder.
+
+## Coding agents (MCP)
+
+`apiwitness mcp --project <id or path>` serves one analysed project over the
+Model Context Protocol on stdio. In Claude Code:
+
+```sh
+claude mcp add apiwitness -- apiwitness mcp --project users
+```
+
+Other MCP clients need the same command and arguments.
+
+An agent can read operations, facts, gaps, scenarios and bounded, masked source
+excerpts; validate a scenario and save it as a draft; ask for a run; read its
+result; and export approved scenarios to Postman. It cannot approve anything,
+and it cannot name another project.
+
+```sh
+apiwitness drafts list
+apiwitness drafts approve create-user      # read it first, then confirm
+apiwitness approvals list
+apiwitness approvals approve request-abc   # shows the requests; type the code
+apiwitness approvals reject request-abc
+```
+
+A run request sends nothing until a person approves it on an interactive
+terminal by typing the code shown there; the code cannot be piped or passed as a
+flag. A request lasts 15 minutes, covers one run of one scenario in one
+environment, and is void if either changes. A scenario written by an agent needs
+approval before a run can be requested, and again after any edit.
+
+### What approvals protect, and what they do not
+
+**Approvals protect the MCP route only.** An agent that has its own shell can
+call your API, or run `apiwitness run` against an environment with
+`--allow-unattended`, without asking. It can also edit files, including
+scenarios and the ApiWitness data folder. The address policy still applies to
+every run ApiWitness makes. Give an agent that has a shell only what you would
+let it do without approvals.
 
 ## Spring support
 

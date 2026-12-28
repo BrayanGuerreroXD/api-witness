@@ -124,6 +124,7 @@ func newTree(opts Options) (*cobra.Command, *session) {
 		s.analyzeCommand(), s.opsCommand(), s.showCommand(), s.gapsCommand(),
 		s.scenarioCommand(), s.runCommand(), s.exportCommand(),
 		s.configCommand(), s.envCommand(), s.doctorCommand(),
+		s.mcpCommand(), s.draftsCommand(), s.approvalsCommand(),
 	)
 	return root, s
 }
