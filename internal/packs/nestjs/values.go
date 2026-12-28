@@ -113,14 +113,21 @@ func (a *analysis) memberText(file string, n syntax.Node, locals map[string]synt
 
 // settingCall reads "config.get('X', 'default')".
 func (a *analysis) settingCall(file string, n syntax.Node, locals map[string]syntax.Node, depth int) value {
-	method := n.Field("function").Field("property").Text()
+	fn := callee(n)
+	method := fn.Field("property").Text()
 	args := arguments(n)
-	if (method != "get" && method != "getOrThrow") || len(args) == 0 {
+	if (method != "get" && method != "getOrThrow") || len(args) == 0 ||
+		!strings.Contains(strings.ToLower(fn.Field("object").Text()), "config") {
 		return value{}
 	}
 	key := a.text(file, args[0], locals, depth+1)
 	if !key.known {
 		return value{}
+	}
+	if v, found := a.configured(key.text, depth); found && (v.known || len(args) < 2 || args[1].Kind() == "object") {
+		return v
+	} else if found && v.setting != "" {
+		key.text = v.setting
 	}
 	out := value{setting: key.text}
 	if len(args) > 1 && args[1].Kind() != "object" {

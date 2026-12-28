@@ -27,6 +27,9 @@ type analysis struct {
 	conflicts []*conflict
 	apps      []*application
 
+	configs        []configSource
+	schemaDefaults map[string]configSource // by key
+
 	facts   []knowledge.Fact
 	seen    map[string]bool // ids of derived facts and names of schemas
 	gaps    map[gapKey]*knowledge.Gap
@@ -43,6 +46,7 @@ func newAnalysis(idx *reader.Index, rules []packs.Rule, fws []knowledge.Framewor
 		idx: idx, rules: rules, frameworks: fws,
 		classes: map[string]*class{}, names: map[string][]string{}, claimed: map[string]int{},
 		seen: map[string]bool{}, gaps: map[gapKey]*knowledge.Gap{},
+		schemaDefaults: map[string]configSource{},
 	}
 }
 
@@ -102,6 +106,12 @@ func (a *analysis) gap(reason knowledge.GapReason, symbol, message, operation st
 		g = &knowledge.Gap{Reason: reason, Symbol: symbol, Message: message, Source: source, Candidates: candidates}
 		a.gaps[key] = g
 		a.gapKeys = append(a.gapKeys, key)
+	} else if symbol == "conditional registration" {
+		for _, c := range candidates {
+			if !slices.Contains(g.Candidates, c) {
+				g.Candidates = append(g.Candidates, c)
+			}
+		}
 	}
 	if operation != "" && !slices.Contains(g.Blocks, operation) {
 		g.Blocks = append(g.Blocks, operation)
@@ -113,11 +123,42 @@ func (a *analysis) unsupported(symbol, message, operation string, source knowled
 	a.gap(knowledge.GapUnsupportedSyntax, symbol, message, operation, source)
 }
 
-// gapList returns the gaps; one that affects a single operation names it.
+// gapList returns the gaps, one for each cause: the places of a cause found
+// in several files become its candidates. A gap that affects a single operation
+// names it.
 func (a *analysis) gapList() []knowledge.Gap {
-	out := make([]knowledge.Gap, 0, len(a.gapKeys))
+	type cause struct {
+		reason          knowledge.GapReason
+		symbol, message string
+	}
+	var order []cause
+	merged := map[cause]*knowledge.Gap{}
+	places := map[cause][]knowledge.SourceRef{}
 	for _, k := range a.gapKeys {
-		g := *a.gaps[k]
+		g := a.gaps[k]
+		key := cause{g.Reason, g.Symbol, g.Message}
+		have, ok := merged[key]
+		if !ok {
+			copied := *g
+			merged[key], have = &copied, &copied
+			order = append(order, key)
+		} else {
+			for _, op := range g.Blocks {
+				if !slices.Contains(have.Blocks, op) {
+					have.Blocks = append(have.Blocks, op)
+				}
+			}
+		}
+		places[key] = append(places[key], g.Source)
+	}
+	out := make([]knowledge.Gap, 0, len(order))
+	for _, key := range order {
+		g := *merged[key]
+		if at := places[key]; len(at) > 1 && len(g.Candidates) == 0 {
+			slices.SortFunc(at, compareRefs)
+			g.Source, g.Candidates = at[0], at
+		}
+		slices.Sort(g.Blocks)
 		if len(g.Blocks) == 1 {
 			g.Operation = g.Blocks[0]
 		}
