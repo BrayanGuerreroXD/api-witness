@@ -78,10 +78,14 @@ func (a *analysis) typeOf(scope *class, n syntax.Node, env map[string]*rtype, de
 		if len(parts) == 0 {
 			return scalar("unknown")
 		}
+		t, dimensions := a.typeOf(scope, parts[0], env, depth+1), strings.Count(n.Field("dimensions").Text(), "[")
 		if parts[0].Text() == "byte" {
-			return scalar("binary")
+			t, dimensions = scalar("binary"), dimensions-1
 		}
-		return &rtype{kind: knowledge.TypeArray, elem: a.typeOf(scope, parts[0], env, depth+1)}
+		for range min(dimensions, maxTypeDepth) {
+			t = &rtype{kind: knowledge.TypeArray, elem: t}
+		}
+		return t
 	case "annotated_type", "wildcard":
 		parts := n.NamedChildren()
 		if len(parts) == 0 || strings.Contains(n.Text(), " super ") {
@@ -177,13 +181,22 @@ func (a *analysis) schemaName(t *rtype) string {
 	}
 	args := make([]string, len(t.args))
 	for i, arg := range t.args {
-		if arg.kind == knowledge.TypeRef || arg.kind == typeEnum {
-			args[i] = a.schemaName(arg)
-		} else {
-			args[i] = a.neutral(arg)
-		}
+		args[i] = a.argumentName(arg)
 	}
 	return name + "<" + strings.Join(args, ",") + ">"
+}
+
+// argumentName names a type inside the name of a schema, where references are
+// written by their schema name alone.
+func (a *analysis) argumentName(t *rtype) string {
+	switch t.kind {
+	case knowledge.TypeArray, knowledge.TypeMap:
+		return t.kind + "<" + a.argumentName(t.elem) + ">"
+	case knowledge.TypeRef, typeEnum:
+		return a.schemaName(t)
+	default:
+		return a.neutral(t)
+	}
 }
 
 // schemaOf is the schema name of a reference, "" otherwise.
