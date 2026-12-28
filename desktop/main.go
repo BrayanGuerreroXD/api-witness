@@ -82,11 +82,13 @@ func run() (err error) {
 
 	frame := window.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "ApiWitness",
-		Width:     1280,
-		Height:    800,
-		MinWidth:  1024,
-		MinHeight: 700,
-		URL:       "/",
+		Width:     1200,
+		Height:    660,
+		MinWidth:  800,
+		MinHeight: 480,
+		// Maximised fits any screen and scaling; a fixed size would not (DK-15).
+		StartState: application.WindowStateMaximised,
+		URL:        "/",
 	})
 	// The interface asks before unsaved changes are lost.
 	frame.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
