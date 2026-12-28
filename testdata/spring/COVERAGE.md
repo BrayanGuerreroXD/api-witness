@@ -13,6 +13,8 @@ that exercise it. Paths are relative to the fixture root.
 | Path, query, header and body parameters | users-mvc `web/UserController.java`; orders-webflux `api/OrderController.java` |
 | `Mono<T>`, `Flux<T>`, `ResponseEntity<T>` unwrapped | orders-webflux `api/OrderController.java`; ambiguous `OrderController.java` |
 | Classes, records, enums, nested and generic DTOs | users-mvc `web/dto/`, `domain/Role.java`; edge-cases `model/` (Lombok `@Data`) |
+| Generic response envelopes around lists, maps, arrays and wildcards | envelope `MenuController.java` |
+| Test sources and test classes are not part of the API, nor implementations of it | test-code `src/test/`, `src/integrationTest/`, `SmokeTest.java` |
 | Bean Validation, nested `@Valid` | users-mvc `web/dto/CreateUserRequest.java`, `AddressRequest.java`; ambiguous `CreateOrderRequest.java` |
 | `ResponseEntity` status | orders-webflux `api/OrderController.java`; ambiguous `OrderController.java`, `ApiErrors.java` |
 | `@ResponseStatus` (method and exception class) | users-mvc `web/UserController.java`; ambiguous `OrderNotFoundException.java`; orders-webflux `service/OrderLockedException.java` |
