@@ -48,6 +48,7 @@ func (c *comparison) operations() {
 			continue
 		}
 		used[key] = true
+		c.shared = append(c.shared, operationPair{code: operationID(code), contract: operationID(other)})
 		c.operation(code, other)
 	}
 	for _, key := range slices.Sorted(maps.Keys(declared)) {

@@ -35,6 +35,11 @@ type Report struct {
 	OnlyInContract []Entry      `json:"only_in_contract"`
 	Different      []Difference `json:"different"`
 	Matched        []Match      `json:"matched"`
+	// Operations counts the operations; the lists above hold facts.
+	Operations OperationCounts `json:"operations"`
+	// Hint is set when few operations match and most would under another
+	// base path. Nothing is changed by it.
+	Hint *BasePathHint `json:"base_path_hint,omitempty"`
 	// Gaps are those that name no operation, which may explain any of the
 	// statements only the contract makes.
 	Gaps []knowledge.Gap `json:"gaps,omitempty"`
@@ -54,6 +59,8 @@ func Compare(code, contract []knowledge.Fact, gaps []knowledge.Gap) Report {
 	c.auth()
 	r := c.sorted()
 	r.Gaps = loose(gaps, r)
+	r.Operations = c.count(r)
+	r.Hint = c.hint(r.Operations.Both)
 	return r
 }
 
@@ -63,7 +70,11 @@ type comparison struct {
 	report         Report
 	queue          []schemaPair
 	listed         map[string]bool
+	shared         []operationPair // the operations of both sides
 }
+
+// operationPair names one operation as each side does.
+type operationPair struct{ code, contract string }
 
 // facts is one side, indexed for matching.
 type facts struct {
@@ -99,20 +110,31 @@ func index(all []knowledge.Fact) facts {
 func ruleKey(operation, subject string) string { return operation + "\x00" + subject }
 
 // auth compares the security of the application, which code readers do not
-// attach to routes, with what the contract requires of its operations.
+// attach to routes, with what the contract requires of the operations both
+// sides have. An operation of one side only is counted once, as an operation.
 func (c *comparison) auth() {
-	if len(c.contract.auths) == 0 {
-		for _, f := range c.code.auths {
-			c.onlyCode(f)
-		}
-		return
-	}
+	declared := map[string]knowledge.Fact{}
 	for _, f := range c.contract.auths {
+		declared[f.Operation] = f
+	}
+	required := false
+	for _, pair := range c.shared {
+		f, ok := declared[pair.contract]
+		if !ok {
+			continue
+		}
+		required = true
+		f = realign(f, pair.code, f.Subject)
 		if len(c.code.auths) == 0 {
 			c.onlyContract(f)
 			continue
 		}
 		c.report.Matched = append(c.report.Matched, Match{Code: c.code.auths[0], Contract: f})
+	}
+	if !required && len(c.shared) > 0 {
+		for _, f := range c.code.auths {
+			c.onlyCode(f)
+		}
 	}
 }
 
