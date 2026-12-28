@@ -22,7 +22,13 @@ export function createFakeAgents(
   });
   return {
     listAgents: async () => [
-      { name: "claude", installed: true, version: "2.1.353", tested: true },
+      {
+        name: "claude",
+        installed: true,
+        version: "2.1.353",
+        tested: true,
+        billing: "uses your Claude subscription",
+      },
       {
         name: "opencode",
         installed: true,

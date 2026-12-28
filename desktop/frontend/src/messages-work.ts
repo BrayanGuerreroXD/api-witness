@@ -158,6 +158,11 @@ export const workMessages = {
     deleteHistory: "Delete history",
     deleteHistoryConfirm: "Every stored run of this project is deleted. This cannot be undone.",
     agents: "Agents",
+    billing: "Agent billing",
+    billingChoices: { subscription: "Subscription only", any: "Also billing by API use" },
+    billingHint:
+      "With subscription only, an agent is not launched when it would be billed by API use or when " +
+      "that cannot be told. Changing this asks for your consent again.",
     installed: "Installed",
     notInstalled: "Not installed",
     editor: "Editor command",

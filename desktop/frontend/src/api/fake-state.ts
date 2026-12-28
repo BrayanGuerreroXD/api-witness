@@ -45,6 +45,7 @@ export function createFakeState(workspace: Workspace, stepMs: number): FakeState
       history_max_runs: 50,
       history_max_days: 30,
       agent_timeout_seconds: 300,
+      agent_billing: "subscription",
       editor: "",
       theme: "system",
     },

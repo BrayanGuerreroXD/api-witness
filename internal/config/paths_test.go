@@ -23,13 +23,13 @@ func TestDefaultPathsWithHomeOverride(t *testing.T) {
 
 func TestDefaultPathsFromEnvironment(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv(HomeEnv, "")
-	t.Setenv("APPDATA", filepath.Join(root, "roaming"))
-	t.Setenv("LOCALAPPDATA", filepath.Join(root, "local"))
-	t.Setenv("USERPROFILE", filepath.Join(root, "user"))
-	t.Setenv("HOME", filepath.Join(root, "user"))
+	env := map[string]string{
+		"APPDATA":      filepath.Join(root, "roaming"),
+		"LOCALAPPDATA": filepath.Join(root, "local"),
+	}
+	userHome := func() (string, error) { return filepath.Join(root, "user"), nil }
 
-	got, err := DefaultPaths()
+	got, err := defaultPaths("windows", func(name string) string { return env[name] }, userHome)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,6 +53,38 @@ func TestDefaultPathsFromEnvironment(t *testing.T) {
 	}
 	if want := filepath.Join(want.UserRoot, "Orders", "exports"); got.DefaultExportsDir("Orders") != want {
 		t.Errorf("DefaultExportsDir = %q, want %q", got.DefaultExportsDir("Orders"), want)
+	}
+}
+
+func TestDefaultPathsOutsideWindows(t *testing.T) {
+	home := t.TempDir()
+	xdg := t.TempDir()
+	support := filepath.Join(home, "Library", "Application Support", "ApiWitness")
+	dotConfig := filepath.Join(home, ".config", "apiwitness", "config.yaml")
+	share := filepath.Join(home, ".local", "share", "apiwitness")
+
+	tests := []struct {
+		name, goos    string
+		env           map[string]string
+		config, store string
+	}{
+		{"linux defaults", "linux", nil, dotConfig, share},
+		{"linux XDG", "linux", map[string]string{"XDG_CONFIG_HOME": xdg, "XDG_DATA_HOME": xdg},
+			filepath.Join(xdg, "apiwitness", "config.yaml"), filepath.Join(xdg, "apiwitness")},
+		{"relative XDG is ignored", "linux", map[string]string{"XDG_CONFIG_HOME": "c", "XDG_DATA_HOME": "d"},
+			dotConfig, share},
+		{"macOS", "darwin", map[string]string{"XDG_CONFIG_HOME": xdg},
+			filepath.Join(support, "config.yaml"), support},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := defaultPaths(tt.goos, func(name string) string { return tt.env[name] },
+				func() (string, error) { return home, nil })
+			want := Paths{ConfigFile: tt.config, DataDir: tt.store, UserRoot: filepath.Join(home, "ApiWitness")}
+			if err != nil || got != want {
+				t.Errorf("got %+v, %v; want %+v", got, err, want)
+			}
+		})
 	}
 }
 

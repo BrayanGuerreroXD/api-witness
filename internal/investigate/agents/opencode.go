@@ -27,11 +27,11 @@ type OpenCode struct {
 func (OpenCode) Name() string { return "opencode" }
 
 // Notice says what running OpenCode means.
-func (OpenCode) Notice() string {
+func (OpenCode) Notice(Bill) string {
 	return "ApiWitness starts your installed OpenCode with your credentials and without your global " +
 		"configuration. Excerpts of the code of this project, with common secret formats masked (best " +
 		"effort), and the facts about it are sent to the model provider OpenCode selects, under your " +
-		"agreement with them. It may cost money. OpenCode keeps the session in its own database."
+		"agreement with them. A run is billed by API use and may cost money. OpenCode keeps the session in its own database."
 }
 
 // Detect finds OpenCode. No version was tried with a model, so none counts as

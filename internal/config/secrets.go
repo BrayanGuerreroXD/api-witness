@@ -10,8 +10,9 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-// KeyringService is the name ApiWitness secrets are stored under in the
-// Windows Credential Manager.
+// KeyringService is the name ApiWitness secrets are stored under in the keyring
+// of the system: Windows Credential Manager, the macOS keychain or a Secret
+// Service on Linux.
 const KeyringService = "ApiWitness"
 
 // ErrSecretNotFound says that a secret reference points at nothing.
@@ -95,6 +96,8 @@ func (SystemKeyring) Delete(name string) error {
 func keyringError(action, name string, err error) error {
 	if errors.Is(err, keyring.ErrNotFound) {
 		err = ErrSecretNotFound
+	} else {
+		err = fmt.Errorf("the keyring of the system is not available, or give env:NAME instead: %w", err)
 	}
 	return fmt.Errorf("%s keyring secret %q: %w", action, name, err)
 }

@@ -14,6 +14,10 @@ type AgentStatus struct {
 	Message   string `json:"message,omitempty"` // how to enable it
 	// MCPOnly says ApiWitness will not launch this agent; Message says why.
 	MCPOnly bool `json:"mcp_only,omitempty"`
+	// Billing says who pays for a run of an agent that can be launched.
+	Billing string `json:"billing,omitempty"`
+	// Blocked says why the billing setting forbids launching it.
+	Blocked string `json:"blocked,omitempty"`
 }
 
 // ConsentRequest names an agent for a project.
@@ -27,6 +31,10 @@ type ConsentView struct {
 	Agent    string `json:"agent"`
 	Accepted bool   `json:"accepted"`
 	Notice   string `json:"notice"`
+	// Billing says who pays for a run; empty when nothing can be launched.
+	Billing string `json:"billing,omitempty"`
+	// Blocked says why the billing setting forbids a run.
+	Blocked string `json:"blocked,omitempty"`
 }
 
 // InvestigateRequest sends one gap to an agent.
@@ -94,6 +102,7 @@ type SettingsView struct {
 	HistoryMaxRuns      int               `json:"history_max_runs"`
 	HistoryMaxDays      int               `json:"history_max_days"`
 	AgentTimeoutSeconds int               `json:"agent_timeout_seconds"`
+	AgentBilling        string            `json:"agent_billing"` // subscription or any
 	Editor              string            `json:"editor,omitempty"`
 	Theme               string            `json:"theme"` // system, light or dark
 }
@@ -106,6 +115,7 @@ type UpdateSettingsRequest struct {
 	HistoryMaxRuns      *int      `json:"history_max_runs,omitempty"`
 	HistoryMaxDays      *int      `json:"history_max_days,omitempty"`
 	AgentTimeoutSeconds *int      `json:"agent_timeout_seconds,omitempty"`
+	AgentBilling        *string   `json:"agent_billing,omitempty"`
 	Editor              *string   `json:"editor,omitempty"`
 	Theme               *string   `json:"theme,omitempty"`
 }

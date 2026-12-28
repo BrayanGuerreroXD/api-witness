@@ -47,6 +47,12 @@ func (s *Service) Investigate(ctx context.Context, req app.InvestigateRequest,
 	if err != nil {
 		return none, err
 	}
+	if consent.Blocked != "" {
+		return none, refusedByBilling(adapter.Name(), consent.Blocked)
+	}
+	if consent.Billing == "" { // there is no billing to tell for what cannot be launched
+		return none, unavailable(adapter.Name(), adapter.Detect(ctx).Message)
+	}
 	if !consent.Accepted {
 		return none, failure(app.CodeConsentRequired, "you have not accepted running "+adapter.Name()+" on this project",
 			"run apiwitness investigate on a terminal and accept the notice")
@@ -56,7 +62,11 @@ func (s *Service) Investigate(ctx context.Context, req app.InvestigateRequest,
 			progress(app.Progress{ID: view.ID, Stage: stage, Message: message})
 		}
 	}
-	return s.launch(ctx, p, gap, adapter, req.Model, view, report)
+	view, err = s.launch(ctx, p, gap, adapter, req.Model, view, report)
+	if consent.Billing == paidBySubscription && view.Usage != "" {
+		view.Usage += " (an estimate: your subscription is used)"
+	}
+	return view, err
 }
 
 // currentTrace returns an accepted trace of the gap whose citations still

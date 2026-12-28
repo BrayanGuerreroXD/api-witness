@@ -6,7 +6,7 @@ import { Field, Select, TextArea, TextInput } from "../../components/Field";
 import { ErrorState, Loading } from "../../components/States";
 import { messages } from "../../messages";
 import { useResource } from "../../state/useResource";
-import { agentNote } from "../InvestigateDialog";
+import { AgentBilling, agentNote } from "../InvestigateDialog";
 
 const m = messages.settings;
 
@@ -126,19 +126,33 @@ export function HistorySection({ client, projectId, settings, run }: Props) {
   );
 }
 
-/** Which agents are installed; setting them up comes later. */
-export function AgentsSection({ client }: { client: ApiClient }) {
-  const agents = useResource("agents", () => client.listAgents());
+/** What each agent can do, who pays, and which billing may be used. */
+export function AgentsSection({ client, projectId, settings, run }: Props) {
+  // The billing setting changes what may be launched, so the list is read again.
+  const agents = useResource(`agents ${settings.agent_billing}`, () => client.listAgents());
   return (
     <section aria-label={m.agents} className="flex flex-col gap-1">
       <h2 className="heading">{m.agents}</h2>
+      <Field label={m.billing}>
+        <Select
+          value={settings.agent_billing}
+          onChange={(e) => run(client.updateSettings(projectId, { agent_billing: e.target.value }))}
+        >
+          {(["subscription", "any"] as const).map((value) => (
+            <option key={value} value={value}>
+              {m.billingChoices[value]}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <p className="text-muted text-sm">{m.billingHint}</p>
       {agents.loading && <Loading />}
       {agents.error && <ErrorState error={agents.error} retry={agents.reload} inline />}
       <ul>
         {agents.data?.map((a) => (
           <li key={a.name}>
             <span className="font-semibold">{a.name}</span>{" "}
-            <span className="text-muted text-sm">{agentNote(a)}</span>
+            <span className="text-muted text-sm">{agentNote(a)}</span> <AgentBilling agent={a} />
           </li>
         ))}
       </ul>

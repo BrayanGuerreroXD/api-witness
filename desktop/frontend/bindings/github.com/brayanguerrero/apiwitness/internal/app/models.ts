@@ -37,6 +37,16 @@ export class AgentStatus {
      */
     "mcp_only"?: boolean;
 
+    /**
+     * Billing says who pays for a run of an agent that can be launched.
+     */
+    "billing"?: string;
+
+    /**
+     * Blocked says why the billing setting forbids launching it.
+     */
+    "blocked"?: string;
+
     /** Creates a new AgentStatus instance. */
     constructor($$source: Partial<AgentStatus> = {}) {
         if (!("name" in $$source)) {
@@ -448,6 +458,16 @@ export class ConsentView {
     "agent": string;
     "accepted": boolean;
     "notice": string;
+
+    /**
+     * Billing says who pays for a run; empty when nothing can be launched.
+     */
+    "billing"?: string;
+
+    /**
+     * Blocked says why the billing setting forbids a run.
+     */
+    "blocked"?: string;
 
     /** Creates a new ConsentView instance. */
     constructor($$source: Partial<ConsentView> = {}) {
@@ -2824,6 +2844,11 @@ export class SettingsView {
     "history_max_runs": number;
     "history_max_days": number;
     "agent_timeout_seconds": number;
+
+    /**
+     * subscription or any
+     */
+    "agent_billing": string;
     "editor"?: string;
 
     /**
@@ -2847,6 +2872,9 @@ export class SettingsView {
         }
         if (!("agent_timeout_seconds" in $$source)) {
             this["agent_timeout_seconds"] = 0;
+        }
+        if (!("agent_billing" in $$source)) {
+            this["agent_billing"] = "";
         }
         if (!("theme" in $$source)) {
             this["theme"] = "";
@@ -3125,6 +3153,7 @@ export class UpdateSettingsRequest {
     "history_max_runs"?: number | null;
     "history_max_days"?: number | null;
     "agent_timeout_seconds"?: number | null;
+    "agent_billing"?: string | null;
     "editor"?: string | null;
     "theme"?: string | null;
 

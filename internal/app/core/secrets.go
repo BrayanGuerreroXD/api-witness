@@ -22,8 +22,8 @@ func (s *Service) SetSecret(ctx context.Context, req app.SetSecretRequest) error
 		return invalid("the secret is empty", "give its value")
 	}
 	if err := s.opts.Keyring.Set(req.Name, req.Value); err != nil {
-		return failure(app.CodeInternal, "the secret could not be stored",
-			"check that the Windows Credential Manager is available")
+		return failure(app.CodeInternal, "the secret could not be stored: the keyring of the system did not accept it",
+			"on Linux start a Secret Service such as GNOME Keyring, or give the secret as env:NAME")
 	}
 	return nil
 }

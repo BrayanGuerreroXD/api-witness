@@ -26,7 +26,11 @@ const (
 	EnvCrash  = "FAKEAGENT_CRASH"  // exit status after the answer
 	EnvSubmit = "FAKEAGENT_SUBMIT" // trace file to submit through the configured MCP server
 	EnvRecord = "FAKEAGENT_RECORD" // file that receives the folder, arguments and input of the launch
+	EnvAuth   = "FAKEAGENT_AUTH"   // the answer to "auth status"; unset is a subscription
 )
+
+// subscription is what "auth status" says by default.
+const subscription = `{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"team"}`
 
 // Version is what the program answers to --version.
 const Version = "2.1.353"
@@ -50,6 +54,14 @@ func Run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writer) (int, error) {
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
 		_, err := fmt.Fprintln(stdout, Version+" (fake agent)")
+		return 0, err
+	}
+	if len(os.Args) > 2 && os.Args[1] == "auth" && os.Args[2] == "status" {
+		answer := getenv(EnvAuth)
+		if answer == "" {
+			answer = subscription
+		}
+		_, err := fmt.Fprintln(stdout, answer)
 		return 0, err
 	}
 	if path := getenv(EnvRecord); path != "" {

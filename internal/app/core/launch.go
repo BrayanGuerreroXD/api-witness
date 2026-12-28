@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/config"
 	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 )
@@ -20,6 +21,11 @@ type violation string
 
 func (v violation) Error() string { return string(v) }
 
+func unavailable(name, message string) error {
+	return failure(app.CodeAgentUnavailable, name+" cannot be launched: "+message,
+		"apiwitness agents shows what can be launched; apiwitness mcp install connects an agent you start")
+}
+
 // launch runs one agent on one gap and returns what it submitted.
 func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, adapter agents.Adapter, model string,
 	view app.InvestigationView, report func(stage, message string),
@@ -27,8 +33,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	var none app.InvestigationView
 	status := adapter.Detect(ctx)
 	if !status.Installed || status.MCPOnly {
-		return none, failure(app.CodeAgentUnavailable, adapter.Name()+" cannot be launched: "+status.Message,
-			"apiwitness agents shows what can be launched; apiwitness mcp install connects an agent you start")
+		return none, unavailable(adapter.Name(), status.Message)
 	}
 	server, err := s.serverPath()
 	if err != nil {
@@ -66,6 +71,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	command, err := adapter.Command(timed, status, agents.Job{
 		Server:  []string{server, "mcp", "--project", p.id, "--investigation", control},
 		WorkDir: work, ControlDir: control, System: agentSystem, Prompt: gapPrompt(gap), Model: model,
+		AllowAPI: cfg.Agents.Billing == config.BillingAny,
 	})
 	if err != nil {
 		return none, failure(app.CodeAgentUnavailable, err.Error(), "connect it yourself with apiwitness mcp install")

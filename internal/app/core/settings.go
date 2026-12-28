@@ -58,6 +58,7 @@ func (s *Service) GetSettings(ctx context.Context, req app.ProjectRequest) (app.
 		Environments:   environmentViews(p.cfg),
 		HistoryMaxRuns: cfg.History.Runs, HistoryMaxDays: cfg.History.Days,
 		AgentTimeoutSeconds: int(cfg.Agents.Timeout / time.Second),
+		AgentBilling:        cfg.Agents.Billing,
 		Editor:              editor, Theme: theme,
 	}, nil
 }
@@ -87,6 +88,9 @@ func (s *Service) UpdateSettings(ctx context.Context, req app.UpdateSettingsRequ
 	if req.Theme != nil && !slices.Contains(themes, *req.Theme) {
 		return none, invalid("unknown theme", "choose system, light or dark")
 	}
+	if b := req.AgentBilling; b != nil && *b != config.BillingSubscription && *b != config.BillingAny {
+		return none, invalid("unknown billing", "choose subscription or any")
+	}
 	exports := ""
 	if req.ExportsDir != nil && *req.ExportsDir != "" {
 		if exports, err = filepath.Abs(*req.ExportsDir); err != nil {
@@ -108,6 +112,9 @@ func (s *Service) UpdateSettings(ctx context.Context, req app.UpdateSettingsRequ
 		}
 		if req.AgentTimeoutSeconds != nil {
 			cfg.Agents.Timeout = time.Duration(*req.AgentTimeoutSeconds) * time.Second
+		}
+		if req.AgentBilling != nil {
+			cfg.Agents.Billing = *req.AgentBilling
 		}
 	})
 	if err != nil {

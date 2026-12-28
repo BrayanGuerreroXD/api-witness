@@ -31,13 +31,54 @@ go build -o bin/apiwitness.exe ./cmd/apiwitness
 go run ./internal/devtools/check
 ```
 
-The second command runs formatting, vet, build and test checks.
+The second command runs formatting, vet, build and test checks. On Linux leave
+`.exe` off the output name; the checks then need `GOFLAGS=-tags=purego`, or the
+GTK 4 and WebKitGTK 6.0 development packages and `CGO_ENABLED=1`.
+
+## Systems
+
+Version 0.1.0 is for Windows and for Linux through WSL 2 with Ubuntu 24.04.
+macOS is not supported yet and is untested.
+
+| Part | Windows | Linux (WSL 2, Ubuntu 24.04) |
+|---|---|---|
+| Automated tests | Yes | Yes, run in a Debian container |
+| Command line: analyse, show, run, Postman export, `doctor` | Yes | Tried with the released binary |
+| MCP server over stdio | Yes | Tried with the released binary |
+| Projects on a Windows drive (`/mnt/c`) | | Tried; reading is slower than on the Linux disk |
+| Secrets as `env:NAME` | Yes | Yes |
+| Secrets as `keyring:name` | Credential Manager | Needs a Secret Service; not tried with one |
+| Desktop app | In the release | Not in the release: compiles, never opened |
+
+Outside Windows, the desktop app opens files in the editor set in ApiWitness,
+else in VS Code (`code -g`), else in `$VISUAL` or `$EDITOR` when they name a
+graphical editor. This is tested with a fake machine only.
+
+## Install on Linux
+
+A release holds `apiwitness-<version>-linux-amd64.tar.gz`: the command line and
+the MCP server.
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf apiwitness-0.1.0-linux-amd64.tar.gz
+install -D apiwitness-0.1.0-linux-amd64/apiwitness ~/.local/bin/apiwitness
+```
+
+WSL starts no keyring service, so `keyring:name` fails with a message and nothing
+is stored; give secrets as `env:NAME`. To remove, delete the program; your files
+stay in `~/ApiWitness`, `~/.config/apiwitness` and `~/.local/share/apiwitness`.
+
+**Known limit:** if ApiWitness is killed with `kill -9` (or by the system) during
+an investigation, the agent processes it started may keep running. Ctrl+C,
+`kill` and closing the terminal end them. Look for leftovers with `ps` and end
+them by hand.
 
 ## Install on Windows
 
 There is no published release yet; build one as described below. A release is
 `apiwitness-<version>-windows-amd64.zip`, an installer
-(`...-windows-amd64-setup.exe`) and `SHA256SUMS`.
+(`...-windows-amd64-setup.exe`), the Linux archive and `SHA256SUMS`.
 
 **From the zip:** unpack it to a folder you can write to, for example
 `%LOCALAPPDATA%\Programs\ApiWitness`, and run `apiwitness.exe` or
@@ -108,7 +149,7 @@ apiwitness doctor
 | `run <scenario> --env <name>` | Shows the requests and, once you confirm, sends them |
 | `export postman <scenario>` | Writes a collection and an environment file; `--overwrite` replaces files |
 | `env add\|list\|remove` | Manages the APIs that scenarios run against |
-| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout`; `get` prints the value alone |
+| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout`, `agents.billing`; `get` prints the value alone |
 | `doctor` | Checks folders, configuration and database; exits with 1 when a check fails |
 
 Every command that reads takes `--json`; the shapes are in `schemas/cli/`.
@@ -126,8 +167,8 @@ Results go to standard output, progress and errors to standard error.
 ### Environments and secrets
 
 Secrets are never written to configuration or scenario files. Give them as
-`env:NAME` (an environment variable) or `keyring:name` (Windows Credential
-Manager; `--set-secret` asks for the value).
+`env:NAME` (an environment variable) or `keyring:name` (the keyring of the
+system, on Windows the Credential Manager; `--set-secret` asks for the value).
 
 ```sh
 apiwitness env add ci --url http://localhost:8080 --token env:API_TOKEN --allow-unattended
@@ -159,8 +200,15 @@ terminal.
 
 Scenarios are YAML files (`schemas/scenario.v1.json`). The folder is, in this
 order: `--scenarios-dir`, `APIWITNESS_SCENARIOS_DIR`, the project setting, and
-the default under your user folder. Configuration and data are under `%APPDATA%`
-and `%LOCALAPPDATA%`; `APIWITNESS_HOME` moves all of it under one folder.
+the default `ApiWitness` folder under your user folder. Configuration and data
+are here:
+
+| System | Configuration | Data |
+|---|---|---|
+| Windows | `%APPDATA%\ApiWitness` | `%LOCALAPPDATA%\ApiWitness` |
+| Linux | `$XDG_CONFIG_HOME/apiwitness` (`~/.config`) | `$XDG_DATA_HOME/apiwitness` (`~/.local/share`) |
+
+`APIWITNESS_HOME` moves all of it under one folder on both systems.
 
 ## Coding agents (MCP)
 
@@ -233,8 +281,26 @@ a trace that passes; the gap then stays open.
 **What is sent.** The agent reads the code through ApiWitness and sends what it
 reads to its model provider under your account: facts, symbol names and source
 excerpts with common secret formats masked (best effort). Nothing starts until
-you accept this on a terminal, once for each project and agent. Cost is shown
-only as the agent reports it.
+you accept this on a terminal or in the desktop app, for each project and agent.
+Cost is shown only as the agent reports it.
+
+**Who pays.** By default an agent is started only on a subscription
+(`agents.billing` is `subscription`), so that no investigation spends API money
+by surprise:
+
+- Claude Code is asked how it is signed in (`claude auth status`; only the
+  sign-in method, provider, key source and subscription type are read). It is not
+  launched when it is not signed in with a subscription or when that cannot be
+  told. `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, the Bedrock, Vertex and
+  Foundry switches, custom headers and another `ANTHROPIC_BASE_URL` are not
+  passed to it. The cost it reports is then an estimate.
+- OpenCode does not say how its provider charges, so it is not launched.
+
+`apiwitness config set agents.billing any` allows the rest; those variables are
+then passed on, and the notice and `apiwitness agents` say "billed by API use".
+You are asked to accept again when this setting or who pays changes. This covers
+investigations that ApiWitness starts, not an agent you start yourself and
+connect over MCP.
 
 **How the agent is restricted.** It starts in an empty folder of ApiWitness,
 with the read tools of the project and `submit_trace` only, for the one gap you
@@ -369,7 +435,7 @@ known, and no gap marks them.
 - A local address may forward to a remote system. ApiWitness sees only the local
   address.
 - An agent with its own shell or file access is outside ApiWitness's control.
-- A program running as the same Windows user can read the same files.
+- A program running as the same user can read the same files.
 - The Postman collection cannot express everything a run does, such as `always`
   after a cancelled run or the time and size limits. The export lists what is
   left out. Mail addresses it generates are under `example.com`, as in a run. Set secret values in the Postman environment yourself.

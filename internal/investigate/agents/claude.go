@@ -23,17 +23,24 @@ const claudeTool = "mcp__" + ServerName + "__"
 type Claude struct {
 	// LookPath finds the program; nil means exec.LookPath.
 	LookPath func(string) (string, error)
+	// AuthStatus answers "claude auth status"; nil asks the program.
+	AuthStatus func(ctx context.Context, path string, env []string) ([]byte, error)
 }
 
 // Name returns "claude".
 func (Claude) Name() string { return "claude" }
 
 // Notice says what running Claude Code means.
-func (Claude) Notice() string {
+func (Claude) Notice(bill Bill) string {
+	paid := "A run is billed by API use and costs money; ApiWitness caps one investigation at " +
+		claudeBudget + " USD."
+	if bill.Subscription {
+		paid = "A run uses your Claude subscription; the cost Claude Code reports is an estimate."
+	}
 	return "ApiWitness starts your installed Claude Code with your account. Excerpts of the code of " +
 		"this project, with common secret formats masked (best effort), and the facts about it are sent " +
 		"to Anthropic, or to the provider your Claude Code is set up to use, under your agreement with " +
-		"them. It may cost money; ApiWitness caps one investigation at " + claudeBudget + " USD."
+		"them. " + paid
 }
 
 // Detect finds Claude Code.
@@ -80,8 +87,7 @@ func (c Claude) Command(_ context.Context, status Status, job Job) (Command, err
 	}
 	return Command{
 		Path: status.Path, Args: args, Dir: job.WorkDir, Stdin: job.Prompt,
-		Env: environment(slices.Clone(claudeSession),
-			"CLAUDE_CODE_DISABLE_CLAUDE_MDS=1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1"),
+		Env: claudeEnvironment(job.AllowAPI),
 	}, nil
 }
 
