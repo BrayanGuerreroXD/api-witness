@@ -2,7 +2,6 @@ package core
 
 import (
 	"context"
-	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
@@ -104,7 +103,7 @@ func (s *Service) GetOperation(ctx context.Context, req app.OperationRequest) (a
 	}
 	var own []knowledge.Gap
 	for _, gap := range gaps {
-		if strings.EqualFold(gap.Operation, req.Operation) {
+		if affects(gap, req.Operation) {
 			own = append(own, gap)
 		}
 	}

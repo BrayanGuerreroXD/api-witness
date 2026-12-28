@@ -19,6 +19,20 @@ func operationOf(f knowledge.Fact) string {
 	return f.Operation
 }
 
+// affected returns the operations a gap leaves open: the one it names, or
+// every one it blocks.
+func affected(g knowledge.Gap) []string {
+	if g.Operation == "" || slices.Contains(g.Blocks, g.Operation) {
+		return g.Blocks
+	}
+	return append([]string{g.Operation}, g.Blocks...)
+}
+
+// affects reports whether a gap leaves something of an operation open.
+func affects(g knowledge.Gap, operation string) bool {
+	return slices.ContainsFunc(affected(g), func(id string) bool { return strings.EqualFold(id, operation) })
+}
+
 // handlerOf names the declaration that states an operation.
 func handlerOf(f knowledge.Fact) string {
 	for _, e := range f.Evidence {
@@ -49,8 +63,10 @@ func summaries(facts []knowledge.Fact, gaps []knowledge.Gap) []app.OperationSumm
 		}
 	}
 	for _, gap := range gaps {
-		if row := rows[gap.Operation]; row != nil {
-			row.Gaps++
+		for _, id := range affected(gap) {
+			if row := rows[id]; row != nil {
+				row.Gaps++
+			}
 		}
 	}
 	var out []app.OperationSummary
@@ -118,19 +134,22 @@ func (s *Service) ListGaps(ctx context.Context, req app.ListGapsRequest) (app.Pa
 	if err != nil {
 		return none, err
 	}
-	offset, limit, err := window(req.PageRequest)
-	if err != nil {
-		return none, err
-	}
-	gaps, total, err := db.Gaps(ctx, store.GapFilter{
-		Operation: req.Operation, Reason: req.Reason, Page: store.Page{Offset: offset, Limit: limit},
-	})
+	// A gap that blocks several operations names none, so the operation is
+	// matched here and not by the store.
+	gaps, _, err := db.Gaps(ctx, store.GapFilter{Reason: req.Reason})
 	if err != nil {
 		return none, wrap(err)
 	}
-	views, err := db.gapViews(ctx, gaps)
+	if req.Operation != "" {
+		gaps = slices.DeleteFunc(gaps, func(g knowledge.Gap) bool { return !affects(g, req.Operation) })
+	}
+	found, err := paginate(gaps, req.PageRequest)
 	if err != nil {
 		return none, err
 	}
-	return page(views, offset, total), nil
+	views, err := db.gapViews(ctx, found.Items)
+	if err != nil {
+		return none, err
+	}
+	return app.Page[app.GapView]{Items: views, NextCursor: found.NextCursor, Total: found.Total}, nil
 }
