@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["agents"],
+  "additionalProperties": false,
+  "properties": {
+    "agents": {"type": "array", "items": {
+      "type": "object",
+      "required": ["name", "installed", "tested"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"}, "installed": {"type": "boolean"}, "version": {"type": "string"},
+        "tested": {"type": "boolean"}, "message": {"type": "string"}, "mcp_only": {"type": "boolean"}
+      }
+    }}
+  }
+}
