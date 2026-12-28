@@ -1,13 +1,14 @@
+import os from "node:os";
 import { defineConfig } from "@playwright/test";
 
 const url = "http://127.0.0.1:4317";
 
 export default defineConfig({
   testDir: "e2e",
-  // A runner of GitHub may have two processors, and Playwright counts workers by
-  // cores: there, one worker and more time for the first load of the pages.
-  workers: process.env.CI ? 1 : undefined,
-  timeout: process.env.CI ? 90_000 : 30_000,
+  // Never more browsers than half the processors, and time for a slow machine
+  // to serve the pages the first time.
+  workers: Math.max(1, Math.floor(os.availableParallelism() / 2)),
+  timeout: 90_000,
   // The installed Edge is used, so no browser download is needed.
   use: { baseURL: url, channel: "msedge" },
   webServer: {
