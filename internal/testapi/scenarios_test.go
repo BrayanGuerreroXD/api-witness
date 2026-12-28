@@ -38,12 +38,26 @@ func scenarioSchema(t *testing.T) *jsonschema.Schema {
 
 func TestAC_SC_3_ScenariosMatchSchemaAndExpectations(t *testing.T) {
 	schema := scenarioSchema(t)
-	expected := loadExpectation(t, "users-mvc")
+	for folder, fixture := range map[string]string{
+		"users-mvc":     "spring/users-mvc",
+		"fastapi-users": "fastapi/users-api",
+	} {
+		t.Run(folder, func(t *testing.T) {
+			dir := filepath.Join(testdataDir, "scenarios", folder)
+			checkScenarios(t, schema, dir, loadExpectation(t, fixture))
+		})
+	}
+}
+
+// checkScenarios validates the scenarios of one folder against the schema and
+// against the facts their assertions cite.
+func checkScenarios(t *testing.T, schema *jsonschema.Schema, dir string, expected expectation) {
+	t.Helper()
 	facts := map[string]expectedFact{}
 	for _, f := range expected.Facts {
 		facts[f.ID] = f
 	}
-	files, err := filepath.Glob(filepath.Join(scenarioDir, "*.scenario.yaml"))
+	files, err := filepath.Glob(filepath.Join(dir, "*.scenario.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
