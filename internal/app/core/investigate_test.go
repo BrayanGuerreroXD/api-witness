@@ -78,7 +78,8 @@ func TestAC_IN_4_AnInvestigationRunsWithTheFakeAgent(t *testing.T) {
 
 	var stages []string
 	view, err := f.Investigate(ctx, request, func(p app.Progress) { stages = append(stages, p.Stage) })
-	if err != nil || !view.Result.Accepted || !strings.HasPrefix(view.Usage, "0.0100 USD") {
+	if err != nil || !view.Result.Accepted || !strings.HasPrefix(view.Usage, "0.0100 USD") ||
+		!strings.Contains(view.Usage, "estimate") {
 		t.Fatalf("investigate: %+v %v", view, err)
 	}
 	if !slices.Contains(stages, "running") {
