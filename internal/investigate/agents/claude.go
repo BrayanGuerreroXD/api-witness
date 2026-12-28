@@ -23,17 +23,24 @@ const claudeTool = "mcp__" + ServerName + "__"
 type Claude struct {
 	// LookPath finds the program; nil means exec.LookPath.
 	LookPath func(string) (string, error)
+	// AuthStatus answers "claude auth status"; nil asks the program.
+	AuthStatus func(ctx context.Context, path string, env []string) ([]byte, error)
 }
 
 // Name returns "claude".
 func (Claude) Name() string { return "claude" }
 
 // Notice says what running Claude Code means.
-func (Claude) Notice() string {
+func (Claude) Notice(bill Bill) string {
+	paid := "A run is billed by API use and costs money; ApiWitness caps one investigation at " +
+		claudeBudget + " USD."
+	if bill.Subscription {
+		paid = "A run uses your Claude subscription; the cost Claude Code reports is an estimate."
+	}
 	return "ApiWitness starts your installed Claude Code with your account. Excerpts of the code of " +
 		"this project, with common secret formats masked (best effort), and the facts about it are sent " +
 		"to Anthropic, or to the provider your Claude Code is set up to use, under your agreement with " +
-		"them. It may cost money; ApiWitness caps one investigation at " + claudeBudget + " USD."
+		"them. " + paid
 }
 
 // Detect finds Claude Code.
@@ -80,8 +87,7 @@ func (c Claude) Command(_ context.Context, status Status, job Job) (Command, err
 	}
 	return Command{
 		Path: status.Path, Args: args, Dir: job.WorkDir, Stdin: job.Prompt,
-		Env: environment(slices.Clone(claudeSession),
-			"CLAUDE_CODE_DISABLE_CLAUDE_MDS=1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1"),
+		Env: claudeEnvironment(job.AllowAPI),
 	}, nil
 }
 
@@ -147,12 +153,21 @@ func (Claude) Observe(line []byte) Event {
 	return Event{}
 }
 
-// ParseResult reads the final line of the stream.
+// ParseResult reads the final line of the stream, and the last text of the
+// model.
 func (Claude) ParseResult(output []byte) Report {
 	var out Report
 	for line := range bytes.Lines(output) {
 		var in claudeLine
-		if json.Unmarshal(line, &in) != nil || in.Type != "result" {
+		if json.Unmarshal(line, &in) != nil {
+			continue
+		}
+		if in.Type == "assistant" {
+			if text := spoken(in.Message.Content); text != "" {
+				out.Words = text
+			}
+		}
+		if in.Type != "result" {
 			continue
 		}
 		if in.Cost != nil {
@@ -160,7 +175,24 @@ func (Claude) ParseResult(output []byte) Report {
 		}
 		if in.IsError {
 			out.Problem = bounded(in.Subtype + " " + in.Result)
+		} else if strings.TrimSpace(in.Result) != "" {
+			out.Words = in.Result
 		}
 	}
 	return out
+}
+
+// spoken joins the text blocks of a message of the model.
+func spoken(content json.RawMessage) string {
+	var blocks []struct{ Type, Text string }
+	if json.Unmarshal(content, &blocks) != nil {
+		return ""
+	}
+	var out []string
+	for _, b := range blocks {
+		if b.Type == "text" && strings.TrimSpace(b.Text) != "" {
+			out = append(out, b.Text)
+		}
+	}
+	return strings.Join(out, "\n")
 }

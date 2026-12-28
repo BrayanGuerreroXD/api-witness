@@ -1,10 +1,11 @@
 package express
 
 import (
+	"math"
 	"regexp"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 var authName = regexp.MustCompile(`(?i)^((require|ensure|verify|check|is)_?)?(auth([A-Z_]\w*)?|authenticat\w*|authoriz\w*|jwt\w*|token|logged_?in|login|signed_?in|admin|role\w*|permission\w*)$|(?i)auth(enticate|orize|middleware|guard|required)?$|^protect$`)
@@ -25,8 +26,16 @@ type run struct {
 	preset bool
 	// walked holds the errors each followed function raised, so that it is read
 	// once per operation.
-	walked   map[string][]thrown
+	walked   map[string]walkedBody
 	followed int
+	// cut is the earliest caller a recursion was cut at while the function
+	// being read was walked.
+	cut int
+	// truncated is set while the function being read lies above something the
+	// depth limit stopped at; tooDeep holds those, by function.
+	truncated bool
+	tooDeep   map[string]tooDeep
+	reached   map[string]bool // functions that were read
 }
 
 // libraryStep reads a step that comes from a library or cannot be read.
@@ -87,7 +96,8 @@ func (r *run) auth(s step, name string) {
 
 // handle reads the chain of one operation and emits what it states.
 func (a *analysis) handle(op operation, at knowledge.SourceRef) {
-	r := &run{a: a, op: op, walked: map[string][]thrown{}}
+	r := &run{a: a, op: op, walked: map[string]walkedBody{}, tooDeep: map[string]tooDeep{}, reached: map[string]bool{},
+		cut: math.MaxInt}
 	if len(op.chain) == 0 {
 		a.unsupported(op.id, "No handler of this route could be read.", op.id, at)
 		return
@@ -108,6 +118,7 @@ func (a *analysis) handle(op operation, at knowledge.SourceRef) {
 		}
 		r.respond(w, s, final)
 	}
+	r.reportDepth()
 	r.failures()
 	r.params()
 }

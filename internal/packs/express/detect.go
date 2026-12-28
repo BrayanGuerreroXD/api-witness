@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/packs"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 var testPath = regexp.MustCompile(`(^|/)(tests?|__tests__|__mocks__|e2e|cypress)/|[.\-](test|spec|e2e|e2e-spec)\.[cm]?[jt]sx?$|\.d\.[cm]?ts$`)

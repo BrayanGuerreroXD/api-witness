@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // step is one function of the chain that handles a request.

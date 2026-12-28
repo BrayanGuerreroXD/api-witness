@@ -14,21 +14,12 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/app/core"
-	"github.com/brayanguerrero/apiwitness/internal/cli"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/testapi"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
+	"github.com/BrayanGuerreroXD/api-witness/internal/cli"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/testapi"
 )
-
-func build(t *testing.T) string {
-	t.Helper()
-	binary := filepath.Join(t.TempDir(), "apiwitness.exe")
-	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
-	return binary
-}
 
 // compiled runs the built program with its data under home.
 func compiled(binary, home string) command {

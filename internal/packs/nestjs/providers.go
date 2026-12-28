@@ -1,6 +1,6 @@
 package nestjs
 
-import "github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+import "github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 
 // provide records one entry of "providers".
 func (a *analysis) provide(file string, e syntax.Node) {

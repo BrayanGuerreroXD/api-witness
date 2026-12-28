@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/redact"
+	"github.com/BrayanGuerreroXD/api-witness/internal/redact"
 )
 
 // Authentication types of an environment.

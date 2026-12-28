@@ -1,6 +1,6 @@
 package fastapi
 
-import "github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+import "github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 
 // scope is where a name is read: a module, or a function inside it.
 type scope struct {

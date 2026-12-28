@@ -12,6 +12,7 @@ type Service interface {
 	Runs
 	Approvals
 	Exports
+	Contracts
 	Investigations
 	Settings
 	Watcher

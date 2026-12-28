@@ -1,0 +1,416 @@
+{
+ "endpoint": "fastapi-register",
+ "arm": "alone",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "8bebb1c528ce33c3c9153bec37962742a52106adcf3497f951aff161b7dd819f",
+ "task_sha256": "35eef6d9eb52f9b656a6d4800873f71317054837dbf5c9e8bdfafa725698b060",
+ "status": "ok",
+ "estimated_usage_usd": 0.07190250000000001,
+ "seconds": 18.4360384,
+ "turns": 13,
+ "tool_calls": {
+  "Glob": 1,
+  "Grep": 1,
+  "Read": 10
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"unique\"]}],\"tests\":[{\"name\":\"registers a new user and returns it with a token\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.username\",\"user.email\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects a request with no body\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects fields sent without the user wrapper\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing email\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing username\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects an invalid or empty email\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a field sent as an object instead of a string\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a username that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"errors\"]},{\"name\":\"rejects an email that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"errors\"]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_0192DhXMBZXpKCcmGWFodiR2",
+      "input": {
+       "pattern": "users|UserInCreate|UserInResponse|RequestValidationError|HTTPException|exception_handler|api_prefix",
+       "glob": "app/**/*.py",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0192DhXMBZXpKCcmGWFodiR2",
+      "content": "[11012 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01Li1CFzVoyJrkL8LX7GUQD6",
+      "input": {
+       "file_path": "<repo>\\app\\api\\routes\\authentication.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Li1CFzVoyJrkL8LX7GUQD6",
+      "content": "[3348 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01RUDwxGVjHomiuUfiAjpz1v",
+      "input": {
+       "file_path": "<repo>\\app\\models\\schemas\\users.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01RUDwxGVjHomiuUfiAjpz1v",
+      "content": "[752 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_01JYZtVUs3VkhiUUbEsL7GGk",
+      "input": {
+       "pattern": "app/{models,services,api/errors,resources,db/repositories}/**/*.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01JYZtVUs3VkhiUUbEsL7GGk",
+      "content": "[1088 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01HPvEdG5ZUtqzWCYWkobcpw",
+      "input": {
+       "file_path": "<repo>\\app\\models\\schemas\\rwschema.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01HPvEdG5ZUtqzWCYWkobcpw",
+      "content": "[160 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01NGUZw9ZJ4bHcnbn4c1Ei2h",
+      "input": {
+       "file_path": "<repo>\\app\\models\\domain\\rwmodel.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01NGUZw9ZJ4bHcnbn4c1Ei2h",
+      "content": "[744 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01LqviKKFRmy1PpzYr3WVYeC",
+      "input": {
+       "file_path": "<repo>\\app\\models\\domain\\users.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01LqviKKFRmy1PpzYr3WVYeC",
+      "content": "[826 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01Q3cMEngfPsagCR3LwHEUgx",
+      "input": {
+       "file_path": "<repo>\\app\\models\\common.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Q3cMEngfPsagCR3LwHEUgx",
+      "content": "[619 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01CGKUu4couXgRVjpZuKNdXj",
+      "input": {
+       "file_path": "<repo>\\app\\services\\authentication.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01CGKUu4couXgRVjpZuKNdXj",
+      "content": "[621 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01RGg7wUEWpniKFrAreu74s6",
+      "input": {
+       "file_path": "<repo>\\app\\api\\errors\\validation_error.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01RGg7wUEWpniKFrAreu74s6",
+      "content": "[982 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01FWAg478tYbfzBYE1mDb9xK",
+      "input": {
+       "file_path": "<repo>\\app\\api\\errors\\http_error.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01FWAg478tYbfzBYE1mDb9xK",
+      "content": "[312 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_0138iGBDRrkQSmY2vWnio2jB",
+      "input": {
+       "file_path": "<repo>\\app\\db\\repositories\\users.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0138iGBDRrkQSmY2vWnio2jB",
+      "content": "[3106 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"unique\"]}],\"tests\":[{\"name\":\"registers a new user and returns it with a token\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.username\",\"user.email\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects a request with no body\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects fields sent without the user wrapper\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing email\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing username\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects an invalid or empty email\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a field sent as an object instead of a string\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a username that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"errors\"]},{\"name\":\"rejects an email that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"errors\"]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 13,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"unique\"]}],\"tests\":[{\"name\":\"registers a new user and returns it with a token\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.username\",\"user.email\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects a request with no body\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects fields sent without the user wrapper\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing email\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing password\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a missing username\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects an invalid or empty email\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a field sent as an object instead of a string\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"rejects a username that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"errors\"]},{\"name\":\"rejects an email that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"errors\"]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.07190250000000001,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 10959,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 10959,
+    "cache_read_input_tokens": 26005,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 3840,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 3840,
+      "cache_read_input_tokens": 10567,
+      "input_tokens": 2,
+      "output_tokens": 1253,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2545,
+    "output_tokens_details": {
+     "thinking_tokens": 710
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

@@ -3,7 +3,7 @@ package express
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // method applies one method of a chain to a schema.

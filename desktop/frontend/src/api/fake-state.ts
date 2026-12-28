@@ -13,6 +13,8 @@ export interface FakeState {
   /** Names of the stored secrets; their values are not kept. */
   secrets: Set<string>;
   looseGaps: GapView[];
+  /** Makes the next investigation end with no trace and these words of the agent. */
+  silentAgent?: string;
   /** Makes the next investigation end with a rejected trace. */
   rejectTraces: boolean;
   changes: { id: number; topic: string; at: string }[];
@@ -45,6 +47,7 @@ export function createFakeState(workspace: Workspace, stepMs: number): FakeState
       history_max_runs: 50,
       history_max_days: 30,
       agent_timeout_seconds: 300,
+      agent_billing: "subscription",
       editor: "",
       theme: "system",
     },

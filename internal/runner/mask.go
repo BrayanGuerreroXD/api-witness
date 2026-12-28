@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/brayanguerrero/apiwitness/internal/redact"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/redact"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // maxReported bounds the expected and received values shown in a report. It is

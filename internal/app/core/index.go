@@ -3,9 +3,9 @@ package core
 import (
 	"context"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
 )
 
 // projectDB is the database of one project.

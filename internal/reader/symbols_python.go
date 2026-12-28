@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 func (x extraction) python(root syntax.Node) {

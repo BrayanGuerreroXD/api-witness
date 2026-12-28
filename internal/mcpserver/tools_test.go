@@ -2,13 +2,14 @@ package mcpserver_test
 
 import (
 	"context"
+	"path/filepath"
 	"strings"
 	"testing"
 	"unicode/utf8"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 type args = map[string]any
@@ -21,6 +22,7 @@ func TestAC_CL_4_EveryToolAnswersAndFails(t *testing.T) {
 	f.environment(t, "http://127.0.0.1:1")
 	draft := strings.Replace(f.scenario(t), "id: blank-name", "id: agent-draft", 1)
 	pending := f.request(t)
+	write(t, filepath.Join(f.root, "openapi.yaml"), "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {/x: {get: {responses: {}}}}\n")
 
 	cases := []struct {
 		tool      string
@@ -46,6 +48,8 @@ func TestAC_CL_4_EveryToolAnswersAndFails(t *testing.T) {
 		{"get_run", args{"run_id": pending}, args{"run_id": "request-none"}, app.CodeNotFound, `"status":"pending"`},
 		{"export_postman", args{"scenario_id": "blank-name"}, args{"scenario_id": "agent-draft"},
 			app.CodeApprovalRequired, "postman_collection.json"},
+		{"compare_contract", args{"path": "openapi.yaml"}, args{"path": "../up.yaml"}, app.CodeOutsideProject,
+			`"total_only_in_contract":1`},
 	}
 
 	listed, err := session.ListTools(context.Background(), nil)

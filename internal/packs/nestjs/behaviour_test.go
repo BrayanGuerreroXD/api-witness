@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 const manifest = `{"dependencies":{"@nestjs/core":"^11.0.0","@nestjs/common":"^11.0.0"}}`

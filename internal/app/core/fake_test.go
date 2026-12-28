@@ -8,11 +8,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/packs"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 const (

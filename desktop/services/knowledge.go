@@ -3,7 +3,7 @@ package services
 import (
 	"context"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // Knowledge binds app.Knowledge.

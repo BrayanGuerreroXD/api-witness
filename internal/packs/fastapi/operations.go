@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // operation emits every fact of one operation.
@@ -48,7 +48,7 @@ func (a *analysis) operation(r *route, routers []*router) {
 	}
 	var raised []exception
 	for _, dep := range sig.reached {
-		for _, x := range a.follow(dep.fn, map[key]bool{}, 0).raised {
+		for _, x := range a.follow(dep.fn, 0).raised {
 			for _, ref := range slices.Backward(dep.chain) {
 				x.calls = append(slices.Clip(x.calls), ref)
 			}
@@ -61,7 +61,8 @@ func (a *analysis) operation(r *route, routers []*router) {
 		sig.auth[i].optional = sig.auth[i].optional && !refused
 	}
 	a.authFacts(operation, sig.auth)
-	raised = append(raised, a.follow(r.handler, map[key]bool{}, 0).raised...)
+	raised = append(raised, a.follow(r.handler, 0).raised...)
+	a.reportCuts()
 	for _, x := range raised {
 		a.raisedOutcome(operation, x, table)
 	}

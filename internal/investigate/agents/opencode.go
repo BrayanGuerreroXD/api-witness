@@ -27,11 +27,11 @@ type OpenCode struct {
 func (OpenCode) Name() string { return "opencode" }
 
 // Notice says what running OpenCode means.
-func (OpenCode) Notice() string {
+func (OpenCode) Notice(Bill) string {
 	return "ApiWitness starts your installed OpenCode with your credentials and without your global " +
 		"configuration. Excerpts of the code of this project, with common secret formats masked (best " +
 		"effort), and the facts about it are sent to the model provider OpenCode selects, under your " +
-		"agreement with them. It may cost money. OpenCode keeps the session in its own database."
+		"agreement with them. A run is billed by API use and may cost money. OpenCode keeps the session in its own database."
 }
 
 // Detect finds OpenCode. No version was tried with a model, so none counts as
@@ -141,6 +141,7 @@ type opencodeLine struct {
 	Type string `json:"type"`
 	Part struct {
 		Tool string   `json:"tool"`
+		Text string   `json:"text"`
 		Cost *float64 `json:"cost"`
 	} `json:"part"`
 	Error json.RawMessage `json:"error"`
@@ -169,6 +170,8 @@ func (OpenCode) ParseResult(output []byte) Report {
 			continue
 		}
 		switch {
+		case in.Type == "text" && strings.TrimSpace(in.Part.Text) != "":
+			out.Words = in.Part.Text
 		case in.Type == "step_finish" && in.Part.Cost != nil:
 			total, reported = total+*in.Part.Cost, true
 		case in.Type == "error":

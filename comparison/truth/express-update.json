@@ -1,0 +1,240 @@
+{
+  "id": "express-update",
+  "framework": "express",
+  "repository": "express-realworld",
+  "url": "https://github.com/gothinkster/node-express-realworld-example-app",
+  "commit": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b",
+  "method": "PUT",
+  "path": "/api/articles/{slug}",
+  "about": "updates an existing article",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "article.title",
+      "type": "string",
+      "rules": [
+        "unique"
+      ],
+      "cite": [
+        "src/app/routes/article/article.service.ts:316-333"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.description",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/app/routes/article/article.service.ts:352"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.body",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/app/routes/article/article.service.ts:351"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.tagList",
+      "type": "array",
+      "rules": [],
+      "cite": [
+        "src/app/routes/article/article.service.ts:335-341"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 200,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "src/app/routes/article/article.controller.ts:110-116"
+      ]
+    },
+    {
+      "status": 401,
+      "conditions": [
+        "unauthenticated"
+      ],
+      "cite": [
+        "src/app/routes/article/article.controller.ts:112",
+        "src/main.ts:34-38"
+      ]
+    },
+    {
+      "status": 403,
+      "conditions": [
+        "forbidden"
+      ],
+      "cite": [
+        "src/app/routes/article/article.service.ts:310-314"
+      ]
+    },
+    {
+      "status": 404,
+      "conditions": [
+        "not_found"
+      ],
+      "cite": [
+        "src/app/routes/article/article.service.ts:306-308"
+      ]
+    },
+    {
+      "status": 422,
+      "conditions": [
+        "invalid_input",
+        "conflict"
+      ],
+      "cite": [
+        "src/app/routes/article/article.service.ts:329-331"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "article.slug",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.title",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.description",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.body",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.tagList",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.createdAt",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.updatedAt",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.favorited",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.favoritesCount",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.author.username",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.author.bio",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.author.image",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    },
+    {
+      "name": "article.author.following",
+      "cite": [
+        "src/app/routes/article/article.mapper.ts:3-14",
+        "src/app/routes/article/author.mapper.ts:3-10"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [],
+    "rules": [],
+    "response_fields": [
+      {
+        "prefix": "errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "message",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "status",
+        "why": "the shape of error answers is not fully stated"
+      }
+    ]
+  }
+}

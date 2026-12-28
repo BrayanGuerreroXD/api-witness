@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
 )
 
 // traceSession names the attempts of this process: a service lives as long as

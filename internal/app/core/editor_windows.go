@@ -52,14 +52,14 @@ func associated() string {
 }
 
 // textProgram returns the program that opens .txt files, or Notepad.
-func textProgram() (string, error) {
+func textProgram(editorHost, func(string) string) ([]string, error) {
 	program := associated()
 	name := strings.ToLower(filepath.Base(program))
 	// Store apps cannot be started by their path.
 	packaged := strings.Contains(strings.ToLower(program), `\windowsapps\`)
 	if filepath.IsAbs(program) && strings.HasSuffix(name, ".exe") && !slices.Contains(notText, name) &&
 		!packaged && isRegularFile(program) {
-		return program, nil
+		return []string{program}, nil
 	}
-	return filepath.Join(os.Getenv("SystemRoot"), "System32", "notepad.exe"), nil
+	return []string{filepath.Join(os.Getenv("SystemRoot"), "System32", "notepad.exe")}, nil
 }

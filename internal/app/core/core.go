@@ -10,14 +10,14 @@ import (
 	"sync"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/investigate"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
-	"github.com/brayanguerrero/apiwitness/internal/packs"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
-	"github.com/brayanguerrero/apiwitness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
 )
 
 // Options configures a Service. Only Paths is required.

@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 var (

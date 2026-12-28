@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 const hostile = "evil\x1b[2J\x1b]0;x\x07\u202ename"

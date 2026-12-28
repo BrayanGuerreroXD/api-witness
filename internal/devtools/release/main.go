@@ -1,6 +1,6 @@
-// Command release builds the Windows release of ApiWitness into dist/: both
-// binaries, a portable zip, optionally the installer, and SHA256SUMS. Run it
-// from the repository root:
+// Command release builds a release of ApiWitness into dist/: for Windows both
+// binaries, a portable zip and optionally the installer, for Linux an archive of
+// the command line, and SHA256SUMS. Run it from the repository root:
 //
 //	go run ./internal/devtools/release -version 0.1.0
 package main

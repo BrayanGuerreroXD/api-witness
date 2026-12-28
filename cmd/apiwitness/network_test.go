@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -22,9 +23,19 @@ func TestAC_SE_2_OnlyTheRunnerImportsANetworkClient(t *testing.T) {
 		t.Fatal(err)
 	}
 	clients := []string{"net/http", "net/smtp", "net/rpc", "crypto/tls"}
-	// pflag and x/sys use the address types of net, and open nothing.
-	addressTypes := []string{"github.com/spf13/pflag", "golang.org/x/sys/windows", "golang.org/x/sys/unix"}
-	const runner = "github.com/brayanguerrero/apiwitness/internal/runner"
+	// These use the address types of net, or read the network interfaces of the
+	// machine (uuid), and open nothing.
+	addressTypes := []string{
+		"github.com/google/uuid", "github.com/spf13/pflag", "golang.org/x/sys/windows", "golang.org/x/sys/unix",
+	}
+	// On Linux the keyring is reached over the message bus of the session
+	// (D-Bus). Only the keyring may use it.
+	const bus, keyring = "github.com/godbus/dbus/v5", "github.com/zalando/go-keyring"
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		t.Fatal("no build information")
+	}
+	runner := info.Main.Path + "/internal/runner"
 	seen := false
 	for line := range strings.Lines(string(out)) {
 		fields := strings.Fields(line)
@@ -42,7 +53,9 @@ func TestAC_SE_2_OnlyTheRunnerImportsANetworkClient(t *testing.T) {
 			continue
 		}
 		for _, path := range imports {
-			if slices.Contains(clients, path) || path == "net" && !slices.Contains(addressTypes, pkg) {
+			opens := path == "net" && !slices.Contains(addressTypes, pkg) && !strings.HasPrefix(pkg, bus)
+			borrows := strings.HasPrefix(path, bus) && !strings.HasPrefix(pkg, bus) && !strings.HasPrefix(pkg, keyring)
+			if slices.Contains(clients, path) || opens || borrows {
 				t.Errorf("%s imports %s", pkg, path)
 			}
 		}

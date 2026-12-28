@@ -1,6 +1,6 @@
 package app
 
-import "github.com/brayanguerrero/apiwitness/schemas"
+import "github.com/BrayanGuerreroXD/api-witness/schemas"
 
 // TraceSchema returns schemas/trace.v1.json, the shape of
 // SubmitTraceRequest.Trace.

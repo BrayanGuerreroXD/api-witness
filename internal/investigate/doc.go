@@ -19,4 +19,12 @@
 //     object, quoted with a return statement, counts as a status.
 //   - Which of several operations that share a gap the steps serve: the
 //     operation of the conclusion is only checked to be one the gap names.
+//
+// # A known limit of stopping an agent
+//
+// On Windows the agent runs in a job object, so its processes end when
+// ApiWitness ends, however it ends. Elsewhere it runs in a process group that
+// ApiWitness kills when it finishes or is stopped with Ctrl+C, SIGTERM or
+// SIGHUP, which a closed terminal sends. When ApiWitness is killed (SIGKILL),
+// the agent and what it started may keep running.
 package investigate

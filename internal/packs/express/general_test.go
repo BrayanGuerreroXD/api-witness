@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 const manifest4 = `{"dependencies":{"express":"^4.19.0","zod":"3.23.0"}}`

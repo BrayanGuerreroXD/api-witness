@@ -3,7 +3,7 @@ package packs
 import (
 	"fmt"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // guard turns a panic of a pack into an error.

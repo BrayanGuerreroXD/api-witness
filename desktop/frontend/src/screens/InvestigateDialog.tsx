@@ -19,7 +19,7 @@ interface Props {
   onClose: () => void;
 }
 
-const canRun = (a: AgentStatus) => a.installed && !a.mcp_only;
+const canRun = (a: AgentStatus) => a.installed && !a.mcp_only && !a.blocked;
 
 /** What is installed, and why an agent cannot be launched. */
 export function agentNote(a: AgentStatus): string {
@@ -30,6 +30,12 @@ export function agentNote(a: AgentStatus): string {
     a.message ?? "",
   ];
   return notes.filter(Boolean).join(" · ");
+}
+
+/** Who pays for a run, or why the billing setting forbids one. */
+export function AgentBilling({ agent }: { agent: AgentStatus }) {
+  const text = agent.blocked ?? agent.billing;
+  return text ? <span className="text-muted text-sm">{text}</span> : null;
 }
 
 /** Chooses the agent and shows the notice before anything starts (IN-16). */
@@ -79,6 +85,7 @@ export function InvestigateDialog(props: Props) {
             />
             <span className="font-semibold">{a.name}</span>
             <span className="text-muted text-sm">{agentNote(a)}</span>
+            <AgentBilling agent={a} />
           </label>
         ))}
       </fieldset>

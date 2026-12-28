@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // Trace is an accepted trace of an agent.

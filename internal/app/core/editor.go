@@ -5,12 +5,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
 )
 
 // The placeholders a configured editor command may hold.
@@ -25,8 +26,9 @@ type editorHost struct {
 	isFile   func(string) bool
 	// vsCode is where VS Code installs when it is not on PATH.
 	vsCode string
-	// textProgram returns the program that opens text files.
-	textProgram func() (string, error)
+	// textProgram returns the command that opens a text file when VS Code is
+	// not there. The file is added to it.
+	textProgram func(editorHost) ([]string, error)
 }
 
 func isRegularFile(path string) bool {
@@ -35,11 +37,28 @@ func isRegularFile(path string) bool {
 }
 
 func localHost(getenv func(string) string) editorHost {
-	host := editorHost{lookPath: exec.LookPath, isFile: isRegularFile, textProgram: textProgram}
-	if local := getenv("LOCALAPPDATA"); local != "" {
-		host.vsCode = filepath.Join(local, "Programs", "Microsoft VS Code", "Code.exe")
+	return editorHost{
+		lookPath: exec.LookPath,
+		isFile:   isRegularFile,
+		vsCode:   vsCodeInstall(runtime.GOOS, getenv),
+		textProgram: func(h editorHost) ([]string, error) {
+			return textProgram(h, getenv)
+		},
 	}
-	return host
+}
+
+// vsCodeInstall returns where VS Code installs on the system, or "". An
+// application started from the desktop of macOS has a short PATH.
+func vsCodeInstall(goos string, getenv func(string) string) string {
+	switch goos {
+	case "windows":
+		if local := getenv("LOCALAPPDATA"); local != "" {
+			return filepath.Join(local, "Programs", "Microsoft VS Code", "Code.exe")
+		}
+	case "darwin":
+		return "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+	}
+	return ""
 }
 
 // splitCommand cuts a command line into arguments at spaces outside double
@@ -85,7 +104,7 @@ func (h editorHost) program(name string) (string, error) {
 			"set the editor to the full path of its program")
 	}
 	ext := strings.ToLower(filepath.Ext(path))
-	launcher := ext == ".cmd" || ext == ".bat" || ext == ""
+	launcher := ext == ".cmd" || ext == ".bat"
 	if isVSCode(path) && launcher {
 		for _, exe := range []string{"Code.exe", "Code - Insiders.exe"} {
 			beside := filepath.Join(filepath.Dir(filepath.Dir(path)), exe)
@@ -136,8 +155,8 @@ func editorCommand(h editorHost, setting, file string, line int) ([]string, erro
 	return append(args, file), nil
 }
 
-// defaultCommand uses VS Code when it is found, and otherwise the program that
-// opens text files. The file is never opened by its own file type, which would
+// defaultCommand uses VS Code when it is found, and otherwise what the system
+// gives for text files. The file is never opened by its own file type, which would
 // run a script.
 func (h editorHost) defaultCommand(file string, line int) ([]string, error) {
 	code, err := h.program("code")
@@ -147,11 +166,11 @@ func (h editorHost) defaultCommand(file string, line int) ([]string, error) {
 	if err == nil {
 		return []string{code, "-g", file + ":" + strconv.Itoa(line)}, nil
 	}
-	text, err := h.textProgram()
+	text, err := h.textProgram(h)
 	if err != nil {
 		return nil, failure(app.CodeInvalidInput, err.Error(), "set an editor in the settings")
 	}
-	return []string{text, file}, nil
+	return append(text, file), nil
 }
 
 // start runs the editor without a shell and does not wait for it.

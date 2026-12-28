@@ -3,7 +3,7 @@ package fastapi
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // setting is a value taken from the literal default of a settings attribute,

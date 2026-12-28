@@ -3,8 +3,8 @@ package investigate
 import (
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 func TestLibraryExceptionsStateTheirStatus(t *testing.T) {

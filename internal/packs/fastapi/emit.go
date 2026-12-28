@@ -5,9 +5,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 type nodeT = syntax.Node
@@ -27,6 +27,7 @@ type analysis struct {
 	dynamic     bool            // some routes are added in a way that cannot be read
 	current     string          // operation being described, if any
 	memo        map[key]outcome // what each function raises, per operation
+	cuts        []tooDeep       // calls of the operation the depth limit stopped
 	calls       map[callKey]bool
 	schema      string // schema being described, if any
 	assumptions map[string]*assumption

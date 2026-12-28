@@ -4,7 +4,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // MaxCorrections is how often a rejected trace may be corrected (IN-9).

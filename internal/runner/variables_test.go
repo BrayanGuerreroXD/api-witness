@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 func TestReferencedVariablesAreSentAndMasked(t *testing.T) {

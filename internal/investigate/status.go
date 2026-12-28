@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // statusUse is one status written in code; 0 is a status that cannot be read.

@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
 )
 
 // settleTime is how old the newest file must be before a stamp is trusted: a

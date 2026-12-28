@@ -11,8 +11,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/version"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/version"
 )
 
 // instructions is what the agent reads when it connects.
@@ -71,6 +71,7 @@ func New(service app.Service, opts Options) *Server {
 		s.addDraftTools()
 		s.addRunTools()
 		s.addExportTool()
+		s.addContractTool()
 	}
 	return s
 }

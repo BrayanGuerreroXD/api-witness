@@ -15,7 +15,7 @@ const codexReason = "not checked against the restrictions, so it is not launched
 func (Codex) Name() string { return "codex" }
 
 // Notice says why there is nothing to accept.
-func (Codex) Notice() string { return "ApiWitness does not launch Codex: " + codexReason + "." }
+func (Codex) Notice(Bill) string { return "ApiWitness does not launch Codex: " + codexReason + "." }
 
 // Detect says whether Codex is installed.
 func (Codex) Detect(context.Context) Status {

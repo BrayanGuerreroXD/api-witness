@@ -48,9 +48,13 @@ export function Gap({
           {m.blocks}: {gap.blocks.join(", ")}
         </p>
       ) : null}
-      <button type="button" className="btn" onClick={() => onInvestigate(gap)}>
-        {m.investigate}
-      </button>
+      {gap.reason === "external_type" ? (
+        <p className="text-muted text-sm">{m.outside}</p>
+      ) : (
+        <button type="button" className="btn" onClick={() => onInvestigate(gap)}>
+          {m.investigate}
+        </button>
+      )}
     </li>
   );
 }

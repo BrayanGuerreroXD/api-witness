@@ -1,0 +1,505 @@
+{
+ "endpoint": "spring-update",
+ "arm": "alone",
+ "rep": 1,
+ "ran_first_of_pair": false,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "88302e2b7b1f79829e5c04e18108339fde1580538a316f3526c1cf7b60bb08f6",
+ "task_sha256": "794d521b46435e0f0d056a73e70c75b9a10fa78387724e48bbb732b327f70f98",
+ "status": "ok",
+ "estimated_usage_usd": 0.11112440000000001,
+ "seconds": 27.8528538,
+ "turns": 16,
+ "tool_calls": {
+  "Glob": 1,
+  "Grep": 4,
+  "Read": 10
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"author updates title, description and body\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.favorited\",\"article.favoritesCount\",\"article.createdAt\",\"article.updatedAt\",\"article.tagList\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"new title regenerates the slug (lowercased, with whitespace and certain punctuation replaced by hyphens)\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\"]},{\"name\":\"updating only description or body leaves the omitted fields, title and slug unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\",\"article.description\",\"article.body\"]},{\"name\":\"empty or null title, description and body are ignored and the existing values are kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\",\"article.description\",\"article.body\"]},{\"name\":\"title whose slug belongs to another article violates the unique slug constraint, which is not handled\",\"condition\":\"conflict\",\"status\":500,\"response_fields\":[]},{\"name\":\"body without the article wrapper object is rejected\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"malformed JSON body is rejected\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"request without an Authorization token is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"request with an invalid token is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"authenticated user who is not the author cannot update the article\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[]},{\"name\":\"slug that does not exist\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01WYUmqAQMUiSF3nMze5aurS",
+      "input": {
+       "pattern": "articles|Article",
+       "glob": "!{node_modules,dist,build,target}/**"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01WYUmqAQMUiSF3nMze5aurS",
+      "content": "[3773 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_014PrFFhEsAEYnrrj1bPoMQt",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\ArticleApi.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_014PrFFhEsAEYnrrj1bPoMQt",
+      "content": "[3771 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01UvFEDju2RdKEigmnyXU5oF",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\article\\UpdateArticleParam.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01UvFEDju2RdKEigmnyXU5oF",
+      "content": "[469 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01BHtCxXTGUYAQ5HQtmjj6TD",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\article\\ArticleCommandService.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01BHtCxXTGUYAQ5HQtmjj6TD",
+      "content": "[1338 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_014moC1ZhXJ75KpzEpYbhvMp",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\core\\article\\Article.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_014moC1ZhXJ75KpzEpYbhvMp",
+      "content": "[2247 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01MCXUSipFbj46Y2fzjY3zNp",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\security\\WebSecurityConfig.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01MCXUSipFbj46Y2fzjY3zNp",
+      "content": "[3789 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01PVyXpW7LCKUEHxsvgMotaZ",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\application\\data\\ArticleData.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01PVyXpW7LCKUEHxsvgMotaZ",
+      "content": "[985 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01PL8TBCnwCgoSLYpNSuW7r3",
+      "input": {
+       "file_path": "<repo>\\src\\main\\resources\\mapper\\ArticleMapper.xml"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01PL8TBCnwCgoSLYpNSuW7r3",
+      "content": "[3598 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_01XXDozZ1TDyoy5Gq75Kcf2a",
+      "input": {
+       "pattern": "src/main/java/io/spring/{api/exception,api/security,core/service,}/**/*.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01XXDozZ1TDyoy5Gq75Kcf2a",
+      "content": "[862 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01Xp5PowRHeTPd4uLpfawQgj",
+      "input": {
+       "pattern": "jackson|UNWRAP|WRAP_ROOT|slug|title",
+       "path": "src/main/resources",
+       "glob": "{*.properties,*.sql}",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Xp5PowRHeTPd4uLpfawQgj",
+      "content": "[278 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01TQLWFyDuaDxELnrHFvKJ4w",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\exception\\CustomizeExceptionHandler.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01TQLWFyDuaDxELnrHFvKJ4w",
+      "content": "[4710 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01NHFAtErqrf9PmZfoZSAcwe",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\infrastructure\\repository\\MyBatisArticleRepository.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01NHFAtErqrf9PmZfoZSAcwe",
+      "content": "[1919 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_018H392nhV3Fc776kmEytN3F",
+      "input": {
+       "file_path": "<repo>\\src\\main\\java\\io\\spring\\api\\security\\JwtTokenFilter.java"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_018H392nhV3Fc776kmEytN3F",
+      "content": "[2756 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_016sWuTzYBxopWHAAZBqB9uR",
+      "input": {
+       "pattern": "class ProfileData",
+       "path": "src/main/java",
+       "output_mode": "content",
+       "-A": 10
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_016sWuTzYBxopWHAAZBqB9uR",
+      "content": "[1750 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01V3nvEg9EWBmqyCSNopfjU9",
+      "input": {
+       "pattern": "ResponseStatus\\(|boolean isEmpty|canWriteArticle\\(User",
+       "path": "src/main/java",
+       "output_mode": "content",
+       "-A": 4
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01V3nvEg9EWBmqyCSNopfjU9",
+      "content": "[2021 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"author updates title, description and body\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.favorited\",\"article.favoritesCount\",\"article.createdAt\",\"article.updatedAt\",\"article.tagList\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"new title regenerates the slug (lowercased, with whitespace and certain punctuation replaced by hyphens)\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\"]},{\"name\":\"updating only description or body leaves the omitted fields, title and slug unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\",\"article.description\",\"article.body\"]},{\"name\":\"empty or null title, description and body are ignored and the existing values are kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\",\"article.description\",\"article.body\"]},{\"name\":\"title whose slug belongs to another article violates the unique slug constraint, which is not handled\",\"condition\":\"conflict\",\"status\":500,\"response_fields\":[]},{\"name\":\"body without the article wrapper object is rejected\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"malformed JSON body is rejected\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"request without an Authorization token is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"request with an invalid token is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"authenticated user who is not the author cannot update the article\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[]},{\"name\":\"slug that does not exist\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 16,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"author updates title, description and body\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.favorited\",\"article.favoritesCount\",\"article.createdAt\",\"article.updatedAt\",\"article.tagList\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"new title regenerates the slug (lowercased, with whitespace and certain punctuation replaced by hyphens)\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\"]},{\"name\":\"updating only description or body leaves the omitted fields, title and slug unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\",\"article.description\",\"article.body\"]},{\"name\":\"empty or null title, description and body are ignored and the existing values are kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.slug\",\"article.description\",\"article.body\"]},{\"name\":\"title whose slug belongs to another article violates the unique slug constraint, which is not handled\",\"condition\":\"conflict\",\"status\":500,\"response_fields\":[]},{\"name\":\"body without the article wrapper object is rejected\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"malformed JSON body is rejected\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[]},{\"name\":\"request without an Authorization token is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"request with an invalid token is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[]},{\"name\":\"authenticated user who is not the author cannot update the article\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[]},{\"name\":\"slug that does not exist\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.11112440000000001,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 17627,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 17627,
+    "cache_read_input_tokens": 43864,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1942,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1942,
+      "cache_read_input_tokens": 18393,
+      "input_tokens": 2,
+      "output_tokens": 855,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 3621,
+    "output_tokens_details": {
+     "thinking_tokens": 1158
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

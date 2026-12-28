@@ -1,6 +1,6 @@
 package nestjs
 
-import "github.com/brayanguerrero/apiwitness/internal/knowledge"
+import "github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 
 // applied lists what a decorator such as @UseGuards adds to a route: first on
 // the controller, then on the handler.
@@ -25,5 +25,6 @@ func (a *analysis) describe(r route, id, path string) {
 	in := a.params(r, id, path)
 	w := a.newWalk(id)
 	w.method(r.method, r.controller.class, 0, false, knowledge.SourceRef{})
+	w.finish()
 	a.outcomes(r, id, in, w)
 }

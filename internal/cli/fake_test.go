@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // fake is a service with fixed answers that records what it was asked.
@@ -34,6 +34,8 @@ type fake struct {
 	environment app.EnvironmentView
 	secrets     []app.SetSecretRequest
 	saveErr     error
+	secretErr   error
+	removed     []string
 	valid       bool
 	resolved    []string
 }
@@ -209,11 +211,15 @@ func (f *fake) SaveEnvironment(_ context.Context, req app.SaveEnvironmentRequest
 	return req.Environment, f.note("SaveEnvironment")
 }
 
-func (f *fake) RemoveEnvironment(context.Context, app.EnvironmentRequest) error {
+func (f *fake) RemoveEnvironment(_ context.Context, req app.EnvironmentRequest) error {
+	f.removed = append(f.removed, req.Name)
 	return f.note("RemoveEnvironment")
 }
 
 func (f *fake) SetSecret(_ context.Context, req app.SetSecretRequest) error {
+	if f.secretErr != nil {
+		return f.secretErr
+	}
 	f.secrets = append(f.secrets, req)
 	return f.note("SetSecret")
 }

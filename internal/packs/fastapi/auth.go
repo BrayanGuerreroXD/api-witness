@@ -1,6 +1,6 @@
 package fastapi
 
-import "github.com/brayanguerrero/apiwitness/internal/knowledge"
+import "github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 
 type schemeSet map[string]string
 

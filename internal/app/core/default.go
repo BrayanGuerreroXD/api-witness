@@ -1,6 +1,6 @@
 package core
 
-import "github.com/brayanguerrero/apiwitness/internal/config"
+import "github.com/BrayanGuerreroXD/api-witness/internal/config"
 
 // NewDefault returns the service over the data of the current user, as the
 // shipped programs use it. APIWITNESS_HOME moves all of it under one folder.

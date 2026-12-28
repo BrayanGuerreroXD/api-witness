@@ -3,7 +3,7 @@ package express
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // The budgets are counted in steps, not time, so that results do not depend on

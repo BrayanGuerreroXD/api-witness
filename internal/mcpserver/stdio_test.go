@@ -6,31 +6,18 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 )
 
-// buildBinary compiles the product as it ships.
-func buildBinary(t *testing.T) string {
-	t.Helper()
-	binary := filepath.Join(t.TempDir(), "apiwitness.exe")
-	build := exec.Command("go", "build", "-o", binary, "github.com/brayanguerrero/apiwitness/cmd/apiwitness")
-	build.Env = append(os.Environ(), "CGO_ENABLED=0")
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v %s", err, out)
-	}
-	return binary
-}
-
 func TestAC_CL_5_StdioSessionSpeaksOnlyTheProtocol(t *testing.T) {
 	f := newFixture(t)
+	// Compiling is not part of the time the session is given.
+	binary := buildBinary(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	binary := buildBinary(t)
 	cmd := exec.CommandContext(ctx, binary, "mcp", "--project", f.project)
 	var logs strings.Builder
 	cmd.Stderr = &logs

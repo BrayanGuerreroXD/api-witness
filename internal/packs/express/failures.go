@@ -3,7 +3,7 @@ package express
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // failures follows every error of the operation to what answers it.

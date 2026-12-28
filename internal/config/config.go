@@ -26,6 +26,14 @@ const (
 	DefaultAgentTimeout = 5 * time.Minute
 )
 
+// The values of agents.billing: which billing an agent may be launched with.
+const (
+	// BillingSubscription, the default, allows a subscription sign-in only.
+	BillingSubscription = "subscription"
+	// BillingAny also allows billing by API use.
+	BillingAny = "any"
+)
+
 // fileRetry is how long to wait for another process to release the file.
 const fileRetry = 2 * time.Second
 
@@ -56,6 +64,7 @@ type History struct {
 // Agents holds settings for agent processes.
 type Agents struct {
 	Timeout time.Duration `yaml:"timeout"`
+	Billing string        `yaml:"billing"`
 }
 
 // Default returns the configuration used when there is no file.
@@ -75,6 +84,9 @@ func (c *Config) applyDefaults() {
 	if c.Agents.Timeout == 0 {
 		c.Agents.Timeout = DefaultAgentTimeout
 	}
+	if c.Agents.Billing == "" {
+		c.Agents.Billing = BillingSubscription
+	}
 }
 
 // Validate checks the whole configuration.
@@ -87,6 +99,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Agents.Timeout < 0 {
 		return errors.New("agents timeout must not be negative")
+	}
+	if b := c.Agents.Billing; b != "" && b != BillingSubscription && b != BillingAny {
+		return errors.New("agents billing must be " + BillingSubscription + " or " + BillingAny)
 	}
 	// Windows folder names ignore case, so ids must differ by more than that.
 	folders := map[string]bool{}

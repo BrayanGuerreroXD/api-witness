@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
 )
 
 // The names of the settings.
@@ -19,9 +19,10 @@ const (
 	keyHistoryRuns  = "history-max-runs"
 	keyHistoryDays  = "history-max-days"
 	keyAgentTimeout = "agent-timeout"
+	keyBilling      = "agents.billing"
 )
 
-var configKeys = []string{keyScenariosDir, keyExportsDir, keyHistoryRuns, keyHistoryDays, keyAgentTimeout}
+var configKeys = []string{keyScenariosDir, keyExportsDir, keyHistoryRuns, keyHistoryDays, keyAgentTimeout, keyBilling}
 
 // sourceConfig is the source of a value that differs from the default and is
 // shared by all projects.
@@ -67,6 +68,8 @@ func (s *Service) GetConfig(ctx context.Context, req app.ConfigRequest) (app.Con
 		return shared(req.Key, cfg.History.Runs, config.DefaultHistoryRuns, strconv.Itoa(cfg.History.Runs)), nil
 	case keyHistoryDays:
 		return shared(req.Key, cfg.History.Days, config.DefaultHistoryDays, strconv.Itoa(cfg.History.Days)), nil
+	case keyBilling:
+		return shared(req.Key, cfg.Agents.Billing, config.BillingSubscription, cfg.Agents.Billing), nil
 	default:
 		return shared(req.Key, cfg.Agents.Timeout, config.DefaultAgentTimeout, cfg.Agents.Timeout.String()), nil
 	}
@@ -120,6 +123,8 @@ func (s *Service) SetConfig(ctx context.Context, req app.SetConfigRequest) (app.
 			return none, invalid("not a duration", "give a value such as 5m or 300 (seconds)")
 		}
 		update.AgentTimeoutSeconds = &seconds
+	case keyBilling:
+		update.AgentBilling = &req.Value
 	default:
 		n, err := strconv.Atoi(req.Value)
 		if err != nil {

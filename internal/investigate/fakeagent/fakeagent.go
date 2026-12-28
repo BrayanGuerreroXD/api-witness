@@ -10,9 +10,9 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"runtime"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -26,7 +26,11 @@ const (
 	EnvCrash  = "FAKEAGENT_CRASH"  // exit status after the answer
 	EnvSubmit = "FAKEAGENT_SUBMIT" // trace file to submit through the configured MCP server
 	EnvRecord = "FAKEAGENT_RECORD" // file that receives the folder, arguments and input of the launch
+	EnvAuth   = "FAKEAGENT_AUTH"   // the answer to "auth status"; unset is a subscription
 )
+
+// subscription is what "auth status" says by default.
+const subscription = `{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"team"}`
 
 // Version is what the program answers to --version.
 const Version = "2.1.353"
@@ -50,6 +54,14 @@ func Run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writer) (int, error) {
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
 		_, err := fmt.Fprintln(stdout, Version+" (fake agent)")
+		return 0, err
+	}
+	if len(os.Args) > 2 && os.Args[1] == "auth" && os.Args[2] == "status" {
+		answer := getenv(EnvAuth)
+		if answer == "" {
+			answer = subscription
+		}
+		_, err := fmt.Fprintln(stdout, answer)
 		return 0, err
 	}
 	if path := getenv(EnvRecord); path != "" {
@@ -117,22 +129,38 @@ func spawn(ctx context.Context, life string, stdout io.Writer) error {
 	return child.Process.Release()
 }
 
-// Build compiles the program into a folder of the test and returns its path.
+// envProgram marks the processes that a test binary starts: a copy of that
+// binary started with it is the fake agent.
+const envProgram = "FAKEAGENT_PROGRAM"
+
+// Main lets the test binary of a package stand for the program, so that nothing
+// has to be compiled for it. Call it from TestMain and exit with what it
+// returns: in the tests it runs them, and in a process they start it is the
+// fake agent.
+func Main(m *testing.M) int {
+	// A test that starts its own binary again passes flags of the test runner;
+	// the product starts an agent without any.
+	tests := slices.ContainsFunc(os.Args[1:], func(a string) bool { return strings.HasPrefix(a, "-test.") })
+	if os.Getenv(envProgram) != "" && !tests {
+		return Run(context.Background(), os.Getenv, os.Stdout, os.Stderr)
+	}
+	if err := os.Setenv(envProgram, "1"); err != nil {
+		fmt.Fprintln(os.Stderr, "fakeagent:", err)
+		return 2
+	}
+	return m.Run()
+}
+
+// Build returns the path of the program. The package of the test must call Main.
 func Build(t testing.TB) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "fakeagent")
-	if runtime.GOOS == "windows" {
-		path += ".exe"
+	// Without Main the program would run the tests again.
+	if os.Getenv(envProgram) == "" {
+		t.Fatal("call fakeagent.Main from TestMain")
 	}
-	build := exec.CommandContext(t.Context(), "go", "build", "-o", path,
-		"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent/cmd")
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build the fake agent: %v\n%s", err, out)
-	}
-	// The first start of a new program can be held back for long by the system,
-	// which would count against the limits a test sets.
-	if out, err := exec.CommandContext(t.Context(), path, "--version").CombinedOutput(); err != nil {
-		t.Fatalf("start the fake agent: %v\n%s", err, out)
+	path, err := os.Executable()
+	if err != nil {
+		t.Fatalf("find the fake agent: %v", err)
 	}
 	return path
 }

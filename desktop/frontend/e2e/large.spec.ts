@@ -70,3 +70,37 @@ test("TestAC_DK_6_1000 operations and 5000 scenarios stay responsive", async ({ 
     expect(ms, name).toBeLessThan(name.endsWith("Frame") ? 200 : 1000);
   }
 });
+
+test("TestAC_DK_6_a comparison of thousands of statements stays responsive", async ({ page }) => {
+  await page.goto("/?fake=large");
+  await page.getByRole("button", { name: /^users-mvc/ }).click();
+  await page
+    .getByRole("navigation", { name: "Sections" })
+    .getByRole("button", { name: "API" })
+    .click();
+  const times: Record<string, number> = {};
+  const group = page.getByRole("region", { name: "Only in code (1265)" });
+
+  times.comparison = await timed(
+    page,
+    () => page.getByRole("button", { name: "Compare with OpenAPI" }).click(),
+    group,
+  );
+  await expect(group.getByRole("listitem")).toHaveCount(20);
+  times.more = await timed(
+    page,
+    () => group.getByRole("button", { name: "Show more (1245 hidden)" }).click(),
+    group.getByRole("button", { name: "Show more (1225 hidden)" }),
+  );
+  const scroller = page.getByRole("heading", { name: "OpenAPI comparison" }).locator("../..");
+  times.comparisonFrame = await slowestFrame(scroller);
+
+  console.log(
+    Object.entries(times)
+      .map(([name, ms]) => `${name} ${Math.round(ms)} ms`)
+      .join(", "),
+  );
+  for (const [name, ms] of Object.entries(times)) {
+    expect(ms, name).toBeLessThan(name.endsWith("Frame") ? 200 : 1000);
+  }
+});

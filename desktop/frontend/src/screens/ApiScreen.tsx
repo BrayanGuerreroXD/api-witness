@@ -6,8 +6,10 @@ import { EmptyState } from "../components/EmptyState";
 import { OperationList } from "../components/OperationList";
 import { ErrorState, Loading } from "../components/States";
 import { messages } from "../messages";
+import { contractMessages } from "../messages-contract";
 import { useResource } from "../state/useResource";
 import { Columns } from "./Columns";
+import { ContractView } from "./ContractView";
 import { Gap, OperationDetail } from "./OperationDetail";
 import { factSubject, gapSubject, operationFacts } from "./subject";
 
@@ -28,6 +30,7 @@ export function ApiScreen(props: Props) {
   const [gap, setGap] = useState<GapView>();
   /** True while the gaps that belong to no operation are shown. */
   const [outside, setOutside] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const gaps = useResource(projectId, () => client.listGaps(projectId), revision);
   // A gap without an operation may still block some; those show it themselves.
   const loose = (gaps.data ?? []).filter((g) => !g.operation && !g.blocks?.length);
@@ -50,6 +53,10 @@ export function ApiScreen(props: Props) {
     [client, projectId, revision],
   );
 
+  if (comparing) {
+    const back = () => setComparing(false);
+    return <ContractView {...props} onBack={back} />;
+  }
   if (!list.data) {
     if (list.error) return <ErrorState error={list.error} retry={list.reload} />;
     return <Loading />;
@@ -69,6 +76,9 @@ export function ApiScreen(props: Props) {
       subject={gap ? gapSubject(gap) : fact && factSubject(fact)}
       list={
         <>
+          <button type="button" className="btn m-2" onClick={() => setComparing(true)}>
+            {contractMessages.open}
+          </button>
           {loose.length > 0 && (
             <button
               type="button"

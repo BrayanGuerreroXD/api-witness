@@ -3,7 +3,7 @@ package nestjs
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // configSource is an object that ConfigService reads keys from.

@@ -7,9 +7,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/redact"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/redact"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // planned writes the requests of a scenario as a person reviews them: masked,

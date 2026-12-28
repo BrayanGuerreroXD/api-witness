@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // Changes returns what any process changed in a project after SinceID.

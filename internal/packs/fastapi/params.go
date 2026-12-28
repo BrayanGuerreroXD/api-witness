@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 var markers = []string{"Query", "Path", "Header", "Cookie", "Body", "Form", "File", "Depends", "Security"}

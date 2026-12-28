@@ -11,8 +11,8 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 
-	"github.com/brayanguerrero/apiwitness/desktop/services"
-	"github.com/brayanguerrero/apiwitness/internal/app/core"
+	"github.com/BrayanGuerreroXD/api-witness/desktop/services"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
 )
 
 // assets holds the built frontend. Only .gitkeep is there until it is built,
@@ -51,6 +51,7 @@ func run() (err error) {
 	var window *application.App
 	emit := func(name string, data any) { window.Event.Emit(name, data) }
 	pick := func() (string, error) { return chooseFolder(window) }
+	pickContract := func() (string, error) { return chooseContract(window) }
 	investigations := services.NewInvestigations(service, emit)
 	// No agent outlives the window.
 	defer investigations.StopAll()
@@ -68,6 +69,7 @@ func run() (err error) {
 			application.NewService(&services.System{}),
 			bind(services.NewProjects(service, emit, pick)),
 			bind(services.NewKnowledge(service)),
+			bind(services.NewContracts(service, pickContract)),
 			bind(services.NewWatcher(service)),
 			bind(services.NewScenarios(service)),
 			bind(services.NewRuns(service, emit)),
@@ -111,6 +113,16 @@ func bind[T any](service *T) application.Service {
 		application.ServiceOptions{MarshalError: services.MarshalError})
 }
 
+// chooseContract shows the native file picker; "" means it was dismissed.
+func chooseContract(window *application.App) (string, error) {
+	file, err := window.Dialog.OpenFile().
+		SetTitle("Choose an OpenAPI file").
+		CanChooseFiles(true).
+		AddFilter("OpenAPI", "*.yaml;*.yml;*.json").
+		PromptForSingleSelection()
+	return dismissed(file, err)
+}
+
 // chooseFolder shows the native folder picker; "" means it was dismissed.
 func chooseFolder(window *application.App) (string, error) {
 	folder, err := window.Dialog.OpenFile().
@@ -118,9 +130,14 @@ func chooseFolder(window *application.App) (string, error) {
 		CanChooseDirectories(true).
 		CanChooseFiles(false).
 		PromptForSingleSelection()
-	// Wails reports a dismissed dialog as an error of an internal package.
+	return dismissed(folder, err)
+}
+
+// dismissed takes a closed dialog for no choice. Wails reports it as an error
+// of an internal package.
+func dismissed(path string, err error) (string, error) {
 	if err != nil && strings.Contains(err.Error(), "cancelled by user") {
 		return "", nil
 	}
-	return folder, err
+	return path, err
 }

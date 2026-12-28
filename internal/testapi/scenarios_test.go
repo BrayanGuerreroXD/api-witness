@@ -12,7 +12,7 @@ import (
 	"github.com/goccy/go-yaml"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/brayanguerrero/apiwitness/schemas"
+	"github.com/BrayanGuerreroXD/api-witness/schemas"
 )
 
 func scenarioSchema(t *testing.T) *jsonschema.Schema {

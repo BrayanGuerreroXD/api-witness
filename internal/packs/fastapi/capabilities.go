@@ -1,6 +1,6 @@
 package fastapi
 
-import "github.com/brayanguerrero/apiwitness/internal/packs"
+import "github.com/BrayanGuerreroXD/api-witness/internal/packs"
 
 // Capabilities states what the pack reads.
 func (*Pack) Capabilities() []packs.Capability {

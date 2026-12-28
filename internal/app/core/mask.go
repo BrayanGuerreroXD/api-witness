@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/brayanguerrero/apiwitness/internal/redact"
+	"github.com/BrayanGuerreroXD/api-witness/internal/redact"
 )
 
 // maskSource hides common secret formats in a source excerpt (SE-3). It works

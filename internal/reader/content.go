@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
 )
 
 // ReadFile returns one file under the rules of discovery, without walking the

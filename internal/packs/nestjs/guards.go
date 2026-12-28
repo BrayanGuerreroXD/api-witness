@@ -1,6 +1,6 @@
 package nestjs
 
-import "github.com/brayanguerrero/apiwitness/internal/knowledge"
+import "github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 
 const undecided = "This guard decides from route metadata; a route where that does not plainly require it has no auth fact."
 

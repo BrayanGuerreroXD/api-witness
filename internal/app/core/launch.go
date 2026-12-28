@@ -10,15 +10,21 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // violation is why an agent was stopped before it ended.
 type violation string
 
 func (v violation) Error() string { return string(v) }
+
+func unavailable(name, message string) error {
+	return failure(app.CodeAgentUnavailable, name+" cannot be launched: "+message,
+		"apiwitness agents shows what can be launched; apiwitness mcp install connects an agent you start")
+}
 
 // launch runs one agent on one gap and returns what it submitted.
 func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, adapter agents.Adapter, model string,
@@ -27,8 +33,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	var none app.InvestigationView
 	status := adapter.Detect(ctx)
 	if !status.Installed || status.MCPOnly {
-		return none, failure(app.CodeAgentUnavailable, adapter.Name()+" cannot be launched: "+status.Message,
-			"apiwitness agents shows what can be launched; apiwitness mcp install connects an agent you start")
+		return none, unavailable(adapter.Name(), status.Message)
 	}
 	server, err := s.serverPath()
 	if err != nil {
@@ -66,6 +71,7 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	command, err := adapter.Command(timed, status, agents.Job{
 		Server:  []string{server, "mcp", "--project", p.id, "--investigation", control},
 		WorkDir: work, ControlDir: control, System: agentSystem, Prompt: gapPrompt(gap), Model: model,
+		AllowAPI: cfg.Agents.Billing == config.BillingAny,
 	})
 	if err != nil {
 		return none, failure(app.CodeAgentUnavailable, err.Error(), "connect it yourself with apiwitness mcp install")
@@ -98,7 +104,8 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 	if err != nil {
 		return none, err
 	}
-	view.Result = verdict
+	view.Result, view.NoAnswer = verdict, !submitted
+	view = s.keepWords(view, said.Words)
 	switch {
 	case verdict.Accepted:
 		return view, nil // stored, whatever happened afterwards
@@ -118,7 +125,6 @@ func (s *Service) launch(ctx context.Context, p registered, gap knowledge.Gap, a
 		return none, failure(app.CodeAgentUnavailable, adapter.Name()+" failed: "+reason,
 			"check that "+adapter.Name()+" works and is signed in")
 	}
-	view.Result.Failures = []app.CheckFailure{{Check: "none", Message: "the agent submitted no trace"}}
 	return view, nil
 }
 

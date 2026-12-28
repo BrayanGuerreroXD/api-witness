@@ -5,11 +5,11 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
-	"github.com/brayanguerrero/apiwitness/internal/store"
-	"github.com/brayanguerrero/apiwitness/internal/version"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/version"
 )
 
 // analysisKey is the meta key that says what the stored results were made of.
@@ -67,7 +67,11 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	if err != nil {
 		return err
 	}
-	if stored == s.analysisState(digest) {
+	unchanged, err := inputsUnchanged(ctx, db.DB, root)
+	if err != nil {
+		return err
+	}
+	if stored == s.analysisState(digest) && unchanged {
 		report(app.Progress{Stage: "unchanged", Message: "nothing changed since the last analysis"})
 		return nil
 	}
@@ -83,6 +87,10 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	if err != nil {
 		return err
 	}
+	notes, inputs, err := s.declareFromContracts(ctx, root, &extraction)
+	if err != nil {
+		return err
+	}
 	analysis := store.Analysis{Extraction: extraction}
 	for _, path := range index.Files() {
 		file, _ := index.File(path)
@@ -93,6 +101,16 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	}
 	report(app.Progress{Stage: "saving"})
 	if err := db.SaveExtraction(ctx, analysis, lookup{index}); err != nil {
+		return err
+	}
+	stored, err = encodeNotes(notes)
+	if err != nil {
+		return err
+	}
+	if err := setMeta(ctx, db.DB, notesKey, stored, "knowledge"); err != nil {
+		return err
+	}
+	if err := saveInputs(ctx, db.DB, inputs); err != nil {
 		return err
 	}
 	return setMeta(ctx, db.DB, analysisKey, s.analysisState(index.Digest()), "")

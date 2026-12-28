@@ -1,0 +1,170 @@
+{
+  "id": "nestjs-register",
+  "framework": "nestjs",
+  "repository": "nest-realworld",
+  "url": "https://github.com/lujakob/nestjs-realworld-example-app",
+  "commit": "c1c2cc4e448b279ff083272df1ac50d20c3304fa",
+  "method": "POST",
+  "path": "/api/users",
+  "about": "registers a new user",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "user.username",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank",
+        "unique"
+      ],
+      "cite": [
+        "src/user/dto/create-user.dto.ts:5-6",
+        "src/user/user.service.ts:41-52"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.email",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank",
+        "email",
+        "unique"
+      ],
+      "cite": [
+        "src/user/dto/create-user.dto.ts:8-9",
+        "src/user/user.entity.ts:16-17",
+        "src/user/user.service.ts:41-66"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.password",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank"
+      ],
+      "cite": [
+        "src/user/dto/create-user.dto.ts:11-12"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 201,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "src/user/user.controller.ts:31-35"
+      ]
+    },
+    {
+      "status": 400,
+      "conditions": [
+        "invalid_input",
+        "conflict"
+      ],
+      "cite": [
+        "src/shared/pipes/validation.pipe.ts:10-22",
+        "src/user/user.service.ts:49-66"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "user.id",
+      "cite": [
+        "src/user/user.service.ts:116-127"
+      ]
+    },
+    {
+      "name": "user.username",
+      "cite": [
+        "src/user/user.service.ts:116-127"
+      ]
+    },
+    {
+      "name": "user.email",
+      "cite": [
+        "src/user/user.service.ts:116-127"
+      ]
+    },
+    {
+      "name": "user.bio",
+      "cite": [
+        "src/user/user.service.ts:116-127"
+      ]
+    },
+    {
+      "name": "user.image",
+      "cite": [
+        "src/user/user.service.ts:116-127"
+      ]
+    },
+    {
+      "name": "user.token",
+      "cite": [
+        "src/user/user.service.ts:116-127"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [],
+    "rules": [],
+    "response_fields": [
+      {
+        "prefix": "errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "_errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "message",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "statusCode",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "error",
+        "why": "the shape of error answers is not fully stated"
+      }
+    ]
+  }
+}

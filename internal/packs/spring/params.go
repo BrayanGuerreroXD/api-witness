@@ -3,8 +3,8 @@ package spring
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 // injectedTypes are filled in by the framework and are not part of a request.

@@ -4,10 +4,10 @@
  * Only Assertion is written by hand: it encodes itself in Go, so the generator
  * cannot describe it.
  */
-import type * as app from "../../bindings/github.com/brayanguerrero/apiwitness/internal/app/models";
-import type * as knowledge from "../../bindings/github.com/brayanguerrero/apiwitness/internal/knowledge/models";
-import type * as runner from "../../bindings/github.com/brayanguerrero/apiwitness/internal/runner/models";
-import type * as scenario from "../../bindings/github.com/brayanguerrero/apiwitness/internal/scenario/models";
+import type * as app from "@backend/internal/app/models";
+import type * as knowledge from "@backend/internal/knowledge/models";
+import type * as runner from "@backend/internal/runner/models";
+import type * as scenario from "@backend/internal/scenario/models";
 
 /**
  * A generated type as it arrives: enums are plain string unions. A condition

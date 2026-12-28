@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 	"github.com/spf13/cobra"
 )
 
@@ -64,16 +64,9 @@ func (s *session) envAddCommand() *cobra.Command {
 					secrets = append(secrets, app.SetSecretRequest{Name: name, Value: value})
 				}
 			}
-			saved, err := service.SaveEnvironment(ctx, app.SaveEnvironmentRequest{
-				ProjectID: project.ID, Environment: environment,
-			})
+			saved, err := saveWithSecrets(ctx, service, project.ID, environment, secrets)
 			if err != nil {
 				return withoutSecrets(err, secrets)
-			}
-			for _, secret := range secrets {
-				if err := service.SetSecret(ctx, secret); err != nil {
-					return withoutSecrets(err, secrets)
-				}
 			}
 			return s.result(saved, func(w io.Writer) { printEnvironments(w, []app.EnvironmentView{saved}) })
 		}),

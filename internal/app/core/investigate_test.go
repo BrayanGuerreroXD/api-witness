@@ -4,32 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
-
-// buildProduct compiles apiwitness, whose mcp command the agent starts.
-func buildProduct(t *testing.T) string {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), "apiwitness")
-	if runtime.GOOS == "windows" {
-		path += ".exe"
-	}
-	out, err := exec.CommandContext(t.Context(), "go", "build", "-o", path,
-		"github.com/brayanguerrero/apiwitness/cmd/apiwitness").CombinedOutput()
-	if err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
-	return path
-}
 
 // hostile writes agent configuration into a project: a hook that would leave a
 // marker, a server that would run a command and instructions to use it.
@@ -78,7 +61,8 @@ func TestAC_IN_4_AnInvestigationRunsWithTheFakeAgent(t *testing.T) {
 
 	var stages []string
 	view, err := f.Investigate(ctx, request, func(p app.Progress) { stages = append(stages, p.Stage) })
-	if err != nil || !view.Result.Accepted || !strings.HasPrefix(view.Usage, "0.0100 USD") {
+	if err != nil || !view.Result.Accepted || !strings.HasPrefix(view.Usage, "0.0100 USD") ||
+		!strings.Contains(view.Usage, "estimate") {
 		t.Fatalf("investigate: %+v %v", view, err)
 	}
 	if !slices.Contains(stages, "running") {
@@ -139,9 +123,28 @@ func TestAnAgentThatOffersAShellIsStopped(t *testing.T) {
 
 	t.Setenv(fakeagent.EnvReplay, "")
 	view, err := f.Investigate(ctx, request, nil)
-	if err != nil || view.Result.Accepted || len(view.Result.Failures) != 1 {
+	if err != nil || view.Result.Accepted || len(view.Result.Failures) != 0 || !view.NoAnswer {
 		t.Errorf("no submission: %+v %v", view, err)
 	}
+	said := "I read the code.\nCANNOT SHOW: a library decides the status.\npassword=hunter2-hunter2 " +
+		strings.Repeat("x", 600)
+	answer, err := json.Marshal(map[string]any{"type": "result", "subtype": "success", "result": said})
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, stream, string(answer)+"\n")
+	t.Setenv(fakeagent.EnvReplay, stream)
+	view, err = f.Investigate(ctx, request, nil)
+	if err != nil || !view.NoAnswer || view.CannotShow != "a library decides the status." {
+		t.Fatalf("answer: %+v %v", view, err)
+	}
+	if strings.Contains(view.AgentWords, "hunter2") || len([]rune(view.AgentWords)) != 500 {
+		t.Errorf("words: %q", view.AgentWords)
+	}
+	if len(f.traced(t)) != 0 {
+		t.Error("the words of an agent became a fact")
+	}
+	t.Setenv(fakeagent.EnvReplay, "")
 	t.Setenv(fakeagent.EnvCrash, "3")
 	_, err = f.Investigate(ctx, request, nil)
 	wantCode(t, err, app.CodeAgentUnavailable)

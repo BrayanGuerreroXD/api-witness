@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 func TestAC_SE_4_DeletingAProjectLeavesNothingOfIt(t *testing.T) {

@@ -67,9 +67,14 @@ jobs:
           pnpm exec playwright install chromium
           pnpm run e2e
 
+  # The full checks of the Go code and the frontend. The desktop package is
+  # compiled with the purego backend of Wails, which needs no C compiler and no
+  # GTK headers; the desktop-build job compiles the backend that ships.
   linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GOFLAGS: -tags=purego
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,9 +82,70 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: Vet
-        run: go vet ./cmd/... ./internal/...
-      - name: Build
-        run: go build ./cmd/... ./internal/...
-      - name: Test
-        run: go test ./cmd/... ./internal/...
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: desktop/frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install frontend
+        working-directory: desktop/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Checks
+        run: go run ./internal/devtools/check
+      - name: Lint
+        run: go tool -modfile=tools/go.mod golangci-lint run ./...
+      - name: Vulnerabilities
+        run: go tool -modfile=tools/go.mod govulncheck ./...
+      - name: Licences of the Linux build
+        run: go run ./internal/devtools/licenses -platforms linux/amd64
+
+      - name: Install Newman
+        working-directory: internal/devtools/newman
+        run: npm ci
+      - name: Newman tests
+        run: go test -tags newman ./internal/devtools/newman
+
+  # The backend of the desktop app that ships on Linux. Build only: nothing
+  # here opens the window.
+  desktop-build:
+    name: desktop build only (linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: desktop/frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install frontend
+        working-directory: desktop/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Install GTK 4 and WebKitGTK 6.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libwebkitgtk-6.0-dev
+      - name: Build the frontend
+        working-directory: desktop/frontend
+        run: pnpm run build
+      - name: Build the desktop app
+        run: go build -tags production -trimpath ./desktop

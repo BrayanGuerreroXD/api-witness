@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // Progress is one event of a long operation.
@@ -73,6 +73,8 @@ type ProjectView struct {
 	AnalyzedAt   time.Time         `json:"analyzed_at,omitzero"`
 	LastRuns     []RunSummary      `json:"last_runs,omitempty"`
 	NextAction   string            `json:"next_action,omitempty"`
+	// Notes explain what the analysis took from elsewhere than the code.
+	Notes []string `json:"notes,omitempty"`
 }
 
 // EvidenceView is one evidence record with an identifier.

@@ -1,6 +1,6 @@
 package reader
 
-import "github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+import "github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 
 // File is one file of the index. It must not be changed. Files that are not
 // source code have no language, tree, symbols or imports.

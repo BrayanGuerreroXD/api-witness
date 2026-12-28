@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/testapi"
+	"github.com/BrayanGuerreroXD/api-witness/internal/testapi"
 )
 
 const token = "e2e-token-value-1234"
