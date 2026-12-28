@@ -49,8 +49,10 @@ func summaries(facts []knowledge.Fact, gaps []knowledge.Gap) []app.OperationSumm
 		}
 	}
 	for _, gap := range gaps {
-		if row := rows[gap.Operation]; row != nil {
-			row.Gaps++
+		for _, operation := range blocked(gap) {
+			if row := rows[operation]; row != nil {
+				row.Gaps++
+			}
 		}
 	}
 	var out []app.OperationSummary
@@ -133,4 +135,13 @@ func (s *Service) ListGaps(ctx context.Context, req app.ListGapsRequest) (app.Pa
 		return none, err
 	}
 	return page(views, offset, total), nil
+}
+
+// blocked lists the operations of a gap: the ones it blocks, else the one it
+// belongs to. A gap shared by several operations names none as its own.
+func blocked(gap knowledge.Gap) []string {
+	if len(gap.Blocks) > 0 {
+		return gap.Blocks
+	}
+	return []string{gap.Operation}
 }

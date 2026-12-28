@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -105,7 +106,7 @@ func (s *Service) GetOperation(ctx context.Context, req app.OperationRequest) (a
 	}
 	var own []knowledge.Gap
 	for _, gap := range gaps {
-		if strings.EqualFold(gap.Operation, req.Operation) {
+		if slices.ContainsFunc(blocked(gap), func(o string) bool { return strings.EqualFold(o, req.Operation) }) {
 			own = append(own, gap)
 		}
 	}
