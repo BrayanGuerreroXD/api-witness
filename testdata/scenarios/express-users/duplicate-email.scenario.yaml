@@ -1,0 +1,42 @@
+schema: apiwitness.scenario/v1
+id: duplicate-email
+name: Reject a duplicate email
+purpose: Two users cannot register the same email address.
+vars:
+  email: "{{$randomEmail}}"
+steps:
+  - id: create-first
+    operation: POST /api/users
+    condition: success
+    request:
+      body:
+        name: First User
+        email: "{{email}}"
+        role: MEMBER
+    extract:
+      userId: body.id
+    assert:
+      - status: 201
+        evidence: "outcome:POST /api/users:success:201"
+
+  - id: create-second
+    operation: POST /api/users
+    condition: exception:DuplicateEmailError
+    request:
+      body:
+        name: Second User
+        email: "{{email}}"
+        role: MEMBER
+    assert:
+      - status: 409
+        evidence: "outcome:POST /api/users:exception:DuplicateEmailError:409"
+
+  - id: delete-first
+    operation: DELETE /api/users/{id}
+    condition: success
+    always: true
+    request:
+      path: { id: "{{userId}}" }
+    assert:
+      - status: 204
+        evidence: "outcome:DELETE /api/users/{id}:success:204"
