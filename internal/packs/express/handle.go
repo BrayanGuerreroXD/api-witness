@@ -1,6 +1,7 @@
 package express
 
 import (
+	"math"
 	"regexp"
 	"strings"
 
@@ -27,6 +28,9 @@ type run struct {
 	// once per operation.
 	walked   map[string][]thrown
 	followed int
+	// cut is the earliest caller a recursion was cut at while the function
+	// being read was walked.
+	cut int
 }
 
 // libraryStep reads a step that comes from a library or cannot be read.
@@ -87,7 +91,7 @@ func (r *run) auth(s step, name string) {
 
 // handle reads the chain of one operation and emits what it states.
 func (a *analysis) handle(op operation, at knowledge.SourceRef) {
-	r := &run{a: a, op: op, walked: map[string][]thrown{}}
+	r := &run{a: a, op: op, walked: map[string][]thrown{}, cut: math.MaxInt}
 	if len(op.chain) == 0 {
 		a.unsupported(op.id, "No handler of this route could be read.", op.id, at)
 		return
