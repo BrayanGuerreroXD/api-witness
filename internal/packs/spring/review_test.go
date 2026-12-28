@@ -156,9 +156,57 @@ record B(String name) {}
 	if v := factsByID(out)["parameter:POST /x:body"].Value; v.Type != "object" || v.Schema != "" {
 		t.Errorf("wrapped body = %+v", v)
 	}
-	for _, symbol := range []string{"C.x", "S.save", "spring.jackson.deserialization.unwrap-root-value"} {
+	for _, symbol := range []string{"C.x", "S", "spring.jackson.deserialization.unwrap-root-value"} {
 		if !slices.ContainsFunc(out.Gaps, func(g knowledge.Gap) bool { return g.Symbol == symbol }) {
 			t.Errorf("no gap %s: %+v", symbol, out.Gaps)
 		}
+	}
+}
+
+func TestDelegatingOverloadsAndCaughtLibraryExceptions(t *testing.T) {
+	out := analyse(t, write(t, map[string]string{"C.java": `package p;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+@RestController class C {
+    @GetMapping("/x") void x() {
+        try { token("a"); } catch (AuthenticationException e) { }
+    }
+    String token(String name) { return token(1); }
+    String token(Integer id) { throw new UsernameNotFoundException("x"); }
+}
+`}))
+	if len(out.Gaps) != 0 {
+		t.Errorf("gaps = %+v", out.Gaps)
+	}
+}
+
+func TestAdvicesStayInTheirService(t *testing.T) {
+	pom := "<project><dependencies><dependency><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>"
+	controller := func(name string) string {
+		return "package " + name + "; import org.springframework.web.bind.annotation.*;\n" +
+			"@RestController class C { @GetMapping(\"/" + name + "\") void x() { throw new IllegalStateException(); } }"
+	}
+	advice := func(name, status string) string {
+		return "package " + name + "; import org.springframework.web.bind.annotation.*; import org.springframework.http.*;\n" +
+			"@RestControllerAdvice class E" + status + " { @ExceptionHandler(IllegalStateException.class)\n" +
+			"@ResponseStatus(HttpStatus." + status + ") void h() {} }"
+	}
+	out := analyse(t, write(t, map[string]string{
+		"a/pom.xml": pom, "b/pom.xml": pom, "shared/pom.xml": pom,
+		"a/src/main/java/a/C.java": controller("a"), "a/src/main/java/a/E.java": advice("a", "CONFLICT"),
+		"b/src/main/java/b/C.java":      controller("b"),
+		"shared/src/main/java/s/E.java": advice("s", "GONE"),
+	}))
+	facts := factsByID(out)
+	for _, id := range []string{
+		"outcome:GET /b:exception:IllegalStateException:410",
+	} {
+		if _, ok := facts[id]; !ok {
+			t.Errorf("missing %s: %+v", id, out.Gaps)
+		}
+	}
+	if _, ok := facts["outcome:GET /b:exception:IllegalStateException:409"]; ok {
+		t.Error("an advice of another service was applied")
 	}
 }

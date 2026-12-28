@@ -129,3 +129,16 @@ func TestRulesAreData(t *testing.T) {
 		t.Error("pack description is incomplete")
 	}
 }
+
+func TestGenericEnvelopesKeepTheirArguments(t *testing.T) {
+	facts := factsByID(analyse(t, fixtureDir("envelope")))
+	for id, want := range map[string]string{
+		"response_schema:GET /tree:success":            "ref:Envelope<array<Menu>>",
+		"schema_field:Envelope<array<Menu>>.data":      "array<ref:Menu>",
+		"schema_field:Envelope<map<array<Menu>>>.data": "map<array<ref:Menu>>",
+	} {
+		if got := facts[id].Value.Type; got != want {
+			t.Errorf("%s: type %q, want %q", id, got, want)
+		}
+	}
+}

@@ -2,8 +2,10 @@ package spring
 
 import (
 	"context"
+	"strconv"
 	"testing"
 
+	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/brayanguerrero/apiwitness/internal/project"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
 )
@@ -30,18 +32,22 @@ func TestTypeMapper(t *testing.T) {
 		{"Map<String, List<Integer>>", "map<array<integer>>"}, {"Mono<ResponseEntity<Item>>", "ref:Item"},
 		{"Flux<Item>", "array<ref:Item>"}, {"Optional<String>", "string"},
 		{"CompletableFuture<Color>", "string"}, {"java.util.List<java.lang.String>", "array<string>"},
-		{"Page<Item>", "ref:Page<Item>"}, {"Box<List<Item>,String>", "ref:Box<array<ref:Item>,string>"},
+		{"Page<Item>", "ref:Page<Item>"}, {"Box<List<Item>,String>", "ref:Box<array<Item>,string>"},
+		{"Box<Page<Map<String, Item>>, int[][]>", "ref:Box<Page<map<Item>>,array<array<integer>>>"},
+		{"Page<? extends List<Item>[]>", "ref:Page<array<array<Item>>>"}, {"Box<?, ? super Item>", "ref:Box<unknown,unknown>"},
+		{"Item[][]", "array<array<ref:Item>>"}, {"byte[][]", "array<binary>"},
 		{"Mono<Void>", "unknown"}, {"ResponseEntity<?>", "unknown"}, {"Vendor", "ref:Vendor"},
 	}
 	source := "package p; class Item {} class Box<A,B> {} class Page<T> {} enum Color { RED }\nclass Holder {\n"
 	for i, tt := range tests {
-		source += tt.java + " f" + string(rune('a'+i)) + ";\n"
+		source += tt.java + " f" + strconv.Itoa(i) + ";\n"
 	}
 	a := newAnalysis(context.Background(), index(t, map[string]string{"p/Holder.java": source + "}\n"}), nil)
 	a.loadClasses()
 	holder := a.classes["p.Holder"]
 	for i, tt := range tests {
-		if got := a.neutral(a.typeOf(holder, holder.fields[i].typ, nil, 0)); got != tt.want {
+		got := a.neutral(a.typeOf(holder, holder.fields[i].typ, nil, 0))
+		if got != tt.want || !knowledge.ValidType(got) {
 			t.Errorf("%s: %s, want %s", tt.java, got, tt.want)
 		}
 	}
@@ -95,5 +101,24 @@ func TestDetectsNothingElsewhere(t *testing.T) {
 	}))
 	if err != nil || len(found) != 0 {
 		t.Errorf("found = %v, %v", found, err)
+	}
+}
+
+func TestTestCodeIsRecognised(t *testing.T) {
+	for path, want := range map[string]bool{
+		"src/test/java/A.java": true, "api/src/integrationTest/java/A.java": true,
+		"src/testFixtures/java/A.java": true, "src/main/java/A.java": false,
+		"src/main/java/test/A.java": false, "contest/src/main/java/A.java": false,
+	} {
+		if isTestPath(path) != want {
+			t.Errorf("isTestPath(%q) = %v", path, !want)
+		}
+	}
+	for name, want := range map[string]bool{
+		"UserTest": true, "UserTests": true, "UserIT": true, "AUDIT": false, "Testimony": false, "Visit": false,
+	} {
+		if testClass.MatchString(name) != want {
+			t.Errorf("testClass(%q) = %v", name, !want)
+		}
 	}
 }
