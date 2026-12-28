@@ -3,8 +3,10 @@ import type { ApiClient } from "../../api/client";
 import type { SettingsView } from "../../api/types";
 import { Dialog } from "../../components/Dialog";
 import { Field, Select, TextArea, TextInput } from "../../components/Field";
+import { ErrorState, Loading } from "../../components/States";
 import { messages } from "../../messages";
 import { useResource } from "../../state/useResource";
+import { agentNote } from "../InvestigateDialog";
 
 const m = messages.settings;
 
@@ -130,15 +132,13 @@ export function AgentsSection({ client }: { client: ApiClient }) {
   return (
     <section aria-label={m.agents} className="flex flex-col gap-1">
       <h2 className="heading">{m.agents}</h2>
-      {agents.error && (
-        <p className="text-muted">
-          {agents.error.code === "not_implemented" ? m.agentsLater : agents.error.message}
-        </p>
-      )}
+      {agents.loading && <Loading />}
+      {agents.error && <ErrorState error={agents.error} retry={agents.reload} inline />}
       <ul>
         {agents.data?.map((a) => (
           <li key={a.name}>
-            {`${a.name}: ${a.installed ? m.installed : m.notInstalled} ${a.version ?? ""} ${a.message ?? ""}`}
+            <span className="font-semibold">{a.name}</span>{" "}
+            <span className="text-muted text-sm">{agentNote(a)}</span>
           </li>
         ))}
       </ul>

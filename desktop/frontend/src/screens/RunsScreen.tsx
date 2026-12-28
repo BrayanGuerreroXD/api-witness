@@ -6,9 +6,10 @@ import { EmptyState } from "../components/EmptyState";
 import { formatTime } from "../components/format";
 import { ErrorState, Loading } from "../components/States";
 import { StatusBadge } from "../components/StatusBadge";
+import { WindowedList } from "../components/WindowedList";
 import { messages } from "../messages";
 import { useResource } from "../state/useResource";
-import { Columns, ListRow } from "./Columns";
+import { Columns } from "./Columns";
 import { RunDetail } from "./RunDetail";
 import { resultSubject } from "./subject";
 
@@ -73,25 +74,30 @@ export function RunsScreen(props: Props) {
       detailTitle={title}
       subject={result && resultSubject(result)}
       list={
-        <ul className="min-h-0 flex-1 overflow-auto bg-sunken">
-          {rows.map((r) => (
-            <ListRow
-              key={r.id}
-              current={r.id === id}
-              onClick={() => {
-                setChosenRun(r.id);
-                setStepId(undefined);
-                setChosen(undefined);
-              }}
-            >
-              <span className="font-semibold">{name(r.scenario_id)}</span>
-              <StatusBadge status={r.state} />
-              <span className="text-muted text-xs">
-                {formatTime(r.started_at)} · {r.environment}
-              </span>
-            </ListRow>
-          ))}
-        </ul>
+        <div className="flex min-h-0 flex-1 flex-col bg-sunken">
+          <WindowedList
+            label={m.list}
+            items={rows}
+            keyOf={(r) => r.id}
+            current={id}
+            onSelect={(next) => {
+              setChosenRun(next);
+              setStepId(undefined);
+              setChosen(undefined);
+            }}
+            rowRem={4.75}
+          >
+            {(r) => (
+              <>
+                <span className="w-full truncate font-semibold">{name(r.scenario_id)}</span>
+                <StatusBadge status={r.state} />
+                <span className="w-full truncate text-muted text-xs">
+                  {formatTime(r.started_at)} · {r.environment}
+                </span>
+              </>
+            )}
+          </WindowedList>
+        </div>
       }
     >
       {detail.error && <ErrorState error={detail.error} retry={detail.reload} inline />}

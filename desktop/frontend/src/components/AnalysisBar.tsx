@@ -12,7 +12,9 @@ export function AnalysisBar({ analysis }: { analysis: Analysis }) {
     const stage = progress ? (m.stages[progress.stage] ?? progress.stage) : m.starting;
     return (
       <div className="flex items-center gap-3 border-line border-b bg-raised px-3 py-1.5">
-        <span className="whitespace-nowrap font-semibold">{stage}</span>
+        <span role="status" className="whitespace-nowrap font-semibold">
+          {stage}
+        </span>
         <progress
           aria-label={m.progress}
           max={progress?.total || undefined}

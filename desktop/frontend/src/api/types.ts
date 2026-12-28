@@ -92,3 +92,29 @@ export type AuthView = Wire<app.AuthView>;
 export type AgentStatus = Wire<app.AgentStatus>;
 /** The settings to change; absent fields stay. */
 export type SettingsPatch = Partial<Omit<Wire<app.UpdateSettingsRequest>, "project_id">>;
+
+export type ConsentView = Wire<app.ConsentView>;
+export type InvestigationView = Wire<app.InvestigationView>;
+export type CheckFailure = Wire<app.CheckFailure>;
+
+/** An accepted trace, as submitted (schemas/trace.v1.json). */
+export interface TraceDocument {
+  gap_id: string;
+  conclusion: {
+    kind: string;
+    operation?: string;
+    condition?: string;
+    status?: number;
+    schema?: string;
+    from?: string;
+    to?: string;
+  };
+  steps: {
+    from: string;
+    to: string;
+    relation: string;
+    cite: { path: string; lines: number[]; quote: string };
+  }[];
+  assumptions?: string[] | null;
+}
+export type TraceView = Omit<Wire<app.TraceView>, "trace"> & { trace: TraceDocument };

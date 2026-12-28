@@ -14,6 +14,7 @@ declare module "@wailsio/runtime" {
         interface CustomEvents {
             "analyze:progress": services$0.AnalyzeProgress;
             "close:requested": void;
+            "investigation:progress": services$0.InvestigationProgress;
             "run:progress": services$0.RunProgress;
         }
     }
