@@ -7,10 +7,59 @@ import { Create as $Create } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as json$0 from "../../../../../encoding/json/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as knowledge$0 from "../knowledge/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as runner$0 from "../runner/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as scenario$0 from "../scenario/models.js";
+
+/**
+ * AgentStatus says whether an agent can be launched.
+ */
+export class AgentStatus {
+    "name": string;
+    "installed": boolean;
+    "version"?: string;
+    "tested": boolean;
+
+    /**
+     * how to enable it
+     */
+    "message"?: string;
+
+    /**
+     * MCPOnly says ApiWitness will not launch this agent; Message says why.
+     */
+    "mcp_only"?: boolean;
+
+    /** Creates a new AgentStatus instance. */
+    constructor($$source: Partial<AgentStatus> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("installed" in $$source)) {
+            this["installed"] = false;
+        }
+        if (!("tested" in $$source)) {
+            this["tested"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AgentStatus instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AgentStatus {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AgentStatus($$parsedSource as Partial<AgentStatus>);
+    }
+}
 
 /**
  * AnalyzeRequest names the folder to analyse.
@@ -33,6 +82,178 @@ export class AnalyzeRequest {
     static createFrom($$source: any = {}): AnalyzeRequest {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new AnalyzeRequest($$parsedSource as Partial<AnalyzeRequest>);
+    }
+}
+
+/**
+ * ApprovalView is one run request.
+ */
+export class ApprovalView {
+    "id": string;
+
+    /**
+     * a Status constant
+     */
+    "state": string;
+
+    /**
+     * typed by the person who approves
+     */
+    "code": string;
+    "requested_by": string;
+    "created_at": string;
+    "expires_at": string;
+    "plan": RunPlan;
+
+    /** Creates a new ApprovalView instance. */
+    constructor($$source: Partial<ApprovalView> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("state" in $$source)) {
+            this["state"] = "";
+        }
+        if (!("code" in $$source)) {
+            this["code"] = "";
+        }
+        if (!("requested_by" in $$source)) {
+            this["requested_by"] = "";
+        }
+        if (!("created_at" in $$source)) {
+            this["created_at"] = "0001-01-01T00:00:00.000Z";
+        }
+        if (!("expires_at" in $$source)) {
+            this["expires_at"] = "0001-01-01T00:00:00.000Z";
+        }
+        if (!("plan" in $$source)) {
+            this["plan"] = (new RunPlan());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ApprovalView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ApprovalView {
+        const $$createField6_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("plan" in $$parsedSource) {
+            $$parsedSource["plan"] = $$createField6_0($$parsedSource["plan"]);
+        }
+        return new ApprovalView($$parsedSource as Partial<ApprovalView>);
+    }
+}
+
+/**
+ * ApproveDraftRequest approves the content a person read.
+ */
+export class ApproveDraftRequest {
+    "project_id": string;
+    "scenario_id": string;
+
+    /**
+     * Hash is that of the file as it was shown (ScenarioView.Hash). A file
+     * that differs by now is not approved.
+     */
+    "hash": string;
+
+    /** Creates a new ApproveDraftRequest instance. */
+    constructor($$source: Partial<ApproveDraftRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+        if (!("hash" in $$source)) {
+            this["hash"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ApproveDraftRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ApproveDraftRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ApproveDraftRequest($$parsedSource as Partial<ApproveDraftRequest>);
+    }
+}
+
+/**
+ * AssertionLabel is the computed label of one assertion.
+ */
+export class AssertionLabel {
+    "step_id": string;
+
+    /**
+     * zero-based position in the step
+     */
+    "index": number;
+    "label": Label;
+
+    /**
+     * cited fact id
+     */
+    "evidence"?: string;
+
+    /** Creates a new AssertionLabel instance. */
+    constructor($$source: Partial<AssertionLabel> = {}) {
+        if (!("step_id" in $$source)) {
+            this["step_id"] = "";
+        }
+        if (!("index" in $$source)) {
+            this["index"] = 0;
+        }
+        if (!("label" in $$source)) {
+            this["label"] = knowledge$0.Label.$zero;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AssertionLabel instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AssertionLabel {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AssertionLabel($$parsedSource as Partial<AssertionLabel>);
+    }
+}
+
+/**
+ * AuthView is how requests authenticate. Secret fields hold references, env:NAME
+ * or keyring:name, never values.
+ */
+export class AuthView {
+    /**
+     * none, bearer, basic or api_key
+     */
+    "type": string;
+    "token"?: string;
+    "username"?: string;
+    "password"?: string;
+    "header"?: string;
+    "query"?: string;
+    "value"?: string;
+
+    /** Creates a new AuthView instance. */
+    constructor($$source: Partial<AuthView> = {}) {
+        if (!("type" in $$source)) {
+            this["type"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AuthView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AuthView {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new AuthView($$parsedSource as Partial<AuthView>);
     }
 }
 
@@ -88,7 +309,7 @@ export class ChangeSet {
      * Creates a new ChangeSet instance from a string or object.
      */
     static createFrom($$source: any = {}): ChangeSet {
-        const $$createField0_0 = $$createType1;
+        const $$createField0_0 = $$createType2;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("changes" in $$parsedSource) {
             $$parsedSource["changes"] = $$createField0_0($$parsedSource["changes"]);
@@ -126,6 +347,131 @@ export class ChangesRequest {
 }
 
 /**
+ * CheckFailure is one reason a trace was rejected.
+ */
+export class CheckFailure {
+    /**
+     * requirement id, such as IN-3
+     */
+    "check": string;
+
+    /**
+     * one-based; zero for the whole trace
+     */
+    "step"?: number;
+    "message": string;
+
+    /** Creates a new CheckFailure instance. */
+    constructor($$source: Partial<CheckFailure> = {}) {
+        if (!("check" in $$source)) {
+            this["check"] = "";
+        }
+        if (!("message" in $$source)) {
+            this["message"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new CheckFailure instance from a string or object.
+     */
+    static createFrom($$source: any = {}): CheckFailure {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new CheckFailure($$parsedSource as Partial<CheckFailure>);
+    }
+}
+
+/**
+ * ConsentRequest names an agent for a project.
+ */
+export class ConsentRequest {
+    "project_id": string;
+    "agent": string;
+
+    /** Creates a new ConsentRequest instance. */
+    constructor($$source: Partial<ConsentRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("agent" in $$source)) {
+            this["agent"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ConsentRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ConsentRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ConsentRequest($$parsedSource as Partial<ConsentRequest>);
+    }
+}
+
+/**
+ * ConsentView says what the user is asked to accept before the first use.
+ */
+export class ConsentView {
+    "agent": string;
+    "accepted": boolean;
+    "notice": string;
+
+    /** Creates a new ConsentView instance. */
+    constructor($$source: Partial<ConsentView> = {}) {
+        if (!("agent" in $$source)) {
+            this["agent"] = "";
+        }
+        if (!("accepted" in $$source)) {
+            this["accepted"] = false;
+        }
+        if (!("notice" in $$source)) {
+            this["notice"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ConsentView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ConsentView {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ConsentView($$parsedSource as Partial<ConsentView>);
+    }
+}
+
+/**
+ * DecisionRequest approves or rejects a run request.
+ */
+export class DecisionRequest {
+    "project_id": string;
+    "approval_id": string;
+    "code"?: string;
+
+    /** Creates a new DecisionRequest instance. */
+    constructor($$source: Partial<DecisionRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("approval_id" in $$source)) {
+            this["approval_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DecisionRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DecisionRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DecisionRequest($$parsedSource as Partial<DecisionRequest>);
+    }
+}
+
+/**
  * DeleteProjectRequest removes a project's data. Scenario files are kept
  * unless DeleteScenarios is set.
  */
@@ -148,6 +494,82 @@ export class DeleteProjectRequest {
     static createFrom($$source: any = {}): DeleteProjectRequest {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new DeleteProjectRequest($$parsedSource as Partial<DeleteProjectRequest>);
+    }
+}
+
+/**
+ * EnvironmentRequest names an environment.
+ */
+export class EnvironmentRequest {
+    "project_id": string;
+    "name": string;
+
+    /** Creates a new EnvironmentRequest instance. */
+    constructor($$source: Partial<EnvironmentRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new EnvironmentRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): EnvironmentRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new EnvironmentRequest($$parsedSource as Partial<EnvironmentRequest>);
+    }
+}
+
+/**
+ * EnvironmentView is one target of runs.
+ */
+export class EnvironmentView {
+    "name": string;
+    "base_url": string;
+    "auth": AuthView;
+    "allow_non_loopback"?: boolean;
+    "allow_unattended"?: boolean;
+    "follow_redirects"?: boolean;
+
+    /**
+     * Vars are the values of {{env.name}}: literals or secret references.
+     */
+    "vars"?: { [_ in string]?: string };
+
+    /** Creates a new EnvironmentView instance. */
+    constructor($$source: Partial<EnvironmentView> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("base_url" in $$source)) {
+            this["base_url"] = "";
+        }
+        if (!("auth" in $$source)) {
+            this["auth"] = (new AuthView());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new EnvironmentView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): EnvironmentView {
+        const $$createField2_0 = $$createType3;
+        const $$createField6_0 = $$createType4;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("auth" in $$parsedSource) {
+            $$parsedSource["auth"] = $$createField2_0($$parsedSource["auth"]);
+        }
+        if ("vars" in $$parsedSource) {
+            $$parsedSource["vars"] = $$createField6_0($$parsedSource["vars"]);
+        }
+        return new EnvironmentView($$parsedSource as Partial<EnvironmentView>);
     }
 }
 
@@ -184,11 +606,11 @@ export class EvidenceView {
      * Creates a new EvidenceView instance from a string or object.
      */
     static createFrom($$source: any = {}): EvidenceView {
-        const $$createField2_0 = $$createType3;
-        const $$createField3_0 = $$createType4;
-        const $$createField4_0 = $$createType6;
-        const $$createField5_0 = $$createType8;
-        const $$createField6_0 = $$createType10;
+        const $$createField2_0 = $$createType6;
+        const $$createField3_0 = $$createType7;
+        const $$createField4_0 = $$createType9;
+        const $$createField5_0 = $$createType11;
+        const $$createField6_0 = $$createType13;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("source" in $$parsedSource) {
             $$parsedSource["source"] = $$createField2_0($$parsedSource["source"]);
@@ -206,6 +628,108 @@ export class EvidenceView {
             $$parsedSource["trace"] = $$createField6_0($$parsedSource["trace"]);
         }
         return new EvidenceView($$parsedSource as Partial<EvidenceView>);
+    }
+}
+
+/**
+ * ExportNote is something the target format cannot represent.
+ */
+export class ExportNote {
+    "step_id"?: string;
+    "feature": string;
+    "message": string;
+
+    /** Creates a new ExportNote instance. */
+    constructor($$source: Partial<ExportNote> = {}) {
+        if (!("feature" in $$source)) {
+            this["feature"] = "";
+        }
+        if (!("message" in $$source)) {
+            this["message"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ExportNote instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ExportNote {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ExportNote($$parsedSource as Partial<ExportNote>);
+    }
+}
+
+/**
+ * ExportRequest exports one scenario.
+ */
+export class ExportRequest {
+    "project_id": string;
+    "scenario_id": string;
+    "environment"?: string;
+
+    /**
+     * empty uses the export folder
+     */
+    "out"?: string;
+    "overwrite"?: boolean;
+
+    /**
+     * RequireApproved refuses drafts and unapproved agent scenarios.
+     */
+    "require_approved"?: boolean;
+
+    /** Creates a new ExportRequest instance. */
+    constructor($$source: Partial<ExportRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ExportRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ExportRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ExportRequest($$parsedSource as Partial<ExportRequest>);
+    }
+}
+
+/**
+ * ExportResult lists what was written and what was left out.
+ */
+export class ExportResult {
+    "files": string[];
+    "unsupported"?: ExportNote[];
+
+    /** Creates a new ExportResult instance. */
+    constructor($$source: Partial<ExportResult> = {}) {
+        if (!("files" in $$source)) {
+            this["files"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ExportResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ExportResult {
+        const $$createField0_0 = $$createType14;
+        const $$createField1_0 = $$createType16;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("files" in $$parsedSource) {
+            $$parsedSource["files"] = $$createField0_0($$parsedSource["files"]);
+        }
+        if ("unsupported" in $$parsedSource) {
+            $$parsedSource["unsupported"] = $$createField1_0($$parsedSource["unsupported"]);
+        }
+        return new ExportResult($$parsedSource as Partial<ExportResult>);
     }
 }
 
@@ -256,6 +780,11 @@ export class FactView {
     "proposed_by"?: string;
     "accepted"?: boolean;
     "observation"?: Observation | null;
+
+    /**
+     * Observations is the latest one of each environment.
+     */
+    "observations"?: Observation[];
     "stale": boolean;
     "conflicts"?: string[];
     "evidence"?: EvidenceView[];
@@ -288,10 +817,11 @@ export class FactView {
      * Creates a new FactView instance from a string or object.
      */
     static createFrom($$source: any = {}): FactView {
-        const $$createField4_0 = $$createType11;
-        const $$createField9_0 = $$createType13;
-        const $$createField11_0 = $$createType14;
-        const $$createField12_0 = $$createType16;
+        const $$createField4_0 = $$createType17;
+        const $$createField9_0 = $$createType19;
+        const $$createField10_0 = $$createType20;
+        const $$createField12_0 = $$createType14;
+        const $$createField13_0 = $$createType22;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("value" in $$parsedSource) {
             $$parsedSource["value"] = $$createField4_0($$parsedSource["value"]);
@@ -299,13 +829,55 @@ export class FactView {
         if ("observation" in $$parsedSource) {
             $$parsedSource["observation"] = $$createField9_0($$parsedSource["observation"]);
         }
+        if ("observations" in $$parsedSource) {
+            $$parsedSource["observations"] = $$createField10_0($$parsedSource["observations"]);
+        }
         if ("conflicts" in $$parsedSource) {
-            $$parsedSource["conflicts"] = $$createField11_0($$parsedSource["conflicts"]);
+            $$parsedSource["conflicts"] = $$createField12_0($$parsedSource["conflicts"]);
         }
         if ("evidence" in $$parsedSource) {
-            $$parsedSource["evidence"] = $$createField12_0($$parsedSource["evidence"]);
+            $$parsedSource["evidence"] = $$createField13_0($$parsedSource["evidence"]);
         }
         return new FactView($$parsedSource as Partial<FactView>);
+    }
+}
+
+/**
+ * FileTarget is a scenario file and where to run it, for someone who has no
+ * project: nothing is registered and no history is kept.
+ */
+export class FileTarget {
+    "file": string;
+    "base_url": string;
+    "vars"?: { [_ in string]?: string };
+
+    /**
+     * env:NAME of a bearer token
+     */
+    "token"?: string;
+
+    /** Creates a new FileTarget instance. */
+    constructor($$source: Partial<FileTarget> = {}) {
+        if (!("file" in $$source)) {
+            this["file"] = "";
+        }
+        if (!("base_url" in $$source)) {
+            this["base_url"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FileTarget instance from a string or object.
+     */
+    static createFrom($$source: any = {}): FileTarget {
+        const $$createField2_0 = $$createType4;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("vars" in $$parsedSource) {
+            $$parsedSource["vars"] = $$createField2_0($$parsedSource["vars"]);
+        }
+        return new FileTarget($$parsedSource as Partial<FileTarget>);
     }
 }
 
@@ -361,8 +933,8 @@ export class GapView {
      * Creates a new GapView instance from a string or object.
      */
     static createFrom($$source: any = {}): GapView {
-        const $$createField5_0 = $$createType2;
-        const $$createField6_0 = $$createType4;
+        const $$createField5_0 = $$createType5;
+        const $$createField6_0 = $$createType7;
         const $$createField7_0 = $$createType14;
         const $$createField8_0 = $$createType14;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
@@ -383,9 +955,201 @@ export class GapView {
 }
 
 /**
+ * GetRunRequest names a run, or the approval request that will produce it.
+ */
+export class GetRunRequest {
+    "project_id": string;
+    "run_id": string;
+
+    /** Creates a new GetRunRequest instance. */
+    constructor($$source: Partial<GetRunRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("run_id" in $$source)) {
+            this["run_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new GetRunRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): GetRunRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new GetRunRequest($$parsedSource as Partial<GetRunRequest>);
+    }
+}
+
+/**
+ * InvestigateRequest sends one gap to an agent.
+ */
+export class InvestigateRequest {
+    "project_id": string;
+    "gap_id": string;
+    "agent": string;
+
+    /**
+     * empty uses the agent's default
+     */
+    "model"?: string;
+
+    /** Creates a new InvestigateRequest instance. */
+    constructor($$source: Partial<InvestigateRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("gap_id" in $$source)) {
+            this["gap_id"] = "";
+        }
+        if (!("agent" in $$source)) {
+            this["agent"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new InvestigateRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): InvestigateRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new InvestigateRequest($$parsedSource as Partial<InvestigateRequest>);
+    }
+}
+
+/**
+ * InvestigationView is the result of one investigation.
+ */
+export class InvestigationView {
+    "id": string;
+    "gap_id": string;
+    "agent": string;
+    "result": TraceResult;
+
+    /**
+     * only as reported by the agent
+     */
+    "usage"?: string;
+
+    /** Creates a new InvestigationView instance. */
+    constructor($$source: Partial<InvestigationView> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("gap_id" in $$source)) {
+            this["gap_id"] = "";
+        }
+        if (!("agent" in $$source)) {
+            this["agent"] = "";
+        }
+        if (!("result" in $$source)) {
+            this["result"] = (new TraceResult());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new InvestigationView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): InvestigationView {
+        const $$createField3_0 = $$createType23;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("result" in $$parsedSource) {
+            $$parsedSource["result"] = $$createField3_0($$parsedSource["result"]);
+        }
+        return new InvestigationView($$parsedSource as Partial<InvestigationView>);
+    }
+}
+
+/**
+ * Issue is one validation finding.
+ */
+export class Issue {
+    /**
+     * error or warning
+     */
+    "severity": string;
+    "code": string;
+    "step_id"?: string;
+
+    /**
+     * place in the file, such as steps[0].assert[1]
+     */
+    "path"?: string;
+    "line"?: number;
+    "message": string;
+    "suggestion"?: string;
+
+    /** Creates a new Issue instance. */
+    constructor($$source: Partial<Issue> = {}) {
+        if (!("severity" in $$source)) {
+            this["severity"] = "";
+        }
+        if (!("code" in $$source)) {
+            this["code"] = "";
+        }
+        if (!("message" in $$source)) {
+            this["message"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Issue instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Issue {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new Issue($$parsedSource as Partial<Issue>);
+    }
+}
+
+/**
  * Label is how much a fact can be trusted.
  */
 export type Label = knowledge$0.Label;
+
+/**
+ * ListApprovalsRequest lists run requests.
+ */
+export class ListApprovalsRequest {
+    "project_id": string;
+
+    /**
+     * empty lists all
+     */
+    "state"?: string;
+
+    /**
+     * NextCursor of the previous page
+     */
+    "cursor"?: string;
+
+    /**
+     * zero means the default
+     */
+    "limit"?: number;
+
+    /** Creates a new ListApprovalsRequest instance. */
+    constructor($$source: Partial<ListApprovalsRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ListApprovalsRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ListApprovalsRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ListApprovalsRequest($$parsedSource as Partial<ListApprovalsRequest>);
+    }
+}
 
 /**
  * ListGapsRequest filters the gaps of a project.
@@ -459,6 +1223,109 @@ export class ListOperationsRequest {
     static createFrom($$source: any = {}): ListOperationsRequest {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new ListOperationsRequest($$parsedSource as Partial<ListOperationsRequest>);
+    }
+}
+
+/**
+ * ListRunsRequest lists history, newest first.
+ */
+export class ListRunsRequest {
+    "project_id": string;
+    "scenario_id"?: string;
+
+    /**
+     * NextCursor of the previous page
+     */
+    "cursor"?: string;
+
+    /**
+     * zero means the default
+     */
+    "limit"?: number;
+
+    /** Creates a new ListRunsRequest instance. */
+    constructor($$source: Partial<ListRunsRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ListRunsRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ListRunsRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ListRunsRequest($$parsedSource as Partial<ListRunsRequest>);
+    }
+}
+
+/**
+ * ListScenariosRequest lists approved files, drafts or both.
+ */
+export class ListScenariosRequest {
+    "project_id": string;
+    "drafts_only"?: boolean;
+
+    /**
+     * NextCursor of the previous page
+     */
+    "cursor"?: string;
+
+    /**
+     * zero means the default
+     */
+    "limit"?: number;
+
+    /** Creates a new ListScenariosRequest instance. */
+    constructor($$source: Partial<ListScenariosRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ListScenariosRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ListScenariosRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ListScenariosRequest($$parsedSource as Partial<ListScenariosRequest>);
+    }
+}
+
+/**
+ * NewScenarioRequest asks for a starting scenario.
+ */
+export class NewScenarioRequest {
+    "project_id": string;
+    "name": string;
+    "operations"?: string[];
+
+    /** Creates a new NewScenarioRequest instance. */
+    constructor($$source: Partial<NewScenarioRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new NewScenarioRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): NewScenarioRequest {
+        const $$createField2_0 = $$createType14;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("operations" in $$parsedSource) {
+            $$parsedSource["operations"] = $$createField2_0($$parsedSource["operations"]);
+        }
+        return new NewScenarioRequest($$parsedSource as Partial<NewScenarioRequest>);
     }
 }
 
@@ -634,15 +1501,15 @@ export class OperationView {
      * Creates a new OperationView instance from a string or object.
      */
     static createFrom($$source: any = {}): OperationView {
-        const $$createField7_0 = $$createType18;
-        const $$createField8_0 = $$createType18;
-        const $$createField9_0 = $$createType18;
-        const $$createField10_0 = $$createType18;
-        const $$createField11_0 = $$createType18;
-        const $$createField12_0 = $$createType18;
-        const $$createField13_0 = $$createType18;
-        const $$createField14_0 = $$createType18;
-        const $$createField15_0 = $$createType20;
+        const $$createField7_0 = $$createType25;
+        const $$createField8_0 = $$createType25;
+        const $$createField9_0 = $$createType25;
+        const $$createField10_0 = $$createType25;
+        const $$createField11_0 = $$createType25;
+        const $$createField12_0 = $$createType25;
+        const $$createField13_0 = $$createType25;
+        const $$createField14_0 = $$createType25;
+        const $$createField15_0 = $$createType27;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("declaration" in $$parsedSource) {
             $$parsedSource["declaration"] = $$createField7_0($$parsedSource["declaration"]);
@@ -706,7 +1573,7 @@ export class Page<T> {
      * of the generic class Page.
      */
     static createFrom<T = any>($$createParamT: (source: any) => T): ($$source?: any) => Page<T> {
-        const $$createField0_0 = $$createType21($$createParamT);
+        const $$createField0_0 = $$createType28($$createParamT);
         return ($$source: any = {}) => {
             let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
             if ("items" in $$parsedSource) {
@@ -743,6 +1610,47 @@ export class PageRequest {
     static createFrom($$source: any = {}): PageRequest {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new PageRequest($$parsedSource as Partial<PageRequest>);
+    }
+}
+
+/**
+ * PlanRunRequest names what would run and where.
+ */
+export class PlanRunRequest {
+    "project_id": string;
+    "scenario_id": string;
+    "environment": string;
+
+    /**
+     * Standalone, when set, replaces the three fields above.
+     */
+    "standalone"?: FileTarget | null;
+
+    /** Creates a new PlanRunRequest instance. */
+    constructor($$source: Partial<PlanRunRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+        if (!("environment" in $$source)) {
+            this["environment"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new PlanRunRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): PlanRunRequest {
+        const $$createField3_0 = $$createType30;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("standalone" in $$parsedSource) {
+            $$parsedSource["standalone"] = $$createField3_0($$parsedSource["standalone"]);
+        }
+        return new PlanRunRequest($$parsedSource as Partial<PlanRunRequest>);
     }
 }
 
@@ -885,9 +1793,9 @@ export class ProjectView {
      * Creates a new ProjectView instance from a string or object.
      */
     static createFrom($$source: any = {}): ProjectView {
-        const $$createField3_0 = $$createType23;
-        const $$createField8_0 = $$createType24;
-        const $$createField10_0 = $$createType26;
+        const $$createField3_0 = $$createType32;
+        const $$createField8_0 = $$createType33;
+        const $$createField10_0 = $$createType35;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("frameworks" in $$parsedSource) {
             $$parsedSource["frameworks"] = $$createField3_0($$parsedSource["frameworks"]);
@@ -901,6 +1809,16 @@ export class ProjectView {
         return new ProjectView($$parsedSource as Partial<ProjectView>);
     }
 }
+
+/**
+ * RecordedRequest is a request as it was sent.
+ */
+export const RecordedRequest = runner$0.RecordedRequest;
+
+/**
+ * RecordedRequest is a request as it was sent.
+ */
+export type RecordedRequest = runner$0.RecordedRequest;
 
 /**
  * ResolveProjectRequest names a folder inside a registered project.
@@ -923,6 +1841,135 @@ export class ResolveProjectRequest {
     static createFrom($$source: any = {}): ResolveProjectRequest {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new ResolveProjectRequest($$parsedSource as Partial<ResolveProjectRequest>);
+    }
+}
+
+/**
+ * Run is one execution of a scenario.
+ */
+export const Run = runner$0.Run;
+
+/**
+ * Run is one execution of a scenario.
+ */
+export type Run = runner$0.Run;
+
+/**
+ * RunPlan is what a person sees before a run: the target, the requests and the
+ * assertions nothing proves.
+ */
+export class RunPlan {
+    "scenario_id": string;
+    "scenario_name": string;
+    "scenario_hash": string;
+    "environment": string;
+    "base_url": string;
+    "allow_unattended": boolean;
+
+    /**
+     * masked; variables unresolved
+     */
+    "requests": RecordedRequest[];
+    "unproven"?: AssertionLabel[];
+
+    /**
+     * why labels are weaker than usual
+     */
+    "note"?: string;
+
+    /** Creates a new RunPlan instance. */
+    constructor($$source: Partial<RunPlan> = {}) {
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+        if (!("scenario_name" in $$source)) {
+            this["scenario_name"] = "";
+        }
+        if (!("scenario_hash" in $$source)) {
+            this["scenario_hash"] = "";
+        }
+        if (!("environment" in $$source)) {
+            this["environment"] = "";
+        }
+        if (!("base_url" in $$source)) {
+            this["base_url"] = "";
+        }
+        if (!("allow_unattended" in $$source)) {
+            this["allow_unattended"] = false;
+        }
+        if (!("requests" in $$source)) {
+            this["requests"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RunPlan instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RunPlan {
+        const $$createField6_0 = $$createType37;
+        const $$createField7_0 = $$createType39;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("requests" in $$parsedSource) {
+            $$parsedSource["requests"] = $$createField6_0($$parsedSource["requests"]);
+        }
+        if ("unproven" in $$parsedSource) {
+            $$parsedSource["unproven"] = $$createField7_0($$parsedSource["unproven"]);
+        }
+        return new RunPlan($$parsedSource as Partial<RunPlan>);
+    }
+}
+
+/**
+ * RunRequest starts a run on an explicit user action.
+ */
+export class RunRequest {
+    "project_id": string;
+    "scenario_id": string;
+    "environment": string;
+
+    /**
+     * ScenarioHash, when set, refuses a file that changed since PlanRun.
+     */
+    "scenario_hash"?: string;
+
+    /**
+     * Unattended says nobody confirmed this run. It needs an environment
+     * that allows it.
+     */
+    "unattended"?: boolean;
+
+    /**
+     * Standalone, when set, replaces the project, scenario and environment.
+     */
+    "standalone"?: FileTarget | null;
+
+    /** Creates a new RunRequest instance. */
+    constructor($$source: Partial<RunRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+        if (!("environment" in $$source)) {
+            this["environment"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RunRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RunRequest {
+        const $$createField5_0 = $$createType30;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("standalone" in $$parsedSource) {
+            $$parsedSource["standalone"] = $$createField5_0($$parsedSource["standalone"]);
+        }
+        return new RunRequest($$parsedSource as Partial<RunRequest>);
     }
 }
 
@@ -972,12 +2019,320 @@ export class RunSummary {
      * Creates a new RunSummary instance from a string or object.
      */
     static createFrom($$source: any = {}): RunSummary {
-        const $$createField6_0 = $$createType27;
+        const $$createField6_0 = $$createType40;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("steps" in $$parsedSource) {
             $$parsedSource["steps"] = $$createField6_0($$parsedSource["steps"]);
         }
         return new RunSummary($$parsedSource as Partial<RunSummary>);
+    }
+}
+
+/**
+ * RunView is a run or the request waiting for it.
+ */
+export class RunView {
+    "status": string;
+    "approval_id"?: string;
+
+    /**
+     * set once it started
+     */
+    "run"?: Run | null;
+    "note"?: string;
+
+    /** Creates a new RunView instance. */
+    constructor($$source: Partial<RunView> = {}) {
+        if (!("status" in $$source)) {
+            this["status"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RunView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RunView {
+        const $$createField2_0 = $$createType42;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("run" in $$parsedSource) {
+            $$parsedSource["run"] = $$createField2_0($$parsedSource["run"]);
+        }
+        return new RunView($$parsedSource as Partial<RunView>);
+    }
+}
+
+/**
+ * SaveEnvironmentRequest adds or replaces an environment.
+ */
+export class SaveEnvironmentRequest {
+    "project_id": string;
+    "environment": EnvironmentView;
+
+    /** Creates a new SaveEnvironmentRequest instance. */
+    constructor($$source: Partial<SaveEnvironmentRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("environment" in $$source)) {
+            this["environment"] = (new EnvironmentView());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SaveEnvironmentRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SaveEnvironmentRequest {
+        const $$createField1_0 = $$createType43;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("environment" in $$parsedSource) {
+            $$parsedSource["environment"] = $$createField1_0($$parsedSource["environment"]);
+        }
+        return new SaveEnvironmentRequest($$parsedSource as Partial<SaveEnvironmentRequest>);
+    }
+}
+
+/**
+ * SaveScenarioRequest writes a scenario file.
+ */
+export class SaveScenarioRequest {
+    "project_id": string;
+    "scenario"?: Scenario | null;
+    "yaml"?: string;
+
+    /**
+     * empty for a new file
+     */
+    "expected_hash"?: string;
+    "allow_comment_loss"?: boolean;
+
+    /** Creates a new SaveScenarioRequest instance. */
+    constructor($$source: Partial<SaveScenarioRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SaveScenarioRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SaveScenarioRequest {
+        const $$createField1_0 = $$createType45;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("scenario" in $$parsedSource) {
+            $$parsedSource["scenario"] = $$createField1_0($$parsedSource["scenario"]);
+        }
+        return new SaveScenarioRequest($$parsedSource as Partial<SaveScenarioRequest>);
+    }
+}
+
+/**
+ * Scenario is a sequence of API calls with checks.
+ */
+export const Scenario = scenario$0.Scenario;
+
+/**
+ * Scenario is a sequence of API calls with checks.
+ */
+export type Scenario = scenario$0.Scenario;
+
+/**
+ * ScenarioFolder is the folder in use and the rule that selected it.
+ */
+export class ScenarioFolder {
+    "dir": string;
+
+    /**
+     * flag, environment, project or default
+     */
+    "source": string;
+    "files": number;
+
+    /** Creates a new ScenarioFolder instance. */
+    constructor($$source: Partial<ScenarioFolder> = {}) {
+        if (!("dir" in $$source)) {
+            this["dir"] = "";
+        }
+        if (!("source" in $$source)) {
+            this["source"] = "";
+        }
+        if (!("files" in $$source)) {
+            this["files"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ScenarioFolder instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ScenarioFolder {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ScenarioFolder($$parsedSource as Partial<ScenarioFolder>);
+    }
+}
+
+/**
+ * ScenarioRequest names a scenario by id.
+ */
+export class ScenarioRequest {
+    "project_id": string;
+    "scenario_id": string;
+    "draft"?: boolean;
+
+    /** Creates a new ScenarioRequest instance. */
+    constructor($$source: Partial<ScenarioRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("scenario_id" in $$source)) {
+            this["scenario_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ScenarioRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ScenarioRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ScenarioRequest($$parsedSource as Partial<ScenarioRequest>);
+    }
+}
+
+/**
+ * ScenarioSummary is one row of the scenario list.
+ */
+export class ScenarioSummary {
+    "id": string;
+    "name": string;
+    "file": string;
+    "created_by"?: string;
+    "draft": boolean;
+
+    /**
+     * Approved is false for an agent scenario that needs approval before an
+     * agent may request a run.
+     */
+    "approved": boolean;
+
+    /**
+     * why the file cannot be read
+     */
+    "problem"?: string;
+
+    /** Creates a new ScenarioSummary instance. */
+    constructor($$source: Partial<ScenarioSummary> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("file" in $$source)) {
+            this["file"] = "";
+        }
+        if (!("draft" in $$source)) {
+            this["draft"] = false;
+        }
+        if (!("approved" in $$source)) {
+            this["approved"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ScenarioSummary instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ScenarioSummary {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ScenarioSummary($$parsedSource as Partial<ScenarioSummary>);
+    }
+}
+
+/**
+ * ScenarioView is a scenario with its file text and validation.
+ */
+export class ScenarioView {
+    "id": string;
+    "name": string;
+    "file": string;
+    "created_by"?: string;
+    "draft": boolean;
+
+    /**
+     * Approved is false for an agent scenario that needs approval before an
+     * agent may request a run.
+     */
+    "approved": boolean;
+
+    /**
+     * why the file cannot be read
+     */
+    "problem"?: string;
+    "scenario": Scenario;
+    "yaml": string;
+
+    /**
+     * of the file as read
+     */
+    "hash": string;
+    "report": ValidationReport;
+
+    /** Creates a new ScenarioView instance. */
+    constructor($$source: Partial<ScenarioView> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("file" in $$source)) {
+            this["file"] = "";
+        }
+        if (!("draft" in $$source)) {
+            this["draft"] = false;
+        }
+        if (!("approved" in $$source)) {
+            this["approved"] = false;
+        }
+        if (!("scenario" in $$source)) {
+            this["scenario"] = (new Scenario());
+        }
+        if (!("yaml" in $$source)) {
+            this["yaml"] = "";
+        }
+        if (!("hash" in $$source)) {
+            this["hash"] = "";
+        }
+        if (!("report" in $$source)) {
+            this["report"] = (new ValidationReport());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ScenarioView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ScenarioView {
+        const $$createField7_0 = $$createType44;
+        const $$createField10_0 = $$createType46;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("scenario" in $$parsedSource) {
+            $$parsedSource["scenario"] = $$createField7_0($$parsedSource["scenario"]);
+        }
+        if ("report" in $$parsedSource) {
+            $$parsedSource["report"] = $$createField10_0($$parsedSource["report"]);
+        }
+        return new ScenarioView($$parsedSource as Partial<ScenarioView>);
     }
 }
 
@@ -1016,6 +2371,130 @@ export class SearchSymbolsRequest {
     static createFrom($$source: any = {}): SearchSymbolsRequest {
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         return new SearchSymbolsRequest($$parsedSource as Partial<SearchSymbolsRequest>);
+    }
+}
+
+/**
+ * SetScenarioFolderRequest changes the folder of a project.
+ */
+export class SetScenarioFolderRequest {
+    "project_id": string;
+    "dir": string;
+
+    /**
+     * FolderMove or FolderKeep; required when files exist
+     */
+    "existing"?: string;
+
+    /** Creates a new SetScenarioFolderRequest instance. */
+    constructor($$source: Partial<SetScenarioFolderRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("dir" in $$source)) {
+            this["dir"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SetScenarioFolderRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SetScenarioFolderRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SetScenarioFolderRequest($$parsedSource as Partial<SetScenarioFolderRequest>);
+    }
+}
+
+/**
+ * SetSecretRequest stores a secret under a keyring name. It is never logged.
+ */
+export class SetSecretRequest {
+    "name": string;
+    "value": string;
+
+    /** Creates a new SetSecretRequest instance. */
+    constructor($$source: Partial<SetSecretRequest> = {}) {
+        if (!("name" in $$source)) {
+            this["name"] = "";
+        }
+        if (!("value" in $$source)) {
+            this["value"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SetSecretRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SetSecretRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new SetSecretRequest($$parsedSource as Partial<SetSecretRequest>);
+    }
+}
+
+/**
+ * SettingsView is the settings screen of a project.
+ */
+export class SettingsView {
+    "scenario_folder": ScenarioFolder;
+    "exports_dir": string;
+    "exclude"?: string[];
+    "environments"?: EnvironmentView[];
+    "history_max_runs": number;
+    "history_max_days": number;
+    "agent_timeout_seconds": number;
+    "editor"?: string;
+
+    /**
+     * system, light or dark
+     */
+    "theme": string;
+
+    /** Creates a new SettingsView instance. */
+    constructor($$source: Partial<SettingsView> = {}) {
+        if (!("scenario_folder" in $$source)) {
+            this["scenario_folder"] = (new ScenarioFolder());
+        }
+        if (!("exports_dir" in $$source)) {
+            this["exports_dir"] = "";
+        }
+        if (!("history_max_runs" in $$source)) {
+            this["history_max_runs"] = 0;
+        }
+        if (!("history_max_days" in $$source)) {
+            this["history_max_days"] = 0;
+        }
+        if (!("agent_timeout_seconds" in $$source)) {
+            this["agent_timeout_seconds"] = 0;
+        }
+        if (!("theme" in $$source)) {
+            this["theme"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new SettingsView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): SettingsView {
+        const $$createField0_0 = $$createType47;
+        const $$createField2_0 = $$createType14;
+        const $$createField3_0 = $$createType48;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("scenario_folder" in $$parsedSource) {
+            $$parsedSource["scenario_folder"] = $$createField0_0($$parsedSource["scenario_folder"]);
+        }
+        if ("exclude" in $$parsedSource) {
+            $$parsedSource["exclude"] = $$createField2_0($$parsedSource["exclude"]);
+        }
+        if ("environments" in $$parsedSource) {
+            $$parsedSource["environments"] = $$createField3_0($$parsedSource["environments"]);
+        }
+        return new SettingsView($$parsedSource as Partial<SettingsView>);
     }
 }
 
@@ -1152,6 +2631,219 @@ export class SymbolView {
 }
 
 /**
+ * TraceRequest names a stored trace.
+ */
+export class TraceRequest {
+    "project_id": string;
+    "trace_id": string;
+
+    /** Creates a new TraceRequest instance. */
+    constructor($$source: Partial<TraceRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+        if (!("trace_id" in $$source)) {
+            this["trace_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TraceRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TraceRequest {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TraceRequest($$parsedSource as Partial<TraceRequest>);
+    }
+}
+
+/**
+ * TraceResult says whether a trace was accepted.
+ */
+export class TraceResult {
+    "accepted": boolean;
+    "trace_id"?: string;
+    "fact_ids"?: string[];
+    "failures"?: CheckFailure[];
+    "attempts_left": number;
+
+    /** Creates a new TraceResult instance. */
+    constructor($$source: Partial<TraceResult> = {}) {
+        if (!("accepted" in $$source)) {
+            this["accepted"] = false;
+        }
+        if (!("attempts_left" in $$source)) {
+            this["attempts_left"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TraceResult instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TraceResult {
+        const $$createField2_0 = $$createType14;
+        const $$createField3_0 = $$createType50;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("fact_ids" in $$parsedSource) {
+            $$parsedSource["fact_ids"] = $$createField2_0($$parsedSource["fact_ids"]);
+        }
+        if ("failures" in $$parsedSource) {
+            $$parsedSource["failures"] = $$createField3_0($$parsedSource["failures"]);
+        }
+        return new TraceResult($$parsedSource as Partial<TraceResult>);
+    }
+}
+
+/**
+ * TraceView is an accepted trace as shown to a person.
+ */
+export class TraceView {
+    "id": string;
+    "agent": string;
+    "model": string;
+    "created_at": string;
+    "trace": json$0.RawMessage;
+
+    /** Creates a new TraceView instance. */
+    constructor($$source: Partial<TraceView> = {}) {
+        if (!("id" in $$source)) {
+            this["id"] = "";
+        }
+        if (!("agent" in $$source)) {
+            this["agent"] = "";
+        }
+        if (!("model" in $$source)) {
+            this["model"] = "";
+        }
+        if (!("created_at" in $$source)) {
+            this["created_at"] = "0001-01-01T00:00:00.000Z";
+        }
+        if (!("trace" in $$source)) {
+            this["trace"] = null;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new TraceView instance from a string or object.
+     */
+    static createFrom($$source: any = {}): TraceView {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new TraceView($$parsedSource as Partial<TraceView>);
+    }
+}
+
+/**
+ * UpdateSettingsRequest changes the fields that are set.
+ */
+export class UpdateSettingsRequest {
+    "project_id": string;
+    "exports_dir"?: string | null;
+    "exclude"?: string[] | null;
+    "history_max_runs"?: number | null;
+    "history_max_days"?: number | null;
+    "agent_timeout_seconds"?: number | null;
+    "editor"?: string | null;
+    "theme"?: string | null;
+
+    /** Creates a new UpdateSettingsRequest instance. */
+    constructor($$source: Partial<UpdateSettingsRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new UpdateSettingsRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): UpdateSettingsRequest {
+        const $$createField2_0 = $$createType51;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("exclude" in $$parsedSource) {
+            $$parsedSource["exclude"] = $$createField2_0($$parsedSource["exclude"]);
+        }
+        return new UpdateSettingsRequest($$parsedSource as Partial<UpdateSettingsRequest>);
+    }
+}
+
+/**
+ * ValidateScenarioRequest validates content, or a stored scenario when the
+ * content is empty.
+ */
+export class ValidateScenarioRequest {
+    "project_id": string;
+    "scenario_id"?: string;
+    "scenario"?: Scenario | null;
+    "yaml"?: string;
+
+    /** Creates a new ValidateScenarioRequest instance. */
+    constructor($$source: Partial<ValidateScenarioRequest> = {}) {
+        if (!("project_id" in $$source)) {
+            this["project_id"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ValidateScenarioRequest instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ValidateScenarioRequest {
+        const $$createField2_0 = $$createType45;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("scenario" in $$parsedSource) {
+            $$parsedSource["scenario"] = $$createField2_0($$parsedSource["scenario"]);
+        }
+        return new ValidateScenarioRequest($$parsedSource as Partial<ValidateScenarioRequest>);
+    }
+}
+
+/**
+ * ValidationReport is the result of validating a scenario.
+ */
+export class ValidationReport {
+    "valid": boolean;
+    "issues"?: Issue[];
+    "labels"?: AssertionLabel[];
+
+    /**
+     * CommentsLost says that saving would not keep all written comments.
+     */
+    "comments_lost"?: boolean;
+
+    /** Creates a new ValidationReport instance. */
+    constructor($$source: Partial<ValidationReport> = {}) {
+        if (!("valid" in $$source)) {
+            this["valid"] = false;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ValidationReport instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ValidationReport {
+        const $$createField1_0 = $$createType53;
+        const $$createField2_0 = $$createType39;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("issues" in $$parsedSource) {
+            $$parsedSource["issues"] = $$createField1_0($$parsedSource["issues"]);
+        }
+        if ("labels" in $$parsedSource) {
+            $$parsedSource["labels"] = $$createField2_0($$parsedSource["labels"]);
+        }
+        return new ValidationReport($$parsedSource as Partial<ValidationReport>);
+    }
+}
+
+/**
  * Value is what a fact states.
  */
 export const Value = knowledge$0.Value;
@@ -1162,31 +2854,57 @@ export const Value = knowledge$0.Value;
 export type Value = knowledge$0.Value;
 
 // Private type creation functions
-const $$createType0 = Change.createFrom;
-const $$createType1 = $Create.Array($$createType0);
-const $$createType2 = knowledge$0.SourceRef.createFrom;
-const $$createType3 = $Create.Nullable($$createType2);
-const $$createType4 = $Create.Array($$createType2);
-const $$createType5 = knowledge$0.RuleRef.createFrom;
+const $$createType0 = RunPlan.createFrom;
+const $$createType1 = Change.createFrom;
+const $$createType2 = $Create.Array($$createType1);
+const $$createType3 = AuthView.createFrom;
+const $$createType4 = $Create.Map($Create.Any, $Create.Any);
+const $$createType5 = knowledge$0.SourceRef.createFrom;
 const $$createType6 = $Create.Nullable($$createType5);
-const $$createType7 = knowledge$0.ContractRef.createFrom;
-const $$createType8 = $Create.Nullable($$createType7);
-const $$createType9 = knowledge$0.TraceRef.createFrom;
-const $$createType10 = $Create.Nullable($$createType9);
-const $$createType11 = knowledge$0.Value.createFrom;
-const $$createType12 = knowledge$0.Observation.createFrom;
+const $$createType7 = $Create.Array($$createType5);
+const $$createType8 = knowledge$0.RuleRef.createFrom;
+const $$createType9 = $Create.Nullable($$createType8);
+const $$createType10 = knowledge$0.ContractRef.createFrom;
+const $$createType11 = $Create.Nullable($$createType10);
+const $$createType12 = knowledge$0.TraceRef.createFrom;
 const $$createType13 = $Create.Nullable($$createType12);
 const $$createType14 = $Create.Array($Create.Any);
-const $$createType15 = EvidenceView.createFrom;
+const $$createType15 = ExportNote.createFrom;
 const $$createType16 = $Create.Array($$createType15);
-const $$createType17 = FactView.createFrom;
-const $$createType18 = $Create.Array($$createType17);
-const $$createType19 = GapView.createFrom;
-const $$createType20 = $Create.Array($$createType19);
-const $$createType21 = ($$createParamT: any) => $Create.Array($$createParamT);
-const $$createType22 = knowledge$0.Framework.createFrom;
-const $$createType23 = $Create.Array($$createType22);
-const $$createType24 = $Create.Map($Create.Any, $Create.Any);
-const $$createType25 = RunSummary.createFrom;
-const $$createType26 = $Create.Array($$createType25);
-const $$createType27 = $Create.Map($Create.Any, $Create.Any);
+const $$createType17 = knowledge$0.Value.createFrom;
+const $$createType18 = knowledge$0.Observation.createFrom;
+const $$createType19 = $Create.Nullable($$createType18);
+const $$createType20 = $Create.Array($$createType18);
+const $$createType21 = EvidenceView.createFrom;
+const $$createType22 = $Create.Array($$createType21);
+const $$createType23 = TraceResult.createFrom;
+const $$createType24 = FactView.createFrom;
+const $$createType25 = $Create.Array($$createType24);
+const $$createType26 = GapView.createFrom;
+const $$createType27 = $Create.Array($$createType26);
+const $$createType28 = ($$createParamT: any) => $Create.Array($$createParamT);
+const $$createType29 = FileTarget.createFrom;
+const $$createType30 = $Create.Nullable($$createType29);
+const $$createType31 = knowledge$0.Framework.createFrom;
+const $$createType32 = $Create.Array($$createType31);
+const $$createType33 = $Create.Map($Create.Any, $Create.Any);
+const $$createType34 = RunSummary.createFrom;
+const $$createType35 = $Create.Array($$createType34);
+const $$createType36 = runner$0.RecordedRequest.createFrom;
+const $$createType37 = $Create.Array($$createType36);
+const $$createType38 = AssertionLabel.createFrom;
+const $$createType39 = $Create.Array($$createType38);
+const $$createType40 = $Create.Map($Create.Any, $Create.Any);
+const $$createType41 = runner$0.Run.createFrom;
+const $$createType42 = $Create.Nullable($$createType41);
+const $$createType43 = EnvironmentView.createFrom;
+const $$createType44 = scenario$0.Scenario.createFrom;
+const $$createType45 = $Create.Nullable($$createType44);
+const $$createType46 = ValidationReport.createFrom;
+const $$createType47 = ScenarioFolder.createFrom;
+const $$createType48 = $Create.Array($$createType43);
+const $$createType49 = CheckFailure.createFrom;
+const $$createType50 = $Create.Array($$createType49);
+const $$createType51 = $Create.Nullable($$createType14);
+const $$createType52 = Issue.createFrom;
+const $$createType53 = $Create.Array($$createType52);

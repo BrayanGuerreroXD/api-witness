@@ -1,38 +1,51 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiClient } from "./api/client";
 import { toApiError } from "./api/errors";
-import type { ProjectView } from "./api/types";
+import type { GapView, ProjectView, RunPlan } from "./api/types";
 import { AnalysisBar } from "./components/AnalysisBar";
-import type { Workspace } from "./fixtures";
+import { Dialog } from "./components/Dialog";
+import { InvestigationBar } from "./components/InvestigationBar";
+import { RunBar } from "./components/RunBar";
 import { messages } from "./messages";
 import { ApiScreen } from "./screens/ApiScreen";
 import { ApprovalsPanel } from "./screens/ApprovalsPanel";
+import { InvestigateDialog } from "./screens/InvestigateDialog";
+import { InvestigationResult } from "./screens/InvestigationResult";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { ProjectPicker } from "./screens/ProjectPicker";
+import { RunDialog } from "./screens/RunDialog";
+import { RunsScreen } from "./screens/RunsScreen";
+import { ScenariosScreen } from "./screens/scenarios/ScenariosScreen";
+import { SettingsScreen } from "./screens/settings/SettingsScreen";
+import { TraceDialog } from "./screens/TraceDialog";
 import { Navigation, type Section } from "./shell/Navigation";
-import { LaterSections } from "./shell/Sections";
 import { TopBar } from "./shell/TopBar";
 import { recentIds, remember } from "./state/recent";
 import { useAnalysis } from "./state/useAnalysis";
+import { useApprovals } from "./state/useApprovals";
+import { useGuard } from "./state/useGuard";
+import { useInvestigation } from "./state/useInvestigation";
 import { useResource } from "./state/useResource";
 import { useRevision } from "./state/useRevision";
+import { useRunner } from "./state/useRunner";
+import { useTheme } from "./state/useTheme";
 
 interface Props {
   client: ApiClient;
-  /** Prototype data of the screens not served yet; only with the fake. */
-  workspace?: Workspace;
+  /** True with the in-memory fake, whose data is made up. */
+  demo?: boolean;
 }
 
 /** The window shell: top bar, navigation, main area and status bar. */
-export function App({ client, workspace }: Props) {
+export function App({ client, demo }: Props) {
   const [section, setSection] = useState<Section>("overview");
   const [projectId, setProjectId] = useState<string>();
   const [approving, setApproving] = useState(false);
-  const [decided, setDecided] = useState<string[]>([]);
+  const [asked, setAsked] = useState<{ scenarioId: string; environment?: string }>();
+  const [ran, setRan] = useState<string>();
   const [notice, setNotice] = useState("");
   const status = useVersionStatus(client);
-  const act = (action: string) => setNotice(messages.prototypeAction(action));
-  const pending = workspace?.approvals.filter((a) => !decided.includes(a.id)) ?? [];
+  const guard = useGuard(client);
 
   const { revision, bump } = useRevision(client, projectId);
   const loaded = useResource<ProjectView | undefined>(
@@ -41,12 +54,28 @@ export function App({ client, workspace }: Props) {
     revision,
   );
   const project = loaded.data;
+  useTheme(client, projectId, revision);
+  const approvals = useApprovals(client, projectId, revision);
+  const runner = useRunner(client);
+  const investigation = useInvestigation(client, bump);
+  const [gap, setGap] = useState<GapView>();
+  const [trace, setTrace] = useState<string>();
+  useEffect(() => {
+    guard.setBusy(Boolean(investigation.running));
+  }, [investigation.running, guard.setBusy]);
+  const viewTrace = (id: string) => {
+    setGap(undefined);
+    investigation.dismiss();
+    setTrace(id);
+  };
 
+  const go = useCallback((next: Section) => guard.request(() => setSection(next)), [guard.request]);
   const open = useCallback((id: string) => {
     remember(id);
     setProjectId(id);
     setSection("overview");
     setNotice("");
+    setRan(undefined);
   }, []);
   const analysis = useAnalysis(
     client,
@@ -71,19 +100,39 @@ export function App({ client, workspace }: Props) {
     );
   };
 
+  /** Runs, then shows what happened. */
+  const follow = async (id: string, work: Parameters<typeof runner.start>[1]) => {
+    const runId = await runner.start(id, work);
+    bump();
+    if (!runId) return;
+    setRan(runId);
+    setApproving(false);
+    go("runs");
+  };
+  const startRun = (plan: RunPlan) => {
+    if (!projectId) return;
+    setAsked(undefined);
+    follow(projectId, (onProgress) =>
+      client.run(projectId, plan.scenario_id, plan.environment, plan.scenario_hash, onProgress),
+    );
+  };
+
+  // Narrow in rem, as with large text, the columns are stacked (DK-15).
   return (
-    <div className="relative flex h-screen flex-col overflow-hidden bg-surface text-ink">
+    <div className="@container relative flex h-screen flex-col overflow-hidden bg-surface text-ink">
       <TopBar
         project={project}
-        pending={pending.length}
+        pending={approvals.pending.length}
         busy={Boolean(analysis.running)}
-        onSwitch={() => setProjectId(undefined)}
+        onSwitch={() => guard.request(() => setProjectId(undefined))}
         onAnalyze={() => project && analysis.start(project.root)}
         onApprovals={() => setApproving(true)}
       />
       <AnalysisBar analysis={analysis} />
-      <div className="flex min-h-0 flex-1">
-        <Navigation current={section} onSelect={setSection} />
+      <RunBar runner={runner} />
+      <InvestigationBar investigation={investigation} />
+      <div className="flex min-h-0 flex-1 compact:flex-col">
+        <Navigation current={section} onSelect={go} />
         <main aria-label={messages.sections[section]} className="min-w-0 flex-1 overflow-hidden">
           {!projectId ? (
             <ProjectPicker
@@ -105,35 +154,123 @@ export function App({ client, workspace }: Props) {
               projectId={projectId}
               revision={revision}
               onOpenSource={openSource}
-              onInvestigate={(gap) => {
-                const name = `${messages.detail.investigate} ${gap.symbol ?? gap.id}`;
-                if (workspace) act(name);
-                else setNotice(`${name}: ${messages.later.title}`);
-              }}
+              onInvestigate={setGap}
               openOverview={() => setSection("overview")}
             />
+          ) : section === "scenarios" ? (
+            <ScenariosScreen
+              key={projectId}
+              client={client}
+              projectId={projectId}
+              revision={revision}
+              guard={guard}
+              onOpenSource={openSource}
+              onRun={(scenarioId) => setAsked({ scenarioId })}
+            />
+          ) : section === "runs" ? (
+            <RunsScreen
+              key={`${projectId}-${ran ?? ""}`}
+              client={client}
+              projectId={projectId}
+              revision={revision}
+              focus={ran}
+              onOpenSource={openSource}
+              onRunAgain={(scenarioId, environment) => setAsked({ scenarioId, environment })}
+              openScenarios={() => setSection("scenarios")}
+            />
           ) : (
-            <LaterSections section={section} workspace={workspace} act={act} go={setSection} />
+            <SettingsScreen
+              key={projectId}
+              client={client}
+              projectId={projectId}
+              revision={revision}
+              onChanged={bump}
+            />
           )}
         </main>
       </div>
       <footer className="flex gap-3 border-line border-t bg-raised px-3 py-0.5 text-muted text-xs">
         <span role="status">{status}</span>
-        {workspace && <span>{messages.prototypeData}</span>}
+        {demo && <span>{messages.demoData}</span>}
         <span aria-live="polite" className="ml-auto truncate">
           {notice}
         </span>
       </footer>
-      {approving && (
+      {approving && projectId && (
         <ApprovalsPanel
-          approvals={pending}
-          later={!workspace}
-          onDecide={(id, state) => {
-            setDecided((ids) => [...ids, id]);
-            act(state === "finished" ? messages.approval.approve : messages.approval.reject);
-          }}
+          client={client}
+          projectId={projectId}
+          approvals={approvals.pending}
+          now={approvals.now}
+          busy={Boolean(runner.running)}
+          onApprove={(approval, code) =>
+            follow(projectId, (onProgress) =>
+              client.approveRun(projectId, approval.id, code, onProgress),
+            )
+          }
+          onReject={(approval) =>
+            client.rejectRun(projectId, approval.id).then(bump, (failure) => {
+              setNotice(toApiError(failure).message);
+              bump();
+            })
+          }
           onClose={() => setApproving(false)}
         />
+      )}
+      {asked && projectId && (
+        <RunDialog
+          client={client}
+          projectId={projectId}
+          scenarioId={asked.scenarioId}
+          environment={asked.environment}
+          busy={Boolean(runner.running)}
+          onStart={startRun}
+          onClose={() => setAsked(undefined)}
+          openSettings={() => {
+            setAsked(undefined);
+            go("settings");
+          }}
+        />
+      )}
+      {gap && projectId && (
+        <InvestigateDialog
+          client={client}
+          projectId={projectId}
+          gap={gap}
+          busy={Boolean(investigation.running)}
+          onStart={(agent) => {
+            setGap(undefined);
+            investigation.start(projectId, gap, agent);
+          }}
+          onViewTrace={viewTrace}
+          onClose={() => setGap(undefined)}
+        />
+      )}
+      <InvestigationResult investigation={investigation} onViewTrace={viewTrace} />
+      {trace && projectId && (
+        <TraceDialog
+          client={client}
+          projectId={projectId}
+          traceId={trace}
+          onOpenSource={openSource}
+          onClose={() => setTrace(undefined)}
+        />
+      )}
+      {guard.asking && (
+        <Dialog
+          title={guard.asking.unsaved ? messages.guard.title : messages.guard.investigatingTitle}
+          onClose={guard.asking.stay}
+        >
+          <p>{guard.asking.unsaved ? messages.guard.text : messages.guard.investigating}</p>
+          <div className="flex gap-2">
+            <button type="button" className="btn" onClick={guard.asking.discard}>
+              {guard.asking.unsaved ? messages.guard.discard : messages.guard.stopAndClose}
+            </button>
+            <button type="button" className="btn btn-primary" onClick={guard.asking.stay}>
+              {guard.asking.unsaved ? messages.guard.stay : messages.guard.keepRunning}
+            </button>
+          </div>
+        </Dialog>
       )}
     </div>
   );

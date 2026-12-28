@@ -23,6 +23,25 @@ func (db *projectDB) view(ctx context.Context, f knowledge.Fact) (app.FactView, 
 	return view, wrap(err)
 }
 
+// views is view for many facts, with few queries.
+func (db *projectDB) views(ctx context.Context, facts []knowledge.Fact) ([]app.FactView, error) {
+	accepted, observed, err := db.marks(ctx)
+	if err != nil {
+		return nil, wrap(err)
+	}
+	out := make([]app.FactView, len(facts))
+	for i, f := range facts {
+		out[i] = app.NewFactView(f)
+		out[i].Accepted = accepted[f.ID]
+		if observed[f.ID] {
+			if out[i].Observations, err = db.observations(ctx, f); err != nil {
+				return nil, wrap(err)
+			}
+		}
+	}
+	return out, nil
+}
+
 // typeOf is the neutral type a fact describes: its type or its schema.
 func typeOf(v knowledge.Value) string {
 	switch {
@@ -93,12 +112,12 @@ func (s *Service) GetOperation(ctx context.Context, req app.OperationRequest) (a
 		knowledge.KindOutcome: &out.Outcomes, knowledge.KindResponseSchema: &out.ResponseSchemas,
 		knowledge.KindCall: &out.Calls, knowledge.KindAuth: &out.Auth,
 	}
-	for _, f := range operationFacts(facts, req.Operation) {
-		view, err := db.view(ctx, f)
-		if err != nil {
-			return none, err
-		}
-		if group := groups[f.Kind]; group != nil {
+	views, err := db.views(ctx, operationFacts(facts, req.Operation))
+	if err != nil {
+		return none, err
+	}
+	for _, view := range views {
+		if group := groups[view.Kind]; group != nil {
 			*group = append(*group, view)
 		}
 	}

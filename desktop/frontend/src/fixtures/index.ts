@@ -1,6 +1,13 @@
 /** The data the prototype runs on until the screens call the core (T25). */
-import type { OperationView, ProjectView, SourceRef, SourceView } from "../api/types";
-import type { ApprovalView, Run, ScenarioView } from "../api/types-scenarios";
+import type {
+  ApprovalView,
+  OperationView,
+  ProjectView,
+  Run,
+  ScenarioView,
+  SourceRef,
+  SourceView,
+} from "../api/types";
 import { excerpt } from "./excerpt";
 import { operations } from "./operations";
 import { approvals, runs } from "./runs";

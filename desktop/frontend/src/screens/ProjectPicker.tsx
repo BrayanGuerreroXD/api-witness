@@ -1,12 +1,12 @@
 import { FolderOpen } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ApiClient } from "../api/client";
 import { type ApiError, toApiError } from "../api/errors";
 import type { ProjectSummary } from "../api/types";
 import { Breakable } from "../components/Breakable";
 import { ErrorState, Loading } from "../components/States";
 import { messages } from "../messages";
-import { byRecency } from "../state/recent";
+import { byRecency, keepOnly } from "../state/recent";
 import { useResource } from "../state/useResource";
 import { useVisibleInterval } from "../state/useVisibleInterval";
 
@@ -35,6 +35,9 @@ export function ProjectPicker({ client, busy, onOpen, onAnalyze }: Props) {
       (error) => setFailed(toApiError(error)),
     );
   };
+  useEffect(() => {
+    if (projects.data) keepOnly(projects.data);
+  }, [projects.data]);
   const list = byRecency(projects.data ?? []);
 
   return (

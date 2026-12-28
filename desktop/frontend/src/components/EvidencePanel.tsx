@@ -11,7 +11,8 @@ import { Marks } from "./Marks";
 /** What the panel explains: a fact, or the support of an assertion. */
 export interface Subject {
   title: string;
-  label: Label;
+  /** A gap has no label: it is what is not known. */
+  label?: Label;
   evidence: Evidence[];
   fact?: FactView;
   conflicts?: string[];
@@ -51,7 +52,8 @@ function useExcerpt(cite: SourceRef, source: Props["source"]): Loaded | undefine
   return loaded?.key === key ? loaded : undefined;
 }
 
-function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "subject">) {
+/** The cited lines of one reference, with a way to the editor. */
+export function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "subject">) {
   const loaded = useExcerpt(cite, source);
   const view = loaded?.view;
   const start = cite.start_line ?? 1;
@@ -94,7 +96,7 @@ function Record({ record, ...rest }: { record: Evidence } & Omit<Props, "subject
   const title = rule
     ? messages.evidence.rule(rule.id)
     : trace
-      ? messages.evidence.trace(trace.id, trace.agent)
+      ? messages.evidence.trace(trace.id, trace.agent, trace.model)
       : contract
         ? messages.evidence.contract
         : messages.evidence.source;
@@ -131,7 +133,7 @@ export function EvidencePanel({ subject, source, onOpen }: Props) {
         <div className="relative flex flex-col gap-4 overflow-auto p-3">
           <div className="flex flex-col items-start gap-1">
             <p className="break-all font-mono font-semibold">{subject.title}</p>
-            <EvidenceLabel label={subject.label} />
+            {subject.label && <EvidenceLabel label={subject.label} />}
             {subject.fact && <Marks fact={subject.fact} />}
           </div>
           {subject.evidence.length === 0 && <p>{messages.evidence.unsupported}</p>}

@@ -1,5 +1,6 @@
-import type { FactKind, GapReason } from "./api/types";
-import type { RunState, RunView, StepState } from "./api/types-scenarios";
+import type { FactKind, GapReason, RunState, StepState } from "./api/types";
+import { agentMessages } from "./messages-agents";
+import { workMessages } from "./messages-work";
 
 const gapReasons: Record<GapReason, string> = {
   multiple_implementations: "Several implementations",
@@ -31,7 +32,7 @@ const runStates: Record<RunState, string> = {
   cancelled: "Cancelled",
 };
 
-const approvalStates: Record<RunView["status"], string> = {
+const approvalStates = {
   pending: "Pending",
   running: "Running",
   finished: "Finished",
@@ -54,6 +55,8 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 
 /** Every text the interface shows, in one catalogue so it can be translated. */
 export const messages = {
+  ...workMessages,
+  ...agentMessages,
   appName: "ApiWitness",
   noProject: "No project",
   analyze: "Analyze",
@@ -69,8 +72,7 @@ export const messages = {
   versionLoading: "Loading version",
   versionUnavailable: "Version unavailable",
   version: (version: string) => `Version ${version}`,
-  prototypeData: "Prototype data",
-  prototypeAction: (action: string) => `${action}: not connected in the prototype.`,
+  demoData: "Demo data",
   frameworkUnknown: "Framework not detected",
   switchProject: "Switch project",
   editorOpened: (place: string) => `Opened ${place} in the editor.`,
@@ -124,24 +126,8 @@ export const messages = {
     emptyTitle: "No operations found",
     noOperations: "The framework was detected, but no operation was found.",
   },
-  later: {
-    title: "Available in a later version",
-    scenarios: "Scenarios will be written and reviewed here.",
-    runs: "Runs and their results will appear here.",
-    approvals: "Run requests of agents will be approved here.",
-    settings: "Settings will be changed here. Until then, use the command line.",
-    action: "Open the overview",
-  },
   projectSummary: (framework: string, operations: number, gaps: number) =>
     `${framework} · ${count(operations, "operation")} · ${count(gaps, "gap")}`,
-  empty: {
-    overviewTitle: "No overview yet",
-    overviewText: "Framework, counts, gaps, stale facts and recent runs will appear here.",
-    overviewAction: "Open the API list",
-    settingsTitle: "Nothing to set yet",
-    settingsText: "Scenario folder, environments, exclusions, agents and theme will live here.",
-    settingsAction: "Go to Scenarios",
-  },
   resize: (panel: string) => `Resize ${panel}`,
   labels: {
     observedConfirmed: (environment: string, date: string) =>
@@ -166,7 +152,7 @@ export const messages = {
     source: "Source",
     rule: (id: string) => `Framework rule ${id}`,
     trigger: "Triggered by",
-    trace: (id: string, agent: string) => `Trace ${id} by ${agent}`,
+    trace: (id: string, agent: string, model: string) => `Trace ${id} by ${agent} (${model})`,
     assumptions: "Assumptions",
     contract: "API description",
     conflictsWith: "Disagrees with",
@@ -181,7 +167,7 @@ export const messages = {
     filter: "Filter by method or path",
     noMatch: "No operation matches the filter.",
     total: (shown: number, total: number, gaps: number) =>
-      `${shown} of ${count(total, "operation")} · ${count(gaps, "gap")} on operations`,
+      `${shown} of ${count(total, "operation")} · ${gaps} with gaps`,
     gaps: (n: number) => count(n, "gap"),
   },
   facts: {

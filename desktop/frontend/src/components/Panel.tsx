@@ -68,7 +68,7 @@ export function Panel({
       onPointerUp={() => {
         drag.current = null;
       }}
-      className="w-1 shrink-0 cursor-col-resize touch-none border-line bg-sunken hover:bg-accent focus-visible:bg-accent data-[side=left]:border-r data-[side=right]:border-l"
+      className="w-1 shrink-0 compact:hidden cursor-col-resize touch-none border-line bg-sunken hover:bg-accent focus-visible:bg-accent data-[side=left]:border-r data-[side=right]:border-l"
       data-side={side}
     />
   );
@@ -80,7 +80,7 @@ export function Panel({
         aria-label={title}
         style={{ width }}
         data-side={side}
-        className="flex min-h-0 min-w-0 shrink-0 flex-col data-[side=left]:max-w-[30%] data-[side=right]:max-w-[max(260px,100%-580px)]"
+        className="flex min-h-0 min-w-0 shrink-0 flex-col data-[side=left]:max-w-[30%] data-[side=right]:max-w-[max(260px,100%-580px)] compact:w-full! compact:max-w-full! compact:data-[side=left]:h-64"
       >
         {children}
       </section>
