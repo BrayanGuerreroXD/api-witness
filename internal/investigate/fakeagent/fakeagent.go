@@ -12,7 +12,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -127,6 +129,28 @@ func spawn(ctx context.Context, life string, stdout io.Writer) error {
 		return err
 	}
 	return child.Process.Release()
+}
+
+// envProgram marks the processes that a test binary starts: a copy of that
+// binary started with it is the fake agent.
+const envProgram = "FAKEAGENT_PROGRAM"
+
+// Main lets the test binary of a package stand for the program, so that nothing
+// has to be compiled for it. Call it from TestMain and exit with what it
+// returns: in the tests it runs them, and in a process they start it is the
+// fake agent.
+func Main(m *testing.M) int {
+	// A test that starts its own binary again passes flags of the test runner;
+	// the product starts an agent without any.
+	tests := slices.ContainsFunc(os.Args[1:], func(a string) bool { return strings.HasPrefix(a, "-test.") })
+	if os.Getenv(envProgram) != "" && !tests {
+		return Run(context.Background(), os.Getenv, os.Stdout, os.Stderr)
+	}
+	if err := os.Setenv(envProgram, "1"); err != nil {
+		fmt.Fprintln(os.Stderr, "fakeagent:", err)
+		return 2
+	}
+	return m.Run()
 }
 
 // Build compiles the program into a folder of the test and returns its path.
