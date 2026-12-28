@@ -1,0 +1,154 @@
+{
+  "get_operation": {
+    "additionalProperties": false,
+    "properties": {
+      "operation": {
+        "description": "operation id as list_operations gives it, such as POST /api/users",
+        "type": "string"
+      }
+    },
+    "required": [
+      "operation"
+    ],
+    "type": "object"
+  },
+  "get_project": {
+    "additionalProperties": false,
+    "type": "object"
+  },
+  "get_scenario": {
+    "additionalProperties": false,
+    "properties": {
+      "draft": {
+        "description": "read the draft of this id",
+        "type": "boolean"
+      },
+      "scenario_id": {
+        "description": "scenario id as list_scenarios gives it",
+        "type": "string"
+      }
+    },
+    "required": [
+      "scenario_id"
+    ],
+    "type": "object"
+  },
+  "get_source": {
+    "additionalProperties": false,
+    "properties": {
+      "end_line": {
+        "description": "last line; at most 200 lines are returned per call",
+        "type": "integer"
+      },
+      "path": {
+        "description": "file path relative to the project root, as facts and symbols give it",
+        "type": "string"
+      },
+      "start_line": {
+        "description": "first line, from 1",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "type": "object"
+  },
+  "list_gaps": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "next_cursor of the previous page; omit for the first",
+        "type": "string"
+      },
+      "limit": {
+        "description": "items per page; 50 when omitted",
+        "type": "integer"
+      },
+      "operation": {
+        "description": "only the gaps of this operation",
+        "type": "string"
+      },
+      "reason": {
+        "description": "only this reason code, such as dynamic_route",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "list_operations": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "next_cursor of the previous page; omit for the first",
+        "type": "string"
+      },
+      "filter": {
+        "description": "text matched against method and path",
+        "type": "string"
+      },
+      "limit": {
+        "description": "items per page; 50 when omitted",
+        "type": "integer"
+      }
+    },
+    "type": "object"
+  },
+  "list_scenarios": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "next_cursor of the previous page; omit for the first",
+        "type": "string"
+      },
+      "drafts_only": {
+        "description": "only drafts waiting for a person",
+        "type": "boolean"
+      },
+      "limit": {
+        "description": "items per page; 50 when omitted",
+        "type": "integer"
+      }
+    },
+    "type": "object"
+  },
+  "search_symbols": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "next_cursor of the previous page; omit for the first",
+        "type": "string"
+      },
+      "limit": {
+        "description": "items per page; 50 when omitted",
+        "type": "integer"
+      },
+      "query": {
+        "description": "part of a class, method or function name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  },
+  "submit_trace": {
+    "additionalProperties": false,
+    "properties": {
+      "model": {
+        "description": "the model that produced the trace",
+        "type": "string"
+      },
+      "trace": {
+        "additionalProperties": true,
+        "description": "the trace: ordered source citations that answer one gap",
+        "type": "object"
+      }
+    },
+    "required": [
+      "trace"
+    ],
+    "type": "object"
+  }
+}
