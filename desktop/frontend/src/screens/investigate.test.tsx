@@ -76,7 +76,7 @@ describe("investigating a gap", () => {
   it("offers no investigation for what a library decides", async () => {
     const client = createFakeClient();
     for (const operation of client.state.workspace.operations) {
-      for (const gap of operation.gap_details) gap.outside_repository = true;
+      for (const gap of operation.gap_details) gap.reason = "external_type";
     }
     await expect(openGap(client)).rejects.toThrow();
     expect(screen.getAllByText(/code of a library decides it/).length).toBeGreaterThan(0);

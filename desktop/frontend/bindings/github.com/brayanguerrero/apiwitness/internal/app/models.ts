@@ -930,12 +930,6 @@ export class GapView {
     "blocks"?: string[];
 
     /**
-     * Outside says that code of a library decides what is missing, so no
-     * reading or trace of this repository can show it.
-     */
-    "outside_repository"?: boolean;
-
-    /**
      * accepted traces
      */
     "trace_ids"?: string[];
@@ -962,7 +956,7 @@ export class GapView {
         const $$createField5_0 = $$createType5;
         const $$createField6_0 = $$createType7;
         const $$createField7_0 = $$createType14;
-        const $$createField9_0 = $$createType14;
+        const $$createField8_0 = $$createType14;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("source" in $$parsedSource) {
             $$parsedSource["source"] = $$createField5_0($$parsedSource["source"]);
@@ -974,7 +968,7 @@ export class GapView {
             $$parsedSource["blocks"] = $$createField7_0($$parsedSource["blocks"]);
         }
         if ("trace_ids" in $$parsedSource) {
-            $$parsedSource["trace_ids"] = $$createField9_0($$parsedSource["trace_ids"]);
+            $$parsedSource["trace_ids"] = $$createField8_0($$parsedSource["trace_ids"]);
         }
         return new GapView($$parsedSource as Partial<GapView>);
     }
