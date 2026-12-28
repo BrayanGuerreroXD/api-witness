@@ -59,8 +59,8 @@ func maskStep(r *redact.Redactor, step *StepResult) {
 		result := &step.Assertions[i]
 		maskAssertion(r, result)
 		if !result.Passed && result.Expected != "" {
-			result.Message = diagnose(*result)
-			diagnoses = append(diagnoses, result.Message)
+			result.Message = meaning(result.Label)
+			diagnoses = append(diagnoses, diagnose(*result))
 		}
 	}
 	if step.State == StateAssertionFailed {

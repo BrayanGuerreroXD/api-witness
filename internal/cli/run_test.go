@@ -72,7 +72,12 @@ func TestRunJSONAndFailures(t *testing.T) {
 	f := newFake()
 	f.run = func(context.Context, app.RunRequest, app.ProgressFunc) (app.RunView, error) {
 		view := finished("failed", "assertion_failed")
-		view.Run.Steps[0].Assertions = []app.AssertionResult{{Label: app.LabelDeclared, Expected: "201", Received: "500"}}
+		view.Run.Steps[0].Assertions = []app.AssertionResult{{
+			Label: app.LabelDeclared, Expected: "201", Received: "500", Message: "The API does not do what its code says.",
+			Assertion: app.Assertion{Status: new(int)},
+			Evidence:  []app.Evidence{{Source: &app.SourceRef{Path: "src/A.java", StartLine: 51, EndLine: 51}}},
+		}}
+		view.Run.Steps[0].Message = "status: expected 201, received 500. src/A.java:51"
 		return view, nil
 	}
 	got := f.do(t, invocation{args: []string{"run", "s", "--env", "local", "--yes", "--json"}})
@@ -80,7 +85,8 @@ func TestRunJSONAndFailures(t *testing.T) {
 		t.Errorf("json: %+v", got)
 	}
 	got = f.do(t, invocation{args: []string{"run", "s", "--env", "local", "--yes"}})
-	if got.code != ExitFailed || !strings.Contains(got.stdout, "[Declared] expected 201, received 500") {
+	if got.code != ExitFailed || !strings.Contains(got.stdout, "[Declared] status: expected 201, received 500\n      The API does not do what its code says.\n"+
+		"      evidence: src/A.java:51\n") || strings.Count(got.stdout, "src/A.java") != 1 {
 		t.Errorf("text: %+v", got)
 	}
 }

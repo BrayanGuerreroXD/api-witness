@@ -136,13 +136,16 @@ func count(n int, word string) string {
 	return fmt.Sprintf("%d %s", n, word)
 }
 
-// location writes a source place as path:line.
+// location writes a source place as path:line or path:start-end.
 func location(ref app.SourceRef) string {
 	if ref.Path == "" {
 		return ""
 	}
 	if ref.StartLine <= 0 {
 		return ref.Path
+	}
+	if ref.EndLine > ref.StartLine {
+		return fmt.Sprintf("%s:%d-%d", ref.Path, ref.StartLine, ref.EndLine)
 	}
 	return fmt.Sprintf("%s:%d", ref.Path, ref.StartLine)
 }
