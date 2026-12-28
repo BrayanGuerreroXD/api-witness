@@ -25,6 +25,7 @@ type application struct {
 	dir, file string
 	root      *class
 	source    knowledge.SourceRef // where it is created
+	listens   bool
 
 	prefix      string
 	prefixRef   knowledge.SourceRef
@@ -53,7 +54,7 @@ func (a *analysis) applications() []*application {
 			if n.Kind() != "call_expression" {
 				return true
 			}
-			fn := n.Field("function")
+			fn := callee(n)
 			module, name := a.origin(file, fn.Field("object").Text())
 			if module != "@nestjs/core" || name != "NestFactory" || fn.Field("property").Text() != "create" {
 				return true
@@ -73,6 +74,12 @@ func (a *analysis) applications() []*application {
 			return 1
 		}
 		return 0
+	})
+	// A program that loads a module without listening, such as one that writes
+	// the API description, serves nothing.
+	serving := slices.Clone(found)
+	found = slices.DeleteFunc(found, func(x *application) bool {
+		return !x.listens && slices.ContainsFunc(serving, func(y *application) bool { return y.listens && y.root == x.root })
 	})
 	// Another entry point of the same program adds nothing.
 	found = slices.CompactFunc(found, func(x, y *application) bool {
@@ -131,7 +138,7 @@ func (a *analysis) configure(app *application, file string, body syntax.Node, va
 		if n.Kind() != "call_expression" {
 			return true
 		}
-		fn, args := n.Field("function"), arguments(n)
+		fn, args := callee(n), arguments(n)
 		if fn.Kind() == "identifier" {
 			at := slices.IndexFunc(args, func(x syntax.Node) bool { return x.Text() == variable })
 			if s, ok := a.idx.Resolve(file, fn.Text()); ok && at >= 0 && s.Kind == reader.KindFunction {
@@ -151,6 +158,8 @@ func (a *analysis) configure(app *application, file string, body syntax.Node, va
 		}
 		ref := a.ref(file, n, "bootstrap")
 		switch fn.Field("property").Text() {
+		case "listen":
+			app.listens = true
 		case "setGlobalPrefix":
 			a.globalPrefix(app, file, args, locals, ref)
 		case "enableVersioning":

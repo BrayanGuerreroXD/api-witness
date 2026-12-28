@@ -2,6 +2,7 @@ package nestjs
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 )
@@ -12,7 +13,10 @@ type conflict struct {
 	operations []string
 }
 
-func (app *application) name() string {
+func (a *analysis) appName(app *application) string {
+	if slices.ContainsFunc(a.apps, func(o *application) bool { return o != app && o.dir == app.dir }) {
+		return strings.TrimSuffix(app.file, ".ts")
+	}
 	if app.dir == "" {
 		return "."
 	}
@@ -43,10 +47,10 @@ func (a *analysis) claim(operation string) bool {
 
 func (a *analysis) conflictGaps() {
 	for _, c := range a.conflicts {
-		message := "Application " + c.app.name() + " also declares these operations; the facts listed are those of " +
-			c.first.name() + ". Analyse " + c.app.name() + " on its own."
+		message := "Application " + a.appName(c.app) + " also declares these operations; the facts listed are those of " +
+			a.appName(c.first) + ". Analyse " + a.appName(c.app) + " on its own."
 		for _, operation := range c.operations {
-			a.gap(knowledge.GapUnsupportedSyntax, c.app.name(), message, operation, c.app.source)
+			a.gap(knowledge.GapUnsupportedSyntax, a.appName(c.app), message, operation, c.app.source)
 		}
 	}
 }
@@ -54,15 +58,25 @@ func (a *analysis) conflictGaps() {
 // unreadProject reports controllers that no application serves, and a project
 // whose operations cannot be read (RD-12).
 func (a *analysis) unreadProject() {
+	var lost []*class
 	for _, c := range a.ordered {
-		if _, ok := c.decorators.find("Controller"); !ok || c.abstract || a.seen["registered "+classKey(c.file, c.node)] {
-			continue
+		if _, ok := c.decorators.find("Controller"); ok && !c.abstract && !a.seen["registered "+classKey(c.file, c.node)] {
+			lost = append(lost, c)
 		}
-		reason, message := knowledge.GapDynamicDispatch, "No module that can be read registers this controller; its routes are not listed."
-		if len(a.apps) == 0 {
-			message = "No call of NestFactory.create was found, so the routes of this controller are not known."
-		}
-		a.gap(reason, c.name, message, "", a.ref(c.file, c.node.Field("name"), c.name))
+	}
+	message := "No module that can be read registers these controllers; their routes are not listed."
+	if len(a.apps) == 0 {
+		message = "No call of NestFactory.create was found, so the routes of these controllers are not known."
+	}
+	var refs []knowledge.SourceRef
+	for _, c := range lost {
+		refs = append(refs, a.ref(c.file, c.node.Field("name"), c.name))
+	}
+	switch {
+	case len(lost) == 1:
+		a.gap(knowledge.GapDynamicDispatch, lost[0].name, message, "", refs[0])
+	case len(lost) > 1:
+		a.gap(knowledge.GapDynamicDispatch, "controllers", message, "", refs[0], refs...)
 	}
 	if len(a.claimed) > 0 || len(a.gapKeys) > 0 {
 		return
