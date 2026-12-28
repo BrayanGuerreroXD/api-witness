@@ -10,8 +10,9 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-// KeyringService is the name ApiWitness secrets are stored under in the
-// Windows Credential Manager.
+// KeyringService is the name ApiWitness secrets are stored under in the keyring
+// of the system: Windows Credential Manager, the macOS keychain or a Secret
+// Service on Linux.
 const KeyringService = "ApiWitness"
 
 // ErrSecretNotFound says that a secret reference points at nothing.

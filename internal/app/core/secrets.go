@@ -23,7 +23,7 @@ func (s *Service) SetSecret(ctx context.Context, req app.SetSecretRequest) error
 	}
 	if err := s.opts.Keyring.Set(req.Name, req.Value); err != nil {
 		return failure(app.CodeInternal, "the secret could not be stored",
-			"check that the Windows Credential Manager is available")
+			"check that the keyring of the system is available")
 	}
 	return nil
 }
