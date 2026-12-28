@@ -1,0 +1,6 @@
+/* Tailwind's dark variant follows the system preference. */
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+}
