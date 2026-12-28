@@ -129,6 +129,10 @@ func TestAC_RD_1_ExpectationsCiteTheFixtures(t *testing.T) {
 				if !g.Reason.Valid() {
 					t.Errorf("unknown gap reason %q", g.Reason)
 				}
+				// The symbol of a module is a folder of the cited file.
+				if slices.Contains(strings.Split(g.Path, "/"), g.Symbol) {
+					continue
+				}
 				content := strings.Join(fileLines(t, fixture, g.Path), "\n")
 				// A dotted symbol need not appear whole: each part must. A
 				// property key is nested in YAML, so parts are enough there too.
