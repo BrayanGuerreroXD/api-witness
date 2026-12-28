@@ -25,7 +25,9 @@ type route struct {
 	node         syntax.Node // the decorator or the call
 	scope        *scope
 	file         string
-	parts        []knowledge.SourceRef // prefixes written elsewhere
+	parts        []knowledge.SourceRef // prefixes and defaults written elsewhere
+	settings     []setting             // defaults its path rests on
+	conditions   []condition           // conditions its registration rests on
 	deps         []depUse
 	app          *router // nil when no application reaches the router
 }
@@ -61,7 +63,7 @@ func (a *analysis) routes() []*route {
 		if appless {
 			app = nil
 		}
-		w.router(r, "", nil, nil, app, 0)
+		w.router(r, "", nil, via{}, app, 0)
 	}
 	// A router nothing registers is served only if something dynamic adds it.
 	if !a.dynamic {
@@ -142,7 +144,7 @@ type walk struct {
 	visited map[*router]bool
 }
 
-func (w *walk) router(r *router, prefix string, deps []depUse, parts []knowledge.SourceRef, app *router, depth int) {
+func (w *walk) router(r *router, prefix string, deps []depUse, from via, app *router, depth int) {
 	if depth > maxDepth {
 		w.gap(knowledge.GapLimitReached, r.name, r.file, r.at, "Routers are included too deeply.")
 		return
@@ -150,12 +152,14 @@ func (w *walk) router(r *router, prefix string, deps []depUse, parts []knowledge
 	w.visited[r] = true
 	own := ""
 	if p, ok := r.call.arg("prefix"); ok && !r.isApp {
-		if own, ok = w.code.text(r.scope, p, 0); !ok {
+		var used []setting
+		if own, used, ok = w.read(r.scope, p); !ok {
 			w.dynamicGap(r.file, p)
 			return
 		}
+		from = from.with(used...)
 		if own != "" {
-			parts = append(slices.Clip(parts), w.ix.Ref(r.file, p.node, r.name))
+			from = from.at(w.ix.Ref(r.file, p.node, r.name))
 		}
 	}
 	prefix += own
@@ -163,16 +167,16 @@ func (w *walk) router(r *router, prefix string, deps []depUse, parts []knowledge
 	for _, reg := range r.regs {
 		switch reg.method {
 		case "include_router":
-			w.include(reg, prefix, deps, parts, app, depth)
+			w.include(reg, prefix, deps, from.under(reg), app, depth)
 		case "mount":
-			w.mount(reg, prefix, parts, depth)
+			w.mount(reg, prefix, from.under(reg), depth)
 		default:
-			w.route(reg, prefix, deps, parts, app)
+			w.route(reg, prefix, deps, from.under(reg), app)
 		}
 	}
 }
 
-func (w *walk) include(reg *registration, prefix string, deps []depUse, parts []knowledge.SourceRef, app *router, depth int) {
+func (w *walk) include(reg *registration, prefix string, deps []depUse, from via, app *router, depth int) {
 	child, ok := reg.call.argAt(0, "router")
 	if !ok {
 		return
@@ -190,7 +194,7 @@ func (w *walk) include(reg *registration, prefix string, deps []depUse, parts []
 		return
 	}
 	if p, ok := reg.call.arg("prefix"); ok {
-		added, readable := w.code.text(reg.scope, p, 0)
+		added, used, readable := w.read(reg.scope, p)
 		if !readable {
 			w.dynamicGap(reg.scope.file, p)
 			for _, t := range targets {
@@ -200,12 +204,13 @@ func (w *walk) include(reg *registration, prefix string, deps []depUse, parts []
 		}
 		if added != "" {
 			prefix += added
-			parts = append(slices.Clip(parts), w.ix.Ref(reg.scope.file, p.node, ""))
+			from = from.with(used...)
+			from = from.at(w.ix.Ref(reg.scope.file, p.node, ""))
 		}
 	}
 	deps = append(slices.Clip(deps), w.dependencyList(reg.scope, reg.call)...)
 	for _, t := range targets {
-		w.router(t, prefix, deps, parts, app, depth+1)
+		w.router(t, prefix, deps, from, app, depth+1)
 	}
 }
 

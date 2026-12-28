@@ -22,6 +22,11 @@ func (a *analysis) operation(r *route, routers []*router) {
 	declared[0].Parts = r.parts
 	a.fact(knowledge.KindOperation, operation, "", knowledge.Value{Method: r.method, Path: r.path}, declared...)
 
+	a.assumeSettings(operation, r.settings)
+	a.assumeConditions(operation, r.conditions)
+	mark := len(a.code.used)
+	defer func() { a.assumeSettings(operation, a.code.used[mark:]) }()
+
 	sig := &signature{stack: map[key]bool{}}
 	for _, d := range r.deps {
 		if target, ok := d.e.argAt(0, "dependency"); ok {
@@ -143,8 +148,10 @@ func (p *Pack) Extract(ctx context.Context, idx *readerIndex, fws []knowledge.Fr
 	a := &analysis{
 		code: newCode(idx), ix: idx, modules: fws, rules: p.rules, gapIDs: map[string]bool{},
 		flows: map[key]*flow{}, bodies: map[string]key{}, calls: map[callKey]bool{}, deferred: map[string][]deferredGap{},
+		assumptions: map[string]*assumption{},
 	}
 	a.code.schemas, a.code.names = map[string]*schema{}, map[string]string{}
+	a.code.v1 = pydanticOne(ctx, idx)
 	routes := a.routes()
 	var apps []*router
 	for _, r := range routes {
@@ -158,6 +165,7 @@ func (p *Pack) Extract(ctx context.Context, idx *readerIndex, fws []knowledge.Fr
 		}
 		a.operation(r, apps)
 	}
+	a.assumptionGaps()
 	a.describeSchemas()
 	a.schemaGaps()
 	// A project that uses the framework and yields nothing must say so.
