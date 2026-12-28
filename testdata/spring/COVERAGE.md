@@ -21,6 +21,8 @@ that exercise it. Paths are relative to the fixture root.
 | Base path from `application.properties` and `application.yml` | orders-webflux `application.properties`; users-mvc `application.yml` |
 | Calls through fields and constructor injection, one implementation | users-mvc `service/UserService.java`; edge-cases `api/CatalogController.java` (`@RequiredArgsConstructor`) |
 | Presence of Spring Security | edge-cases `pom.xml`, `support/SecurityConfig.java` |
+| A handler of the project replaces the status of a failed validation (override, catch-all, `handleExceptionInternal`, literal advice scope) | custom-errors `replaced/ReplacedErrors.java`, `catchall/CatchAllErrors.java` |
+| Calls on an interface that a library implements | generated-api `web/FeaturedController.java` (`@Mapper`) |
 
 ## Becomes a gap
 
@@ -35,6 +37,9 @@ that exercise it. Paths are relative to the fixture root.
 | Values that depend on the active profile | edge-cases `application-prod.yml` | `dynamic_route` |
 | Several implementations | ambiguous `OrderController.java` | `multiple_implementations` |
 | Which security rule applies to which route | edge-cases `support/SecurityConfig.java` | `unsupported_syntax` |
+| Handler status computed at runtime: no outcome, not the default | custom-errors `computed/ComputedErrors.java` | `unsupported_syntax` |
+| Mappings inherited from a generated interface | generated-api `web/PetController.java` | `generated_code` |
+| Types of a configured code generator | generated-api `web/FeaturedController.java` | `generated_code` |
 
 Also in edge-cases: a file with a syntax error (`support/LegacyFormatter.java`,
 `parse_error`) and a build file with no detectable version (`pom.xml`).
