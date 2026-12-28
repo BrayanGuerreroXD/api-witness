@@ -11,7 +11,8 @@ test("the shell works on the fake", async ({ page }) => {
     "Runs",
     "Settings",
   ]);
-  await expect(page.getByRole("status")).toHaveText("Version 0.0.0-fake");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("status")).toHaveText("Version 0.0.0-fake");
 
   await page.getByRole("button", { name: /^users-mvc/ }).click();
   await nav.getByRole("button", { name: "Runs" }).click();
