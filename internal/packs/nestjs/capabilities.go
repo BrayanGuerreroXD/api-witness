@@ -19,6 +19,8 @@ func (Pack) Capabilities() []packs.Capability {
 		yes("@HttpCode, built-in HTTP exceptions, exception filters and errorHttpStatusCode"),
 		yes("ValidationPipe applied globally, to a controller, a route or a parameter"),
 		yes("constructor injection of project providers, including tokens with useClass"),
+		yes("prefixes read through ConfigService from registerAs and load factories, and Joi or class defaults"),
+		partial("modules chosen by a condition", "what every branch registers is read"),
 		partial("guards", "recorded by name; what they answer is not read"),
 		partial("RouterModule", "literal registrations are read"),
 		partial("custom validators", "recorded by name only"),
