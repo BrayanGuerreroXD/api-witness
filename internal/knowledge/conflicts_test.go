@@ -18,17 +18,36 @@ func TestLinkConflicts(t *testing.T) {
 	call := func(to string) Fact {
 		return Fact{ID: "call:" + to, Kind: KindCall, Subject: "A.create", Value: Value{From: "A.create", To: to}}
 	}
+	from := func(kind EvidenceType, f Fact) Fact {
+		f.Evidence = []Evidence{{Type: kind}}
+		return f
+	}
+	contract := func(f Fact) Fact { return from(EvidenceContract, f) }
+	source := func(f Fact) Fact { return from(EvidenceSource, f) }
+	pattern := func(id, expr string) Fact {
+		return source(Fact{ID: id, Kind: KindConstraint, Subject: "A.name",
+			Value: Value{Rule: "pattern", Args: map[string]string{"regexp": expr}}})
+	}
 	tests := []struct {
 		name   string
 		a, b   Fact
 		groups bool
 		want   bool
 	}{
-		{"two statuses", outcome(ConditionSuccess, 200), outcome(ConditionSuccess, 201), false, true},
-		{"different conditions", outcome(ConditionSuccess, 200), outcome(ConditionConflict, 409), false, false},
-		{"required against optional", field("a", &yes, ""), field("b", &no, ""), false, true},
-		{"different type", field("a", nil, "string"), field("b", nil, "integer"), false, true},
-		{"detail stated once", field("a", &yes, "string"), field("b", nil, "string"), false, false},
+		{"two statuses in the code", source(outcome(ConditionSuccess, 200)),
+			source(outcome(ConditionSuccess, 201)), false, false},
+		{"rule and source", source(outcome(ConditionSuccess, 200)),
+			from(EvidenceRule, outcome(ConditionSuccess, 201)), false, false},
+		{"contract against code", source(outcome(ConditionSuccess, 200)),
+			contract(outcome(ConditionSuccess, 201)), false, true},
+		{"trace against code", source(outcome(ConditionSuccess, 200)),
+			from(EvidenceTrace, outcome(ConditionSuccess, 201)), false, true},
+		{"two patterns in the code", pattern("x", "a"), pattern("x~2", "b"), false, false},
+		{"different conditions", contract(outcome(ConditionSuccess, 200)),
+			contract(outcome(ConditionConflict, 409)), false, false},
+		{"required against optional", contract(field("a", &yes, "")), field("b", &no, ""), false, true},
+		{"different type", field("a", nil, "string"), contract(field("b", nil, "integer")), false, true},
+		{"detail stated once", contract(field("a", &yes, "string")), field("b", nil, "string"), false, false},
 		{"two calls", call("B"), call("C"), false, false},
 		{"two traces, two targets", call("B"), call("C"), true, true},
 	}

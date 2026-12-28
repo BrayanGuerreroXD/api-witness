@@ -23,7 +23,7 @@ const (
 var ErrNotFound = errors.New("not found")
 
 // variantMark separates a fact id from the suffix given to a second fact that
-// disagrees about the same subject, so that both stay stored (KM-10).
+// says something else under the same id, so that both stay stored.
 const variantMark = "~v"
 
 // Analysis is the result of one analysis of a project.
@@ -157,7 +157,7 @@ func mergeFacts(read, old []knowledge.Fact, lookup knowledge.SnippetLookup) []kn
 		observed[f.ID] = f
 	}
 	for i, f := range merged {
-		if before, ok := observed[f.ID]; ok && f.Observation == nil && !knowledge.Disagree(f, before) {
+		if before, ok := observed[f.ID]; ok && f.Observation == nil && !knowledge.Differ(f, before) {
 			merged[i].Observation = before.Observation
 		}
 	}
@@ -165,10 +165,10 @@ func mergeFacts(read, old []knowledge.Fact, lookup knowledge.SnippetLookup) []kn
 }
 
 // compatible returns the index of a fact about the same id that does not
-// disagree with f, or -1.
+// differ from f, or -1.
 func compatible(facts []knowledge.Fact, f knowledge.Fact) int {
 	return slices.IndexFunc(facts, func(other knowledge.Fact) bool {
-		return baseID(other.ID) == baseID(f.ID) && !knowledge.Disagree(other, f)
+		return baseID(other.ID) == baseID(f.ID) && !knowledge.Differ(other, f)
 	})
 }
 

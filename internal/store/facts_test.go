@@ -145,7 +145,7 @@ func TestFactsFilterAndPaging(t *testing.T) {
 	}
 }
 
-func TestSaveKeepsDisagreeingFactsWithOneID(t *testing.T) {
+func TestSaveKeepsDifferingFactsWithOneID(t *testing.T) {
 	db := openTest(t)
 	yes, no := true, false
 	field := func(required *bool) knowledge.Fact {
@@ -156,14 +156,19 @@ func TestSaveKeepsDisagreeingFactsWithOneID(t *testing.T) {
 	}
 	save(t, db, "x", field(&yes), field(&no), field(&yes))
 	got := allFacts(t, db)
-	if len(got) != 2 || got[0].ID == got[1].ID || len(got[0].Conflicts) != 1 || len(got[1].Conflicts) != 1 {
+	if len(got) != 2 || got[0].ID == got[1].ID || len(got[0].Conflicts)+len(got[1].Conflicts) != 0 {
 		t.Fatalf("%+v", got)
 	}
 }
 
+func contracted(status int) knowledge.Fact {
+	return outcomeFact(status, knowledge.Evidence{Type: knowledge.EvidenceContract,
+		Contract: &knowledge.ContractRef{Path: "api.yaml", Pointer: "/paths", Hash: "h"}})
+}
+
 func TestAC_KM_4_DeclaredStaleContradictedAndConflicting(t *testing.T) {
 	ctx, db := context.Background(), openTest(t)
-	first, second := declared(409, 1, "a"), declared(422, 2, "b")
+	first, second := declared(409, 1, "a"), contracted(422)
 	save(t, db, "a\nb", first, second)
 	run := knowledge.Run{RunID: "r", StepID: "s", Operation: op, Environment: "local", At: time.Unix(9, 0).UTC()}
 	if ok, err := db.RecordObservation(ctx, first.ID, knowledge.ConditionConflict, 500, run); !ok || err != nil {

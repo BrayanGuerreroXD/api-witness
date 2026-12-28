@@ -5,12 +5,29 @@ import (
 	"slices"
 )
 
-// Disagree reports whether two facts say different things about the same
-// subject (KM-10), such as two statuses for one outcome condition, or a field
-// that is required in one and optional in the other. A detail that only one of
-// them states is not a disagreement.
-func Disagree(a, b Fact) bool {
+// Differ reports whether two facts say different things about the same
+// subject, such as two statuses for one outcome condition, or a field that is
+// required in one and optional in the other. A detail that only one of them
+// states is not a difference. Facts that differ are not necessarily in
+// conflict, see Disagree.
+func Differ(a, b Fact) bool {
 	return a.Kind == b.Kind && statement(a) == statement(b) && valuesDiffer(a.Value, b.Value)
+}
+
+// Disagree reports whether two facts are in conflict (KM-10): they differ, and
+// at least one of them is supported by a contract or a trace. What the reader
+// alone finds in the code never conflicts, because it describes alternatives
+// that are both true, such as two branches that return different statuses.
+func Disagree(a, b Fact) bool {
+	return Differ(a, b) && (secondWitness(a) || secondWitness(b))
+}
+
+// secondWitness reports whether something other than the code reader supports
+// the fact.
+func secondWitness(f Fact) bool {
+	return slices.ContainsFunc(f.Evidence, func(e Evidence) bool {
+		return e.Type == EvidenceContract || e.Type == EvidenceTrace
+	})
 }
 
 // statement identifies what a fact is about, leaving out the status it claims.
@@ -21,9 +38,10 @@ func statement(f Fact) string {
 }
 
 // conclusionsDisagree compares the conclusions of two traces that answer the
-// same gap. Unlike Disagree, two different targets of one call disagree.
+// same gap. Two traces need no other witness, and two different targets of one
+// call disagree.
 func conclusionsDisagree(a, b Fact) bool {
-	if Disagree(a, b) {
+	if Differ(a, b) {
 		return true
 	}
 	return a.Kind == KindCall && b.Kind == KindCall && a.Operation == b.Operation &&
@@ -48,7 +66,7 @@ func valuesDiffer(a, b Value) bool {
 		(len(a.Enum) > 0 && len(b.Enum) > 0 && !slices.Equal(sorted(a.Enum), sorted(b.Enum)))
 }
 
-// LinkConflicts fills Conflicts of the facts that disagree, in both directions.
+// LinkConflicts fills Conflicts of the facts that Disagree, in both directions.
 // Each trace group holds the ids of the facts concluded by traces of one gap.
 // Links already present are kept when both facts exist. The facts are changed
 // in place; their ids must be unique.
