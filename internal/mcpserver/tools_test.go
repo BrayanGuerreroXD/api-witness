@@ -18,6 +18,9 @@ func TestAC_CL_4_EveryToolAnswersAndFails(t *testing.T) {
 	session := connect(t, f.service, f.project)
 	unbound := connect(t, f.service, "no-such-project")
 	source := "src/main/java/com/example/users/web/UserController.java"
+	f.environment(t, "http://127.0.0.1:1")
+	draft := strings.Replace(f.scenario(t), "id: blank-name", "id: agent-draft", 1)
+	pending := f.request(t)
 
 	cases := []struct {
 		tool      string
@@ -36,6 +39,13 @@ func TestAC_CL_4_EveryToolAnswersAndFails(t *testing.T) {
 		{"list_scenarios", args{}, args{"limit": "many"}, app.CodeInvalidInput, "blank-name"},
 		{"get_scenario", args{"scenario_id": "blank-name"}, args{"scenario_id": "none"}, app.CodeNotFound, `"yaml":`},
 		{"submit_trace", nil, args{"trace": args{}}, app.CodeNotImplemented, ""},
+		{"validate_scenario", args{"scenario_id": "blank-name"}, args{}, app.CodeInvalidInput, `"valid":true`},
+		{"save_scenario_draft", args{"yaml": draft}, args{"yaml": draft}, app.CodeAlreadyExists, "agent:test-agent"},
+		{"request_run", args{"scenario_id": "blank-name", "environment": "local"},
+			args{"scenario_id": "agent-draft", "environment": "local"}, app.CodeApprovalRequired, `"approval_id"`},
+		{"get_run", args{"run_id": pending}, args{"run_id": "request-none"}, app.CodeNotFound, `"status":"pending"`},
+		{"export_postman", args{"scenario_id": "blank-name"}, args{"scenario_id": "agent-draft"},
+			app.CodeApprovalRequired, "postman_collection.json"},
 	}
 
 	listed, err := session.ListTools(context.Background(), nil)

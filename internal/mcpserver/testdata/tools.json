@@ -1,4 +1,21 @@
 {
+  "export_postman": {
+    "additionalProperties": false,
+    "properties": {
+      "environment": {
+        "description": "environment to write beside the collection",
+        "type": "string"
+      },
+      "scenario_id": {
+        "description": "id of an approved scenario",
+        "type": "string"
+      }
+    },
+    "required": [
+      "scenario_id"
+    ],
+    "type": "object"
+  },
   "get_operation": {
     "additionalProperties": false,
     "properties": {
@@ -14,6 +31,19 @@
   },
   "get_project": {
     "additionalProperties": false,
+    "type": "object"
+  },
+  "get_run": {
+    "additionalProperties": false,
+    "properties": {
+      "run_id": {
+        "description": "the approval_id request_run returned, or a run id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
     "type": "object"
   },
   "get_scenario": {
@@ -112,6 +142,37 @@
     },
     "type": "object"
   },
+  "request_run": {
+    "additionalProperties": false,
+    "properties": {
+      "environment": {
+        "description": "name of an environment the user configured",
+        "type": "string"
+      },
+      "scenario_id": {
+        "description": "id of an approved scenario",
+        "type": "string"
+      }
+    },
+    "required": [
+      "scenario_id",
+      "environment"
+    ],
+    "type": "object"
+  },
+  "save_scenario_draft": {
+    "additionalProperties": false,
+    "properties": {
+      "yaml": {
+        "description": "the whole scenario file text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "yaml"
+    ],
+    "type": "object"
+  },
   "search_symbols": {
     "additionalProperties": false,
     "properties": {
@@ -149,6 +210,20 @@
     "required": [
       "trace"
     ],
+    "type": "object"
+  },
+  "validate_scenario": {
+    "additionalProperties": false,
+    "properties": {
+      "scenario_id": {
+        "description": "or the id of a saved scenario; give one of the two",
+        "type": "string"
+      },
+      "yaml": {
+        "description": "scenario file text to check",
+        "type": "string"
+      }
+    },
     "type": "object"
   }
 }

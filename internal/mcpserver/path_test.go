@@ -39,14 +39,19 @@ func TestAC_CL_6_NoToolReadsOutsideTheProject(t *testing.T) {
 
 	// Every text argument of every tool.
 	probes := map[string]func(string) args{
-		"list_operations": func(v string) args { return args{"filter": v} },
-		"get_operation":   func(v string) args { return args{"operation": v} },
-		"list_gaps":       func(v string) args { return args{"operation": v, "reason": v, "cursor": v} },
-		"search_symbols":  func(v string) args { return args{"query": v} },
-		"get_source":      func(v string) args { return args{"path": v} },
-		"list_scenarios":  func(v string) args { return args{"cursor": v} },
-		"get_scenario":    func(v string) args { return args{"scenario_id": v} },
-		"submit_trace":    func(v string) args { return args{"trace": args{"path": v}, "model": v} },
+		"list_operations":     func(v string) args { return args{"filter": v} },
+		"get_operation":       func(v string) args { return args{"operation": v} },
+		"list_gaps":           func(v string) args { return args{"operation": v, "reason": v, "cursor": v} },
+		"search_symbols":      func(v string) args { return args{"query": v} },
+		"get_source":          func(v string) args { return args{"path": v} },
+		"list_scenarios":      func(v string) args { return args{"cursor": v} },
+		"get_scenario":        func(v string) args { return args{"scenario_id": v} },
+		"submit_trace":        func(v string) args { return args{"trace": args{"path": v}, "model": v} },
+		"validate_scenario":   func(v string) args { return args{"scenario_id": v} },
+		"save_scenario_draft": func(v string) args { return args{"yaml": "schema: apiwitness.scenario/v1\nid: " + v + "\n"} },
+		"request_run":         func(v string) args { return args{"scenario_id": v, "environment": v} },
+		"get_run":             func(v string) args { return args{"run_id": v} },
+		"export_postman":      func(v string) args { return args{"scenario_id": v, "environment": v} },
 	}
 	for _, trick := range tricks {
 		for tool, probe := range probes {
