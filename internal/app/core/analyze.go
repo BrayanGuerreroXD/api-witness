@@ -83,6 +83,10 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	if err != nil {
 		return err
 	}
+	notes, err := s.declareFromContracts(ctx, root, &extraction)
+	if err != nil {
+		return err
+	}
 	analysis := store.Analysis{Extraction: extraction}
 	for _, path := range index.Files() {
 		file, _ := index.File(path)
@@ -93,6 +97,13 @@ func (s *Service) analyze(ctx context.Context, id string, root *project.Root, pr
 	}
 	report(app.Progress{Stage: "saving"})
 	if err := db.SaveExtraction(ctx, analysis, lookup{index}); err != nil {
+		return err
+	}
+	stored, err = encodeNotes(notes)
+	if err != nil {
+		return err
+	}
+	if err := setMeta(ctx, db.DB, notesKey, stored, "knowledge"); err != nil {
 		return err
 	}
 	return setMeta(ctx, db.DB, analysisKey, s.analysisState(index.Digest()), "")
