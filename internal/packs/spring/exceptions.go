@@ -15,6 +15,9 @@ var libraryParents = map[string]string{
 	"WebExchangeBindException": "ServerWebInputException", "BindException": "Exception",
 	"MethodArgumentNotValidException": "BindException", "AccessDeniedException": "RuntimeException",
 	"DataAccessException": "NestedRuntimeException", "DataIntegrityViolationException": "DataAccessException",
+	"AuthenticationException": "RuntimeException", "UsernameNotFoundException": "AuthenticationException",
+	"BadCredentialsException": "AuthenticationException", "AccountStatusException": "AuthenticationException",
+	"DisabledException": "AccountStatusException", "LockedException": "AccountStatusException",
 }
 
 // ancestors returns a type and its supertypes by simple name, nearest first.
