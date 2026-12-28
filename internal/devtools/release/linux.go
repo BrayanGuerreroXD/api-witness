@@ -14,13 +14,13 @@ import (
 	"time"
 )
 
-// cliName is the program of the Linux archive. The desktop app is not part of
-// it: it needs GTK 4 and WebKitGTK 6.0 and has not been tried on Linux.
+// cliName is the command line. It is the only program of the Linux archive: the
+// desktop app is not shipped for Linux.
 const cliName = "apiwitness"
 
 const linuxReadme = `ApiWitness VERSION for Linux (x86-64)
 
-apiwitness  command line and MCP server. There is no desktop app for Linux yet.
+apiwitness  command line and MCP server. There is no desktop app for Linux.
 
 Tried on WSL 2 with Ubuntu 24.04. Check the download with
 "sha256sum -c SHA256SUMS --ignore-missing", unpack it and put apiwitness on
@@ -41,9 +41,6 @@ Licence: LICENSE. Third-party software: THIRD_PARTY_NOTICES.
 // dist/name.tar.gz.
 func (r *release) linuxArchive(ctx context.Context, dist, name string) error {
 	stage := filepath.Join(dist, "stage-linux")
-	if err := os.RemoveAll(stage); err != nil {
-		return fmt.Errorf("clear the staging folder: %w", err)
-	}
 	if err := os.MkdirAll(stage, 0o750); err != nil {
 		return fmt.Errorf("create the staging folder: %w", err)
 	}
@@ -57,21 +54,9 @@ func (r *release) linuxArchive(ctx context.Context, dist, name string) error {
 	}); err != nil {
 		return err
 	}
-	if _, err := r.step(ctx, command{dir: r.root, name: "go", args: []string{
-		"run", "./internal/devtools/licenses", "-platforms", "linux/amd64",
-		"-notices", filepath.Join(stage, noticesName),
-	}}); err != nil {
+	text := strings.ReplaceAll(linuxReadme, "VERSION", r.opts.version)
+	if err := r.documents(ctx, stage, "linux/amd64", text); err != nil {
 		return err
-	}
-	licence, err := os.ReadFile(filepath.Join(r.root, "LICENSE"))
-	if err != nil {
-		return fmt.Errorf("read the licence: %w", err)
-	}
-	readme := strings.ReplaceAll(linuxReadme, "VERSION", r.opts.version)
-	for file, data := range map[string][]byte{"LICENSE": licence, "README.txt": []byte(readme)} {
-		if err := os.WriteFile(filepath.Join(stage, file), data, 0o600); err != nil {
-			return fmt.Errorf("write %s: %w", file, err)
-		}
 	}
 	return writeTarGz(filepath.Join(dist, name+".tar.gz"), stage, name, r.stamp)
 }

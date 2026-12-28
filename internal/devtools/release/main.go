@@ -1,6 +1,6 @@
-// Command release builds a release of ApiWitness into dist/: for Windows both
-// binaries, a portable zip and optionally the installer, for Linux an archive of
-// the command line, and SHA256SUMS. Run it from the repository root:
+// Command release builds a release of ApiWitness into dist/: the Windows app in
+// a zip, the command line for Windows in a zip and for Linux in an archive, and
+// SHA256SUMS. Run it from the repository root:
 //
 //	go run ./internal/devtools/release -version 0.1.0
 package main
@@ -19,7 +19,6 @@ import (
 
 type options struct {
 	version    string
-	nsis       string
 	allowDirty bool
 }
 
@@ -53,7 +52,6 @@ func parseOptions(args []string, output io.Writer) (options, error) {
 	flags := flag.NewFlagSet("release", flag.ContinueOnError)
 	flags.SetOutput(output)
 	flags.StringVar(&opts.version, "version", "0.0.0-dev", "semantic `version` of the release")
-	flags.StringVar(&opts.nsis, "nsis", "", "also build the installer with this `makensis`")
 	flags.BoolVar(&opts.allowDirty, "allow-dirty", false, "build although the tree has uncommitted changes")
 	if err := flags.Parse(args); err != nil {
 		return options{}, fmt.Errorf("parse flags: %w", err)
