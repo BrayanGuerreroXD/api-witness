@@ -1,0 +1,41 @@
+schema: apiwitness.scenario/v1
+id: create-and-fetch
+name: Create a user and fetch it
+purpose: The id returned on creation can be used to read the user, who is then removed.
+steps:
+  - id: create-user
+    operation: POST /api/users
+    condition: success
+    request:
+      body:
+        name: Example User
+        email: "{{$randomEmail}}"
+        role: MEMBER
+    extract:
+      userId: body.id
+    assert:
+      - status: 201
+        evidence: "outcome:POST /api/users:success:201"
+      - body: id
+        exists: true
+      - body: role
+        in: [ADMIN, MEMBER]
+
+  - id: fetch-user
+    operation: GET /api/users/{id}
+    condition: success
+    request:
+      path: { id: "{{userId}}" }
+    assert:
+      - status: 200
+        evidence: "outcome:GET /api/users/{id}:success:200"
+
+  - id: delete-user
+    operation: DELETE /api/users/{id}
+    condition: success
+    always: true
+    request:
+      path: { id: "{{userId}}" }
+    assert:
+      - status: 204
+        evidence: "outcome:DELETE /api/users/{id}:success:204"

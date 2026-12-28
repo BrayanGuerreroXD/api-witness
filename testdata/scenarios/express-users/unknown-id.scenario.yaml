@@ -1,0 +1,13 @@
+schema: apiwitness.scenario/v1
+id: unknown-id
+name: Read a user that does not exist
+purpose: An id that was never assigned is reported as not found.
+steps:
+  - id: fetch-unknown
+    operation: GET /api/users/{id}
+    condition: not_found
+    request:
+      path: { id: 999999999 }
+    assert:
+      - status: 404
+        evidence: "outcome:GET /api/users/{id}:not_found:404"
