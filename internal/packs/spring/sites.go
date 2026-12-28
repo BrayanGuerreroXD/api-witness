@@ -68,6 +68,31 @@ func (w *walk) site(n syntax.Node, status int, known bool, f frame) statusSite {
 	return statusSite{status: status, unknown: !known, ref: w.a.ref(f.m.owner.file, n, f.m.symbol())}
 }
 
+// statusOf is the site of a status given by an expression.
+func (w *walk) statusOf(n, expression syntax.Node, f frame) statusSite {
+	status, known := w.a.status(f.m.owner, expression)
+	s := w.site(n, status, known, f)
+	if !known && passesStatus(expression, f.m) {
+		s.unknown, s.passed = false, true
+	}
+	return s
+}
+
+// passesStatus reports an expression that hands on the status a handler was
+// given, as a parameter or inside the exception.
+func passesStatus(n syntax.Node, m *method) bool {
+	name := n.Text()
+	if n.Kind() == "method_invocation" {
+		if !strings.HasPrefix(n.Field("name").Text(), "getStatus") {
+			return false
+		}
+		name = n.Field("object").Text()
+	}
+	return slices.ContainsFunc(m.params, func(p param) bool {
+		return p.name == name && (n.Kind() == "method_invocation" || strings.Contains(p.typ.Text(), "HttpStatus"))
+	})
+}
+
 // entity records a static builder of ResponseEntity.
 func (w *walk) entity(n syntax.Node, name string, arguments syntax.Node, f frame) {
 	if f.depth > 0 && !returnsEntity(f.m) {
@@ -76,8 +101,7 @@ func (w *walk) entity(n syntax.Node, name string, arguments syntax.Node, f frame
 	args := arguments.NamedChildren()
 	switch {
 	case name == "status" && len(args) == 1:
-		status, ok := w.a.status(f.m.owner, args[0])
-		w.entities = append(w.entities, w.site(n, status, ok, f))
+		w.entities = append(w.entities, w.statusOf(n, args[0], f))
 	case name == "of" || name == "ofNullable":
 		w.entities = append(w.entities, w.site(n, 200, true, f), w.site(n, 404, true, f))
 	case entityStatuses[name] != 0:
@@ -93,8 +117,7 @@ func (w *walk) entityConstructor(n syntax.Node, f frame) {
 	if len(args) == 0 {
 		return
 	}
-	status, ok := w.a.status(f.m.owner, args[len(args)-1])
-	w.entities = append(w.entities, w.site(n, status, ok, f))
+	w.entities = append(w.entities, w.statusOf(n, args[len(args)-1], f))
 }
 
 // statusCall records calls that state a status: entity builders, problem
@@ -102,7 +125,12 @@ func (w *walk) entityConstructor(n syntax.Node, f frame) {
 func (w *walk) statusCall(n syntax.Node, f frame) bool {
 	object, name := n.Field("object"), n.Field("name").Text()
 	args := n.Field("arguments").NamedChildren()
+	at, library := statusArgument[name]
 	switch {
+	case library && len(args) > at && slices.Contains([]string{"", "this", "super"}, object.Text()):
+		w.viaInternal = true
+		w.entities = append(w.entities, w.statusOf(n, args[at], f))
+		return true
 	case simpleName(object.Text()) == "ResponseEntity":
 		w.entity(n, name, n.Field("arguments"), f)
 		return true

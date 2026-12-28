@@ -78,10 +78,16 @@ func (o outcomes) success(e endpoint, w *walk, version string, mapping knowledge
 			return
 		}
 	}
+	if c := a.bodyAdvice; c != nil {
+		a.unsupported(c.short, "A response body advice may change the status.", o.operation,
+			a.ref(c.file, c.node.Field("name"), c.short))
+		return
+	}
 	o.emit(knowledge.ConditionSuccess, 200, []knowledge.Evidence{a.ruleEvidence(ruleDefaultStatus, version, mapping)})
 }
 
-// invalidBody emits the status of a body that fails validation.
+// invalidBody emits the status of a body that fails validation. The default
+// holds only when no handler of the project takes the failure.
 func (o outcomes) invalidBody(b body, mod *module) {
 	if b.valid == (knowledge.SourceRef{}) || b.collected {
 		return
@@ -91,26 +97,32 @@ func (o outcomes) invalidBody(b body, mod *module) {
 		exception = "WebExchangeBindException"
 	}
 	h, ambiguous := o.a.handlerFor(o.controller, o.a.ancestors(exception, nil))
-	if h == nil {
+	if h == nil || !ambiguous && o.a.transparent(h) {
 		o.emit(knowledge.ConditionInvalidInput, 400,
 			[]knowledge.Evidence{o.a.ruleEvidence(ruleValidBody, mod.version, b.valid)})
 		return
 	}
-	o.handled(h, ambiguous, knowledge.ConditionInvalidInput, b.valid)
+	o.handled(h, ambiguous, knowledge.ConditionInvalidInput, b.valid, 400)
 }
 
 // handled emits what a handler answers for something that happens at a place.
-// An empty condition is named after the status by the caller's default.
-func (o outcomes) handled(h *handler, ambiguous bool, condition knowledge.Condition, at knowledge.SourceRef) {
+// fallback is the status a handler hands on unchanged; 0 when there is none.
+func (o outcomes) handled(h *handler, ambiguous bool, condition knowledge.Condition, at knowledge.SourceRef, fallback int) {
 	a := o.a
-	source := a.ref(h.class.file, h.ann.node, h.method.symbol())
+	source := a.source(h)
+	symbol := source.Symbol
 	if ambiguous {
-		a.unsupported(h.method.symbol(), "Several handlers without an order match the same exception.", o.operation, source)
+		a.unsupported(symbol, "Several handlers without an order match the same exception.", o.operation, source)
 		return
 	}
 	sites, ok := a.handlerStatuses(h)
+	for i := range sites {
+		if sites[i].passed {
+			sites[i].status, ok = fallback, ok && fallback != 0
+		}
+	}
 	if !ok {
-		a.unsupported(h.method.symbol(), "The status of this handler is computed at run time.", o.operation, source)
+		a.unsupported(symbol, "The status of this handler is computed at run time.", o.operation, source)
 		return
 	}
 	for _, s := range sites {
@@ -133,8 +145,12 @@ func (o outcomes) exception(t thrown) {
 	if named, ok := namedCondition(status); t.class == nil && isStatusError && known && ok && status >= 400 {
 		condition = named
 	}
-	if h, ambiguous := a.handlerFor(o.controller, ancestors); h != nil {
-		o.handled(h, ambiguous, condition, t.ref)
+	if h, ambiguous := a.handlerFor(o.controller, ancestors); h != nil && (ambiguous || !a.transparent(h)) {
+		fallback := 0
+		if known {
+			fallback = status
+		}
+		o.handled(h, ambiguous, condition, t.ref, fallback)
 		return
 	}
 	if isStatusError {

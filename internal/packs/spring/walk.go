@@ -22,13 +22,17 @@ type walk struct {
 	entities []statusSite // statuses of response entities
 	problems []statusSite // statuses of problem details
 	servlet  []statusSite // statuses set on the servlet response
+	// viaInternal is set when a status goes through the library handler.
+	viaInternal bool
 }
 
 // statusSite is a place that states a status; unknown when it is computed.
 type statusSite struct {
 	status  int
 	unknown bool
-	ref     knowledge.SourceRef
+	// passed marks the status that the framework or the exception already had.
+	passed bool
+	ref    knowledge.SourceRef
 }
 
 // frame is the method being walked.
