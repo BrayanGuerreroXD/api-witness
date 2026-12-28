@@ -4,12 +4,7 @@
  */
 
 export type Label =
-  | "Declared"
-  | "Derived"
-  | "Framework rule"
-  | "Traced by agent"
-  | "Needs review"
-  | "User limit";
+  "Declared" | "Derived" | "Framework rule" | "Traced by agent" | "Needs review" | "User limit";
 
 export type Origin = "declared" | "derived" | "framework_rule" | "agent_traced" | "hypothesis";
 
@@ -137,7 +132,8 @@ export interface OperationSummary {
   stale_facts: number;
 }
 
-export interface OperationView extends OperationSummary {
+/** The gap list shadows the gap count of the summary, as in the Go view. */
+export interface OperationView extends Omit<OperationSummary, "gaps"> {
   declaration?: FactView[];
   parameters?: FactView[];
   schema_fields?: FactView[];
