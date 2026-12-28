@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/brayanguerrero/apiwitness/internal/config"
@@ -64,9 +65,13 @@ func (s *Service) history(ctx context.Context, projectID string) (*runner.Histor
 	return runner.NewHistory(db.DB, cfg.History), nil
 }
 
-// GetRun returns a stored run, or says that it is still running.
+// GetRun returns a stored run, or says that it is still running. The id of a
+// run request gives the state of the request, and its run once finished.
 func (s *Service) GetRun(ctx context.Context, req app.GetRunRequest) (app.RunView, error) {
 	var none app.RunView
+	if strings.HasPrefix(req.RunID, approvalPrefix) {
+		return s.requestedRun(ctx, req.ProjectID, req.RunID)
+	}
 	history, err := s.history(ctx, req.ProjectID)
 	if err != nil {
 		return none, err

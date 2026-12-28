@@ -1,0 +1,16 @@
+schema: apiwitness.scenario/v1
+id: blank-name
+name: Reject a blank name
+purpose: A user with a blank name is not accepted.
+steps:
+  - id: create-without-name
+    operation: POST /api/users
+    condition: invalid_input
+    request:
+      body:
+        name: ""
+        email: "{{$randomEmail}}"
+        role: MEMBER
+    assert:
+      - status: 422
+        evidence: "outcome:POST /api/users:invalid_input:422"

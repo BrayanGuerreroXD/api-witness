@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "state", "requested_by", "created_at", "expires_at", "plan"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string"},
+    "state": {"enum": ["pending", "running", "finished", "rejected", "expired"]},
+    "requested_by": {"type": "string"},
+    "created_at": {"type": "string"},
+    "expires_at": {"type": "string"},
+    "plan": {
+      "type": "object",
+      "required": ["scenario_id", "scenario_name", "scenario_hash", "environment", "base_url", "allow_unattended", "requests"],
+      "additionalProperties": false,
+      "properties": {
+        "scenario_id": {"type": "string"}, "scenario_name": {"type": "string"},
+        "scenario_hash": {"type": "string"}, "environment": {"type": "string"},
+        "base_url": {"type": "string"}, "allow_unattended": {"type": "boolean"},
+        "requests": {"type": "array", "items": {"type": "object", "required": ["method", "url"]}},
+        "unproven": {"type": "array", "items": {"type": "object"}}
+      }
+    }
+  }
+}

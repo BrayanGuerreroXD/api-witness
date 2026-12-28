@@ -5,8 +5,9 @@ scenarios backed by evidence: what each endpoint expects, where in the code that
 comes from, and what is still unknown. It is planned as a command line tool, an
 MCP server and a desktop app.
 
-**Status: early development.** The command line works for Spring projects. The
-MCP server, the desktop features and other frameworks are not there yet.
+**Status: early development.** The command line and the MCP server work for
+Spring and FastAPI projects. The desktop app shows projects, operations and
+evidence. Other frameworks are not there yet.
 
 ## Build
 
@@ -105,6 +106,45 @@ order: `--scenarios-dir`, `APIWITNESS_SCENARIOS_DIR`, the project setting, and
 the default under your user folder. Configuration and data are under `%APPDATA%`
 and `%LOCALAPPDATA%`; `APIWITNESS_HOME` moves all of it under one folder.
 
+## Coding agents (MCP)
+
+`apiwitness mcp --project <id or path>` serves one analysed project over the
+Model Context Protocol on stdio. In Claude Code:
+
+```sh
+claude mcp add apiwitness -- apiwitness mcp --project users
+```
+
+Other MCP clients need the same command and arguments.
+
+An agent can read operations, facts, gaps, scenarios and bounded, masked source
+excerpts; validate a scenario and save it as a draft; ask for a run; read its
+result; and export approved scenarios to Postman. It cannot approve anything,
+and it cannot name another project.
+
+```sh
+apiwitness drafts list
+apiwitness drafts approve create-user      # read it first, then confirm
+apiwitness approvals list
+apiwitness approvals approve request-abc   # shows the requests; type the code
+apiwitness approvals reject request-abc
+```
+
+A run request sends nothing until a person approves it on an interactive
+terminal by typing the code shown there; the code cannot be piped or passed as a
+flag. A request lasts 15 minutes, covers one run of one scenario in one
+environment, and is void if either changes. A scenario written by an agent needs
+approval before a run can be requested, and again after any edit.
+
+### What approvals protect, and what they do not
+
+**Approvals protect the MCP route only.** An agent that has its own shell can
+call your API, or run `apiwitness run` against an environment with
+`--allow-unattended`, without asking. It can also edit files, including
+scenarios and the ApiWitness data folder. The address policy still applies to
+every run ApiWitness makes. Give an agent that has a shell only what you would
+let it do without approvals.
+
 ## Spring support
 
 Spring Boot 2 to 4, Spring MVC and WebFlux, Java. The rules for the default 200
@@ -136,6 +176,46 @@ Not read, and reported as a gap:
 - statuses computed at run time and values that depend on the active profile.
 
 Filters and interceptors are not read, and no gap marks them. Kotlin is not read.
+
+## FastAPI support
+
+FastAPI and Pydantic 1 or 2, Python. The version is read from `pyproject.toml`,
+`requirements*.txt` or `setup.cfg`: an exact pin or a lower bound. Framework
+rules (the default 200, the 422 of rejected input, the 401 or 403 of a security
+class without credentials) without a readable version are labelled "Needs
+review".
+
+Read:
+
+- `FastAPI`, `APIRouter` and its subclasses, `include_router` with prefixes,
+  mounted applications, decorators, `add_api_route` and class based views;
+- path, query, header, cookie, form and body parameters;
+- Pydantic models, dataclasses and SQLModel classes, enums, generics and aliases,
+  including the alias generators of Pydantic and pyhumps;
+- `Field` and parameter constraints;
+- `response_model`, return annotations, `status_code`, `HTTPException` and
+  exception handlers, including one that replaces the 422;
+- `Depends` with functions and classes of the project, and the security classes.
+
+Read in part:
+
+- calls: followed while the class of the object is known, to depth 8;
+- security helpers: the scheme is read, scopes are not;
+- prefixes and statuses from settings: a literal default is used and a gap says
+  the environment can change it;
+- custom validators: recorded by name only.
+
+Not read, and reported as a gap:
+
+- routers registered in loops or built at run time;
+- settings with no literal default and conditional paths;
+- statuses computed at run time;
+- dependencies and models from libraries;
+- alias generators that are code of their own: the field names are then
+  labelled "Needs review".
+
+Websockets and middleware are not read, and no gap marks them. Test files are
+not part of the API. A route added behind a condition is listed, with a gap.
 
 ## Limits
 

@@ -38,6 +38,16 @@ var neutralModels = []string{"internal/knowledge", "internal/scenario", "interna
 // within reports whether pkg is dir or lies under it.
 func within(pkg, dir string) bool { return pkg == dir || strings.HasPrefix(pkg, dir+"/") }
 
+// mayImport reports whether an allowed package covers target. The desktop
+// services get the listed packages only, never the application core below them:
+// desktop/main.go builds it and hands it to them.
+func mayImport(surface, target, allowed string) bool {
+	if surface == "desktop/services" {
+		return target == allowed
+	}
+	return within(target, allowed)
+}
+
 // forbidden returns why the package at dir may not import path, or "".
 func forbidden(dir, path string) string {
 	target, internal := strings.CutPrefix(path, modulePath+"/")
@@ -61,7 +71,7 @@ func forbidden(dir, path string) string {
 			continue
 		}
 		allowed := append([]string{"internal/app", "internal/version"}, extra...)
-		if !slices.ContainsFunc(allowed, func(a string) bool { return within(target, a) }) {
+		if !slices.ContainsFunc(allowed, func(a string) bool { return mayImport(surface, target, a) }) {
 			return "AR-1: surfaces reach the product only through internal/app"
 		}
 	}
@@ -171,6 +181,9 @@ func TestAC_AR_2_ForbiddenImportIsReported(t *testing.T) {
 		{"cmd to scenario", "cmd/apiwitness/a.go", m + "internal/scenario", "AR-1"},
 		{"mcp to runner", "internal/mcpserver/a.go", m + "internal/runner", "AR-1"},
 		{"services to knowledge", "desktop/services/a.go", m + "internal/knowledge", "AR-1"},
+		{"services to the core", "desktop/services/a.go", m + "internal/app/core", "AR-1"},
+		{"services to app", "desktop/services/a.go", m + "internal/app", ""},
+		{"desktop main to core", "desktop/main.go", m + "internal/app/core", ""},
 		{"internal to cmd", "internal/runner/a.go", m + "cmd/apiwitness", "AR-2"},
 		{"internal to desktop", "internal/app/a.go", m + "desktop/services", "AR-2"},
 		{"knowledge to store", "internal/knowledge/a.go", m + "internal/store", "AR-3"},

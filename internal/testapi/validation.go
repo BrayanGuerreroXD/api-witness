@@ -43,6 +43,9 @@ func (a *api) read(w http.ResponseWriter, r *http.Request, creating bool) (user,
 	}
 	if !valid {
 		status := http.StatusBadRequest
+		if a.options.InvalidInputStatus != 0 {
+			status = a.options.InvalidInputStatus
+		}
 		if a.options.WrongValidationStatus {
 			status = http.StatusUnprocessableEntity
 		}
