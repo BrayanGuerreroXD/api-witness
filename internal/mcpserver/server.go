@@ -57,6 +57,9 @@ func New(service app.Service, opts Options) *Server {
 	s.mcp.AddReceivingMiddleware(s.observe)
 	s.addProjectTools()
 	s.addSearchTools()
+	s.addSourceTool()
+	s.addScenarioTools()
+	s.addTraceTool()
 	return s
 }
 
