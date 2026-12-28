@@ -24,7 +24,7 @@
 //
 // On Windows the agent runs in a job object, so its processes end when
 // ApiWitness ends, however it ends. Elsewhere it runs in a process group that
-// ApiWitness kills when it finishes or is stopped with Ctrl+C. When ApiWitness
-// is killed, or ended by another signal such as a closed terminal, the agent
-// and what it started may keep running.
+// ApiWitness kills when it finishes or is stopped with Ctrl+C, SIGTERM or
+// SIGHUP, which a closed terminal sends. When ApiWitness is killed (SIGKILL),
+// the agent and what it started may keep running.
 package investigate

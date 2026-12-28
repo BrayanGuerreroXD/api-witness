@@ -56,9 +56,10 @@ WSL starts no keyring service, so `keyring:name` fails with a message and nothin
 is stored; give secrets as `env:NAME`. To remove, delete the program; your files
 stay in `~/ApiWitness`, `~/.config/apiwitness` and `~/.local/share/apiwitness`.
 
-**Known limit:** if ApiWitness is killed, or its terminal is closed, during an
-investigation, the agent processes it started may keep running. Ctrl+C ends
-them. Look for them with `ps` and end them by hand.
+**Known limit:** if ApiWitness is killed with `kill -9` (or by the system) during
+an investigation, the agent processes it started may keep running. Ctrl+C,
+`kill` and closing the terminal end them. Look for leftovers with `ps` and end
+them by hand.
 
 ## Install on Windows
 

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"syscall"
 	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -128,10 +129,12 @@ func (s *session) consent(ctx context.Context, service app.Service, request app.
 	return err
 }
 
-// interruptible cancels the context at the first interrupt.
+// interruptible cancels the context at the first interrupt, and at the signals
+// that end a process or its terminal: an agent has its own process group and
+// would outlive this one.
 func (s *session) interruptible(ctx context.Context) (context.Context, func()) {
 	if s.opts.Signals == nil {
-		return signal.NotifyContext(ctx, os.Interrupt)
+		return signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	go func() {
