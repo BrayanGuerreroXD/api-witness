@@ -1,0 +1,30 @@
+{
+  "operations": [
+    "POST /replaced",
+    "POST /catch-all",
+    "POST /computed"
+  ],
+  "facts": [
+    {"id":"operation:POST /replaced","kind":"operation","origin":"declared","path":"src/main/java/com/example/errors/replaced/ReplacedController.java","line":11,"anchor":"@PostMapping"},
+    {"id":"parameter:POST /replaced:body","kind":"parameter","origin":"declared","path":"src/main/java/com/example/errors/replaced/ReplacedController.java","line":13,"anchor":"ReplacedRequest"},
+    {"id":"outcome:POST /replaced:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/errors/replaced/ReplacedController.java","line":11,"anchor":"@PostMapping"},
+    {"id":"schema_field:ReplacedRequest.name","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/errors/replaced/ReplacedRequest.java","line":7,"anchor":"name"},
+    {"id":"constraint:ReplacedRequest.name:not_blank","kind":"constraint","origin":"declared","path":"src/main/java/com/example/errors/replaced/ReplacedRequest.java","line":6,"anchor":"@NotBlank"},
+    {"id":"operation:POST /catch-all","kind":"operation","origin":"declared","path":"src/main/java/com/example/errors/catchall/CatchAllController.java","line":11,"anchor":"@PostMapping"},
+    {"id":"parameter:POST /catch-all:body","kind":"parameter","origin":"declared","path":"src/main/java/com/example/errors/catchall/CatchAllController.java","line":13,"anchor":"CatchAllRequest"},
+    {"id":"outcome:POST /catch-all:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/errors/catchall/CatchAllController.java","line":11,"anchor":"@PostMapping"},
+    {"id":"schema_field:CatchAllRequest.name","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/errors/catchall/CatchAllRequest.java","line":7,"anchor":"name"},
+    {"id":"constraint:CatchAllRequest.name:not_blank","kind":"constraint","origin":"declared","path":"src/main/java/com/example/errors/catchall/CatchAllRequest.java","line":6,"anchor":"@NotBlank"},
+    {"id":"operation:POST /computed","kind":"operation","origin":"declared","path":"src/main/java/com/example/errors/computed/ComputedController.java","line":11,"anchor":"@PostMapping"},
+    {"id":"parameter:POST /computed:body","kind":"parameter","origin":"declared","path":"src/main/java/com/example/errors/computed/ComputedController.java","line":13,"anchor":"ComputedRequest"},
+    {"id":"outcome:POST /computed:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/errors/computed/ComputedController.java","line":11,"anchor":"@PostMapping"},
+    {"id":"schema_field:ComputedRequest.name","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/errors/computed/ComputedRequest.java","line":7,"anchor":"name"},
+    {"id":"constraint:ComputedRequest.name:not_blank","kind":"constraint","origin":"declared","path":"src/main/java/com/example/errors/computed/ComputedRequest.java","line":6,"anchor":"@NotBlank"},
+    {"id":"outcome:POST /replaced:invalid_input:422","kind":"outcome","origin":"derived","path":"src/main/java/com/example/errors/replaced/ReplacedController.java","line":13,"anchor":"@Valid"},
+    {"id":"outcome:POST /replaced:exception:RejectedNameException:409","kind":"outcome","origin":"derived","path":"src/main/java/com/example/errors/replaced/ReplacedController.java","line":15,"anchor":"RejectedNameException"},
+    {"id":"outcome:POST /catch-all:invalid_input:500","kind":"outcome","origin":"derived","path":"src/main/java/com/example/errors/catchall/CatchAllController.java","line":13,"anchor":"@Valid"}
+  ],
+  "gaps": [
+    {"reason":"unsupported_syntax","symbol":"ComputedErrors.handleMethodArgumentNotValid","path":"src/main/java/com/example/errors/computed/ComputedErrors.java"}
+  ]
+}
