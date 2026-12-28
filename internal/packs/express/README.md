@@ -25,3 +25,17 @@ wildcard and optional paths, computed statuses, other validation libraries.
 - Middleware is taken as authentication by its name.
 - A route registered under a condition is listed, with a gap.
 - A path taken from a setting uses its literal default, with a gap.
+
+## Real repositories (AC-RD-3)
+
+The routes were compared with the route calls in the source. **None was compared
+with a running application**: that means running third-party code, so AC-RD-3
+is not yet met. kutt and the other three were also used to improve the pack, so
+they are not unseen code any more.
+
+| Repository | Commit | Listed | Cause of the difference |
+|---|---|---|---|
+| gothinkster/node-express-realworld-example-app | `30b68e1e88` | 20 of 20 | — |
+| hagopj13/node-express-boilerplate | `179ae84efe` | 13 of 14 | `/docs` is mounted only in development: a gap |
+| santiq/bulletproof-nodejs | `7ce1b4690c` | 6 of 6 | — |
+| thedevs-network/kutt | `d29825d2ee` | 93 of 93 | the catch-all `*` route is not an operation |

@@ -5,9 +5,22 @@ scenarios backed by evidence: what each endpoint expects, where in the code that
 comes from, and what is still unknown. It is planned as a command line tool, an
 MCP server and a desktop app.
 
-**Status: early development.** The command line and the MCP server work for
-Spring and FastAPI projects. The desktop app shows projects, operations and
-evidence. Other frameworks are not there yet.
+**Status: early development.** The command line and the MCP server work with the
+frameworks below. The desktop app shows projects, operations and evidence.
+
+## Supported frameworks
+
+| Framework | Versions | Language | Known limits |
+|---|---|---|---|
+| Spring MVC and WebFlux | Spring Boot 2 to 4 | Java | No Kotlin, `RouterFunction` or generated interfaces; filters and interceptors are not read |
+| FastAPI | below 1.0, with Pydantic 1 or 2 | Python | No routers built at run time; websockets and middleware are not read |
+| NestJS | 7 to 11 | TypeScript | No GraphQL, microservice or WebSocket handlers; what guards and interceptors answer is not read |
+| Express | 4 and 5 | JavaScript, TypeScript | Less certain than the others: no types, response shapes or default for invalid input |
+
+A repository can hold several of them. Two applications that list the same
+operation are never mixed: one is shown and a gap names the other, which can be
+analysed on its own folder. The packs were tried on real projects without
+running them, so their routes are compared with the source only.
 
 ## Build
 
@@ -273,6 +286,36 @@ Not read, and reported as a gap:
 
 Websockets and middleware are not read, and no gap marks them. Test files are
 not part of the API. A route added behind a condition is listed, with a gap.
+
+## NestJS support
+
+NestJS 7 to 11. The version is read from `package.json`.
+
+Read: controllers and route decorators with a literal global prefix and URI
+versions; parameters and built-in pipes; DTO classes with class-validator;
+`@HttpCode`, HTTP exceptions and exception filters; constructor injection.
+
+Read in part: modules chosen by a condition, guards and custom validators (by
+name). The 400 of invalid input is stated only where a `ValidationPipe` is found.
+
+Not read, and reported as a gap: dynamic modules, prefixes set at run time,
+computed statuses and responses mapped by an interceptor.
+
+## Express support
+
+Express 4 and 5. **Express gives less certainty:** it declares little, so much
+of what a request body holds is labelled "Needs review", and no response shape
+is stated.
+
+Read: applications and routers across files; loops over a list written in the
+source; zod, joi and celebrate schemas; literal statuses; error middleware that
+chooses a status by class or by a property of the error.
+
+Not read, and reported as a gap: wildcard and optional paths, paths computed at
+run time, other validation libraries, computed statuses, services handed out by
+a container. An error handler that answers differently by request, such as HTML
+or JSON, gives a gap and no status. Errors raised inside libraries are not
+known, and no gap marks them.
 
 ## Limits
 
