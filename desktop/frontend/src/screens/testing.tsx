@@ -5,7 +5,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { App } from "../App";
 import type { ApiClient } from "../api/client";
 import { createFakeClient } from "../api/fake";
-import { fixtureWorkspace, type Workspace } from "../fixtures";
 
 export const summary = "Spring Boot 3.3.4 · 5 operations · 1 gap";
 
@@ -15,12 +14,12 @@ export const click = (name: string | RegExp) =>
 export const clickWhenReady = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole("button", { name }));
 
+export const type = (name: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(name), { target: { value } });
+
 /** The window with the fake project open. */
-export async function openProject(
-  client: ApiClient = createFakeClient(),
-  workspace: Workspace | undefined = fixtureWorkspace,
-) {
-  const view = render(<App client={client} workspace={workspace} />);
+export async function openProject(client: ApiClient = createFakeClient()) {
+  const view = render(<App client={client} />);
   await clickWhenReady(/^users-mvc/);
   await screen.findByText(summary);
   return view;
