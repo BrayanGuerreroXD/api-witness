@@ -12,6 +12,10 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Times are shown in local time; the tests read them in one zone.
+    env: { TZ: "UTC" },
+    // One worker per core leaves some without an answer on a busy machine.
+    maxWorkers: 4,
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });

@@ -100,3 +100,13 @@
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: the preference must win over every style. */
+
+/* Below 1024 × 600 the columns stack and the area scrolls (DK-15). */
+@custom-variant compact {
+  @container (width < 64rem) {
+    @slot;
+  }
+  @media (height < 600px) {
+    @slot;
+  }
+}

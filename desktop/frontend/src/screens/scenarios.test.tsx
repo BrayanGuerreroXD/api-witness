@@ -65,6 +65,21 @@ describe("scenario editor", () => {
     expect(screen.getByText("1 problem")).toBeDefined();
   });
 
+  it("keeps a number typed into a new equals assertion a number", async () => {
+    const client = await edit();
+    const createStep = step("1. create-user");
+    fireEvent.click(createStep.getByRole("button", { name: "Add assertion" }));
+    fireEvent.change(createStep.getByLabelText("Kind of assertion 3"), {
+      target: { value: "equals" },
+    });
+    fireEvent.change(createStep.getByLabelText("Expected value of assertion 3"), {
+      target: { value: "200" },
+    });
+    click("Save");
+    await waitFor(() => expect(screen.queryByText("Unsaved changes")).toBeNull());
+    expect(client.state.scenarios[0]?.scenario.steps[0]?.assert?.[2]?.equals).toBe(200);
+  });
+
   it("asks before unsaved changes are lost", async () => {
     await edit();
     type("Name", "Half done");

@@ -12,8 +12,14 @@ export function describeFact(fact: FactView): { name: string; detail: string } {
       return { name: v.method ?? "", detail: v.path ?? "" };
     case "auth":
       return { name: v.name ?? v.scheme ?? messages.facts.required, detail: v.scheme ?? "" };
-    case "parameter":
-      return { name: v.name ?? "", detail: `${v.location} · ${typeName(v.type)} · ${need}` };
+    case "parameter": {
+      // A whole body has no name of its own, and its shape is its schema.
+      const detail = [v.location, typeName(v.type ?? v.schema), need];
+      return {
+        name: v.name ?? fact.subject ?? v.location ?? "",
+        detail: detail.filter(Boolean).join(" · "),
+      };
+    }
     case "schema_field": {
       const detail = [typeName(v.type), v.required === undefined ? "" : need];
       return { name: fact.subject ?? v.name ?? "", detail: detail.filter(Boolean).join(" · ") };

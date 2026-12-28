@@ -61,9 +61,12 @@ export function StepResultDetail({ step, selected, onSelect }: Props) {
                       <EvidenceLabel label={result.label} />
                     </span>
                   </span>
-                  <span className="font-mono text-muted text-sm">
-                    {m.expected} {result.expected} · {m.received} {result.received}
-                  </span>
+                  {/* A passed check of a body value records neither. */}
+                  {(result.expected || result.received) && (
+                    <span className="font-mono text-muted text-sm">
+                      {m.expected} {result.expected} · {m.received} {result.received}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}
