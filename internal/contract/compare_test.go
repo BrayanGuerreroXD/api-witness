@@ -209,6 +209,7 @@ func TestFromGenerator(t *testing.T) {
 		name, input, source, want string
 	}{
 		{"plain", "api/pets.yaml", "src/main/java/A.java", "api/pets.yaml"},
+		{"more follows", "api.yml and is not in the repository. Mappings may be inherited from PetsApi. It", "src/A.java", "api.yml"},
 		{"module", "${project.basedir}/src/main/resources/o.yml", "svc/src/main/java/A.java", "svc/src/main/resources/o.yml"},
 		{"above module", "../api.yml", "svc/src/A.java", "api.yml"},
 		{"remote", "https://example.com/o.yml", "src/A.java", ""},
