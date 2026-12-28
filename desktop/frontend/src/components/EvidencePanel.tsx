@@ -11,7 +11,8 @@ import { Marks } from "./Marks";
 /** What the panel explains: a fact, or the support of an assertion. */
 export interface Subject {
   title: string;
-  label: Label;
+  /** A gap has no label: it is what is not known. */
+  label?: Label;
   evidence: Evidence[];
   fact?: FactView;
   conflicts?: string[];
@@ -131,7 +132,7 @@ export function EvidencePanel({ subject, source, onOpen }: Props) {
         <div className="relative flex flex-col gap-4 overflow-auto p-3">
           <div className="flex flex-col items-start gap-1">
             <p className="break-all font-mono font-semibold">{subject.title}</p>
-            <EvidenceLabel label={subject.label} />
+            {subject.label && <EvidenceLabel label={subject.label} />}
             {subject.fact && <Marks fact={subject.fact} />}
           </div>
           {subject.evidence.length === 0 && <p>{messages.evidence.unsupported}</p>}
