@@ -130,10 +130,10 @@ func TestPatternsBeyondTheFixtures(t *testing.T) {
 		gaps = append(gaps, string(g.Reason)+" "+g.Symbol)
 	}
 	slices.Sort(gaps)
-	// GONE has no named condition; the notifier has no implementation; loop
-	// calls itself.
+	// GONE has no named condition and the notifier has no implementation. loop
+	// calls itself, which hides nothing and is no gap.
 	wantGaps := []string{
-		"dynamic_dispatch Notifier.send", "limit_reached PetService.loop", "unsupported_syntax PetController.put",
+		"dynamic_dispatch Notifier.send", "unsupported_syntax PetController.put",
 	}
 	if !slices.Equal(gaps, wantGaps) {
 		t.Errorf("gaps = %v, want %v", gaps, wantGaps)

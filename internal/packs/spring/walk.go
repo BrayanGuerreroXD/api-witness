@@ -15,7 +15,7 @@ const maxCallDepth = 8
 type walk struct {
 	a         *analysis
 	operation string
-	stack     map[*method]bool
+	stack     map[string]bool // the bodies being walked, by receiver and method
 	done      map[string]bool
 
 	thrown   []thrown
@@ -50,7 +50,7 @@ type localVar struct {
 }
 
 func (a *analysis) newWalk(operation string) *walk {
-	return &walk{a: a, operation: operation, stack: map[*method]bool{}, done: map[string]bool{}}
+	return &walk{a: a, operation: operation, stack: map[string]bool{}, done: map[string]bool{}}
 }
 
 // method walks a method that runs on an instance of self.
@@ -62,21 +62,24 @@ func (w *walk) method(self *class, m *method, depth int, caught []string) {
 		w.a.gap(knowledge.GapLimitReached, m.symbol(), why, w.operation,
 			w.a.ref(m.owner.file, m.node.Field("name"), m.symbol()))
 	}
-	if w.stack[m] {
-		limit("Calls form a cycle; they are followed once.")
-		return
-	}
 	if depth > maxCallDepth {
 		limit("Calls go deeper than the limit and are not followed further.")
 		return
 	}
-	key := self.qualified + " " + m.owner.qualified + " " + signature(m) + " " + strings.Join(caught, ",")
+	body := self.qualified + " " + m.owner.qualified + " " + signature(m)
+	// A recursion adds nothing: this body is being walked for this receiver, and
+	// a call inside it catches no less than the call that started it. Another
+	// receiver dispatches elsewhere, so it is walked.
+	if w.stack[body] {
+		return
+	}
+	key := body + " " + strings.Join(caught, ",")
 	if w.done[key] {
 		return
 	}
 	w.done[key] = true
-	w.stack[m] = true
-	defer delete(w.stack, m)
+	w.stack[body] = true
+	defer delete(w.stack, body)
 
 	f := frame{m: m, self: self, locals: map[string]localVar{}, caught: caught, depth: depth}
 	for _, p := range m.params {
