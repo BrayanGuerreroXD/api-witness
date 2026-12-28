@@ -63,8 +63,15 @@ func newFake(t *testing.T) *fakeSteps {
 	if err := os.MkdirAll(filepath.Join(root, "desktop", "build"), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"LICENSE", "desktop/build/icon.ico"} {
-		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(name)), []byte(name), 0o600); err != nil {
+	changelog := ""
+	for _, version := range []string{"1.2.3-rc.1", "1.2.3", "0.0.0-dev"} {
+		changelog += "## [" + version + "] - x\n\n### Added\n\n- Thing of " + version +
+			".\n\n### Known limits\n\n- A limit.\n\n"
+	}
+	for name, content := range map[string]string{
+		"LICENSE": "licence", "desktop/build/icon.ico": "icon", "CHANGELOG.md": changelog,
+	} {
+		if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(name)), []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -73,45 +80,40 @@ func newFake(t *testing.T) *fakeSteps {
 
 func (f *fakeSteps) file(name string) string { return filepath.Join(f.root, "dist", name) }
 
-func TestReleaseBuildsTheZipsAndSums(t *testing.T) {
+func TestReleaseBuildsTheDownloadsAndSums(t *testing.T) {
 	f := newFake(t)
 	if err := run(context.Background(), []string{"-version", "1.2.3-rc.1"}, io.Discard, f.run); err != nil {
 		t.Fatal(err)
 	}
+	const app, cli = "ApiWitness_1.2.3-rc.1_windows_x64.exe", "apiwitness-cli_1.2.3-rc.1_windows_x64.zip"
+	const linux = "apiwitness-cli_1.2.3-rc.1_linux_x64.tar.gz"
+	if _, err := os.Stat(f.file(app)); err != nil {
+		t.Error("the app is not a file of its own:", err)
+	}
 
-	for name, program := range map[string]string{
-		"ApiWitness-1.2.3-rc.1-windows-amd64.zip":     "ApiWitness.exe",
-		"apiwitness-cli-1.2.3-rc.1-windows-amd64.zip": "apiwitness.exe",
-	} {
-		archive, err := zip.OpenReader(f.file(name))
-		if err != nil {
-			t.Fatal(err)
+	archive, err := zip.OpenReader(f.file(cli))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var files []string
+	for _, entry := range archive.File {
+		files = append(files, entry.Name)
+		if entry.Modified.Unix() != 1700000000 {
+			t.Errorf("%s has time %v, want the commit time", entry.Name, entry.Modified)
 		}
-		var names []string
-		for _, entry := range archive.File {
-			names = append(names, entry.Name)
-			if entry.Modified.Unix() != 1700000000 {
-				t.Errorf("%s has time %v, want the commit time", entry.Name, entry.Modified)
-			}
-		}
-		if err := archive.Close(); err != nil {
-			t.Fatal(err)
-		}
-		want := []string{"LICENSE", "README.txt", noticesName, program}
-		slices.Sort(want)
-		if !slices.Equal(names, want) {
-			t.Errorf("%s holds %v, want %v", name, names, want)
-		}
+	}
+	if err := archive.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"LICENSE", "README.txt", noticesName, "apiwitness.exe"}; !slices.Equal(files, want) {
+		t.Errorf("%s holds %v, want %v", cli, files, want)
 	}
 
 	sums, err := os.ReadFile(f.file("SHA256SUMS"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{
-		"ApiWitness-1.2.3-rc.1-windows-amd64.zip", "apiwitness-cli-1.2.3-rc.1-windows-amd64.zip",
-		"apiwitness-cli-1.2.3-rc.1-linux-amd64.tar.gz",
-	} {
+	for _, name := range []string{app, cli, linux, noticesName + ".txt"} {
 		if !strings.Contains(string(sums), "  "+name+"\n") {
 			t.Errorf("SHA256SUMS lacks %q:\n%s", name, sums)
 		}

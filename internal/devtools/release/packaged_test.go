@@ -23,8 +23,8 @@ import (
 // startupTime is how long the window has to stay up to count as started.
 const startupTime = 10 * time.Second
 
-// Each program is unpacked alone into a folder and started with a PATH that
-// holds no development tool.
+// Each program lies alone in a folder and starts with a PATH that holds no
+// development tool.
 func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 	// Not t.TempDir: WebView2 may hold its files briefly after the app ends,
 	// which must not fail the test.
@@ -34,8 +34,15 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 	}
 	t.Cleanup(func() { removeWhenFree(t, root) })
 	app, cli := filepath.Join(root, "app"), filepath.Join(root, "cli")
-	unzip(t, released(t, "ApiWitness-*-windows-amd64.zip"), app)
-	unzip(t, released(t, "apiwitness-cli-*-windows-amd64.zip"), cli)
+	// The app is downloaded as it is run; it is started under its own name and
+	// then under another, as the next version will be.
+	downloaded := released(t, "ApiWitness_*_windows_x64.exe")
+	window := filepath.Join(app, filepath.Base(downloaded))
+	renamed := filepath.Join(app, "Another name.exe")
+	for _, to := range []string{window, renamed} {
+		copyProgram(t, downloaded, to)
+	}
+	unzip(t, released(t, "apiwitness-cli_*_windows_x64.zip"), cli)
 
 	system := os.Getenv("SystemRoot")
 	env := []string{
@@ -47,7 +54,7 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 		"ProgramFiles(x86)=" + os.Getenv("ProgramFiles(x86)"),
 		"APIWITNESS_HOME=" + filepath.Join(root, "home"),
 	}
-	// The window keeps its browser data under APPDATA.
+	// Folders of a person, moved under the folder of the test.
 	for _, name := range []string{"APPDATA", "LOCALAPPDATA", "USERPROFILE", "TEMP", "TMP"} {
 		dir := filepath.Join(root, name)
 		if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -63,7 +70,6 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 	ctx, stop := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer stop()
 	command := filepath.Join(cli, "apiwitness.exe")
-	window := filepath.Join(app, "ApiWitness.exe")
 
 	out, err := start(ctx, command, "--version").CombinedOutput()
 	if err != nil || !strings.Contains(string(out), "commit ") {
@@ -107,9 +113,32 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 		t.Fatalf("ApiWitness.exe mcp: %v\n%s", err, answers.String())
 	}
 
+	for _, program := range []string{window, renamed} {
+		runWindow(ctx, t, start, program)
+	}
+	// The window keeps what it knows in one folder, whatever its name.
+	if _, err := os.Stat(filepath.Join(root, "home", "window")); err != nil {
+		t.Errorf("the window did not start its browser in the folder of ApiWitness: %v", err)
+	}
+	entries, err := os.ReadDir(filepath.Join(root, "APPDATA"))
+	for _, entry := range entries {
+		if strings.HasSuffix(entry.Name(), ".exe") {
+			t.Errorf("browser data is named after the program: %s", entry.Name())
+		}
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// runWindow starts the window and checks that it stays up.
+func runWindow(ctx context.Context, t *testing.T,
+	start func(context.Context, string, ...string) *exec.Cmd, program string,
+) {
+	t.Helper()
 	running, end := context.WithCancel(ctx)
 	defer end()
-	desktop := start(running, window)
+	desktop := start(running, program)
 	if err := desktop.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -120,13 +149,22 @@ func TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools(t *testing.T) {
 		t.Fatalf("the window ended by itself: %v", err)
 	case <-time.After(startupTime):
 	}
-	// A message box would keep the program up too; browser data says that the
-	// window itself started.
-	if _, err := os.Stat(filepath.Join(root, "APPDATA", "ApiWitness.exe")); err != nil {
-		t.Errorf("the window did not start its browser: %v", err)
-	}
 	end()
 	t.Logf("stopped the window: %v", <-ended)
+}
+
+func copyProgram(t *testing.T, from, to string) {
+	t.Helper()
+	data, err := os.ReadFile(from)
+	if err == nil {
+		err = os.MkdirAll(filepath.Dir(to), 0o750)
+	}
+	if err == nil {
+		err = os.WriteFile(to, data, 0o700)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
 }
 
 // released returns the one file of dist/ that matches.
