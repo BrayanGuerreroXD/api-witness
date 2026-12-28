@@ -20,6 +20,49 @@ go run ./internal/devtools/check
 
 The second command runs formatting, vet, build and test checks.
 
+## Install on Windows
+
+There is no published release yet; build one as described below. A release is
+`apiwitness-<version>-windows-amd64.zip`, an installer
+(`...-windows-amd64-setup.exe`) and `SHA256SUMS`.
+
+**From the zip:** unpack it to a folder you can write to, for example
+`%LOCALAPPDATA%\Programs\ApiWitness`, and run `apiwitness.exe` or
+`apiwitness-desktop.exe`. No development tools are needed. The desktop app needs
+the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/),
+which current Windows already has. To type `apiwitness` in any terminal, add the
+folder to your user PATH.
+
+**With the installer:** it needs no administrator rights, installs into
+`%LOCALAPPDATA%\Programs\ApiWitness`, adds a Start menu entry and, if you tick
+it, adds the command to your user PATH. Run a newer installer to upgrade.
+
+**Unsigned binaries:** the programs and the installer are not signed, so Windows
+SmartScreen may say it protected your PC. Compare the hash of your download with
+`SHA256SUMS` (`Get-FileHash <file>`), then choose **More info** and
+**Run anyway**.
+
+**Uninstall:** use *Installed apps* in Windows Settings, or delete the folder of
+the zip. The uninstaller asks before deleting settings, analysis data and run
+history. It never deletes scenarios or exports, and these stay in every case
+unless you delete them yourself:
+
+- `%USERPROFILE%\ApiWitness`, the default scenario and export folders;
+- folders chosen with `scenarios-dir` or `exports-dir`;
+- the folder named by `APIWITNESS_HOME`;
+- secrets in Windows Credential Manager.
+
+### Build a release
+
+Needs Go, Node 24 and pnpm 12, and [NSIS](https://nsis.sourceforge.io/) for the
+installer. The files are written to `dist/`.
+
+```sh
+go run ./internal/devtools/release -version 0.1.0
+go run ./internal/devtools/release -version 0.1.0 -nsis "C:/Program Files (x86)/NSIS/makensis.exe"
+go test -tags packaged ./internal/devtools/release  # starts the built binaries
+```
+
 ## Use
 
 Run the commands inside the project folder, or name it with `--project`.
