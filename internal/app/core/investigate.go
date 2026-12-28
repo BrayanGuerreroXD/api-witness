@@ -38,6 +38,10 @@ func (s *Service) Investigate(ctx context.Context, req app.InvestigateRequest,
 	if err != nil {
 		return none, err
 	}
+	if gap.Outside {
+		return none, invalid("code of a library decides this gap, so no trace of this repository can show it",
+			"no agent was started; a run against the API shows what it really answers")
+	}
 	view := app.InvestigationView{GapID: gap.ID, Agent: adapter.Name()}
 	if reused, err := db.currentTrace(ctx, gap.ID); err != nil || reused.Accepted {
 		view.ID, view.Result = reused.TraceID, reused
