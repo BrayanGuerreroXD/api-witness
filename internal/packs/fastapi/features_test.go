@@ -24,7 +24,10 @@ func TestAliasGenerators(t *testing.T) {
 		{"pydantic pascal", "from pydantic.alias_generators import to_pascal\n", "to_pascal", "FirstName", knowledge.OriginDeclared},
 		{"project by index", realworldGenerator, "convert", "firstName", knowledge.OriginDeclared},
 		{"project by parts", "def convert(s):\n    \"\"\"Camel case.\"\"\"\n    parts = s.split('_')\n    return parts[0] + ''.join(p.title() for p in parts[1:])\n", "convert", "firstName", knowledge.OriginDeclared},
-		{"library", "from humps import camelize\n", "camelize", "first_name", knowledge.OriginHypothesis},
+		{"humps", "from humps import camelize\n", "camelize", "firstName", knowledge.OriginDeclared},
+		{"humps module", "from humps.main import pascalize\n", "pascalize", "FirstName", knowledge.OriginDeclared},
+		{"humps back", "import humps\n", "humps.decamelize", "first_name", knowledge.OriginDeclared},
+		{"library", "from inflection import camelize\n", "camelize", "first_name", knowledge.OriginHypothesis},
 		{"other code", "def convert(s):\n    return s.upper()\n", "convert", "first_name", knowledge.OriginHypothesis},
 		{"lambda", "", "lambda s: s", "first_name", knowledge.OriginHypothesis},
 	}
@@ -203,5 +206,25 @@ func TestConditionalRootPath(t *testing.T) {
 	})
 	if !slices.ContainsFunc(out.Gaps, func(g knowledge.Gap) bool { return g.Symbol == "root_path" && g.Operation == "GET /a" }) {
 		t.Errorf("want a gap for the root path, got %v", gapList(out))
+	}
+}
+
+// The expected names are what pyhumps documents for these inputs.
+func TestHumps(t *testing.T) {
+	tests := []struct {
+		f        func(string) string
+		in, want string
+	}{
+		{camelize, "jack_in_the_box", "jackInTheBox"}, {camelize, "API_Response", "APIResponse"},
+		{camelize, "APIResponse", "APIResponse"}, {camelize, "_private_name_", "_privateName_"},
+		{camelize, "URL", "URL"}, {camelize, "recipe_yield", "recipeYield"}, {camelize, "id", "id"},
+		{pascalize, "red_robin", "RedRobin"}, {pascalize, "URL", "URL"},
+		{decamelize, "rubyTuesdays", "ruby_tuesdays"}, {decamelize, "APIResponse", "api_response"},
+		{decamelize, "first_name", "first_name"},
+	}
+	for _, tt := range tests {
+		if got := tt.f(tt.in); got != tt.want {
+			t.Errorf("%q: got %q, want %q", tt.in, got, tt.want)
+		}
 	}
 }

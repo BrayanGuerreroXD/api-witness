@@ -73,6 +73,8 @@ func (c *code) namingOf(s *scope, e expr) string {
 		case "to_camel", "to_pascal", "to_snake":
 			return name
 		}
+	case d.kind == defLibrary && humpsNames[d.name] != "":
+		return humpsNames[d.name]
 	case d.kind == defLibrary && d.name == "pydantic.utils.to_camel": // Pydantic 1
 		return "to_pascal"
 	case d.kind == defFunction && camelFunction(d):

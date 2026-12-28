@@ -180,6 +180,14 @@ func (c *code) field(d *def, n nodeT, bound bindings, sent bool) (field, bool) {
 }
 
 func renamed(generator, name string) string {
+	switch generator {
+	case "humps.camelize":
+		return camelize(name)
+	case "humps.pascalize":
+		return pascalize(name)
+	case "humps.decamelize":
+		return decamelize(name)
+	}
 	if generator == "to_snake" {
 		return name
 	}
