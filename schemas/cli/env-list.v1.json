@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["environments"],
+  "additionalProperties": false,
+  "properties": {
+    "environments": {"type": "array", "items": {
+      "type": "object",
+      "required": ["name", "base_url", "auth"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"}, "base_url": {"type": "string"},
+        "auth": {
+          "type": "object",
+          "required": ["type"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"enum": ["none", "bearer", "basic", "api_key"]},
+            "token": {"$ref": "#/$defs/reference"}, "username": {"type": "string"},
+            "password": {"$ref": "#/$defs/reference"}, "header": {"type": "string"},
+            "query": {"type": "string"}, "value": {"$ref": "#/$defs/reference"}
+          }
+        },
+        "allow_non_loopback": {"type": "boolean"}, "allow_unattended": {"type": "boolean"},
+        "follow_redirects": {"type": "boolean"}
+      }
+    }}
+  },
+  "$defs": {"reference": {"type": "string", "pattern": "^(env|keyring):"}}
+}
