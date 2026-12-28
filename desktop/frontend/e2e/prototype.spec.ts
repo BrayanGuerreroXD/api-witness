@@ -25,9 +25,13 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.screenshot({ path: `${folder}/${name}-${colorScheme}.png` });
     };
 
+    await capture("00-picker");
+    await page.getByRole("button", { name: /^users-mvc/ }).click();
+    await expect(page.getByRole("region", { name: "Next action" })).toBeVisible();
     await capture("01-overview");
 
     await open("API");
+    await page.getByRole("option", { name: /^POST \/api\/users$/ }).click();
     await page.getByRole("button", { name: "409" }).click();
     await expect(page.locator(".cm-cited").first()).toContainText("existsByEmail");
     await capture("02-api");
@@ -62,10 +66,13 @@ test("the main path works with the keyboard alone and at the smallest window", a
   await page.setViewportSize({ width: 1024, height: 700 });
   await page.goto("/");
 
+  await page.getByRole("button", { name: /^users-mvc/ }).focus();
+  await page.keyboard.press("Enter");
   const nav = page.getByRole("navigation", { name: "Sections" });
   await nav.getByRole("button", { name: "API" }).focus();
   await page.keyboard.press("Enter");
   await page.getByRole("searchbox").focus();
+  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("/api/users/{id}");
