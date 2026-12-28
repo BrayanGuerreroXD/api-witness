@@ -4,9 +4,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-public class SmokeTest {
+public class ABTest {
 
-    @GetMapping("/smoke")
-    public void smoke() {
+    @GetMapping("/experiment")
+    public void experiment() {
     }
 }
