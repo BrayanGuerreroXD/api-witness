@@ -1,6 +1,5 @@
 /* Run history and one pending approval over the fixture scenarios. */
-import type { Evidence } from "../api/types";
-import type { ApprovalView, Run } from "../api/types-scenarios";
+import type { ApprovalView, Evidence, Run } from "../api/types";
 import { at, handler, service } from "./build";
 
 const baseUrl = "http://127.0.0.1:8080";
@@ -137,18 +136,18 @@ export const approvals: ApprovalView[] = [
     created_at: "2026-12-27T14:10:00Z",
     expires_at: "2026-12-27T14:20:00Z",
     plan: {
-      scenario_id: "reject-duplicate-email",
-      scenario_name: "Reject a duplicate email",
-      scenario_hash: "sha256:91d4e7c2",
+      scenario_id: "register-and-fetch-user",
+      scenario_name: "Register a user and fetch it",
+      scenario_hash: "sha256:5f0c1a9b",
       environment: "local",
       base_url: baseUrl,
       allow_unattended: false,
       requests: [
         { method: "POST", url: `${baseUrl}/api/users` },
-        { method: "POST", url: `${baseUrl}/api/users` },
+        { method: "GET", url: `${baseUrl}/api/users/{{userId}}` },
         { method: "DELETE", url: `${baseUrl}/api/users/{{userId}}` },
       ],
-      unproven: [{ step_id: "register-again", index: 1, label: "Needs review" }],
+      unproven: [{ step_id: "fetch-user", index: 1, label: "Needs review" }],
     },
   },
 ];

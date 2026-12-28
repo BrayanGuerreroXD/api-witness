@@ -12,6 +12,8 @@ import (
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/brayanguerrero/apiwitness/internal/config"
+	"github.com/brayanguerrero/apiwitness/internal/investigate"
+	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
 	"github.com/brayanguerrero/apiwitness/internal/packs"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
 	"github.com/brayanguerrero/apiwitness/internal/runner"
@@ -37,6 +39,10 @@ type Options struct {
 	// the network of the system.
 	Lookup runner.HostLookup
 	Dial   runner.DialFunc
+	// Agents are the agents that can investigate; nil means the shipped ones.
+	Agents []agents.Adapter
+	// ServerPath is the apiwitness program agents start; empty finds it.
+	ServerPath string
 }
 
 // Service implements app.Service. It is safe for concurrent use. Call Close
@@ -46,13 +52,16 @@ type Service struct {
 
 	opts Options
 
-	mu  sync.Mutex // guards dbs
-	dbs map[string]*store.DB
+	mu    sync.Mutex // guards dbs and facts
+	dbs   map[string]*store.DB
+	facts map[string]*factCache
 
 	// indexMu serialises every use of the parse caches: cached trees must be
 	// used by one goroutine at a time.
 	indexMu sync.Mutex
 	caches  map[string]*reader.MemoryCache
+
+	attempts investigate.Attempts // rejected traces of this process (IN-9)
 
 	runsMu sync.Mutex // guards active
 	active map[string]*activeRun
@@ -81,11 +90,14 @@ func New(opts Options) (*Service, error) {
 	if opts.Mask == nil {
 		opts.Mask = maskSource
 	}
+	if opts.Agents == nil {
+		opts.Agents = agents.Default()
+	}
 	if opts.Keyring == nil {
 		opts.Keyring = config.SystemKeyring{}
 	}
 	return &Service{
-		opts: opts, dbs: map[string]*store.DB{}, caches: map[string]*reader.MemoryCache{},
+		opts: opts, dbs: map[string]*store.DB{}, facts: map[string]*factCache{}, caches: map[string]*reader.MemoryCache{},
 		active: map[string]*activeRun{},
 	}, nil
 }
@@ -130,6 +142,7 @@ func (s *Service) closeDB(id string) error {
 		return nil
 	}
 	delete(s.dbs, id)
+	delete(s.facts, id)
 	return db.Close()
 }
 

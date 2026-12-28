@@ -63,7 +63,7 @@ func (s *Service) open(ctx context.Context, id string) (registered, *projectDB, 
 	if err != nil {
 		return registered{}, nil, err
 	}
-	return p, &projectDB{db}, nil
+	return p, &projectDB{DB: db, cache: s.factsOf(id, db)}, nil
 }
 
 // sameDir reports whether two paths name one folder.

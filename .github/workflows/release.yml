@@ -1,0 +1,128 @@
+name: release
+
+# Builds the release and tries the installer. The files are kept on the workflow
+# run only; publishing them is the owner's decision.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semantic version without the leading v
+        required: true
+        default: 0.0.0-dev
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CGO_ENABLED: "0"
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: desktop/frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      # Read from the environment, never pasted into the script.
+      - name: Version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME -replace '^v' } else { $env:INPUT_VERSION }
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "bad version: $version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Build the release
+        run: |
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          if (-not (Test-Path $nsis)) { throw "NSIS not found at $nsis" }
+          go run ./internal/devtools/release -version $env:VERSION -nsis $nsis
+          exit $LASTEXITCODE
+
+      - name: Start the binaries of the zip
+        run: go test -v -tags packaged -run AC_AR_6 ./internal/devtools/release
+
+      - name: Install, use and uninstall
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          function Invoke-Setup($file, $arguments) {
+            $process = Start-Process $file -ArgumentList $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "$file exited with $($process.ExitCode)" }
+          }
+          function Assert-Path($path, [bool]$wanted) {
+            if ((Test-Path $path) -ne $wanted) { throw "$path exists: $(-not $wanted), want $wanted" }
+          }
+
+          # Files of the user that uninstalling must leave alone.
+          $scenario = "$env:USERPROFILE\ApiWitness\smoke\scenarios\keep.scenario.yaml"
+          $settings = "$env:APPDATA\ApiWitness\config.yaml"
+          foreach ($file in $scenario, $settings) {
+            New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+            Set-Content $file '{}'
+          }
+
+          $setup = "$PWD\dist\apiwitness-$env:VERSION-windows-amd64-setup.exe"
+          $app = "$env:LOCALAPPDATA\Programs\ApiWitness"
+          $shortcut = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\ApiWitness.lnk"
+          Invoke-Setup $setup '/S'
+          Assert-Path $shortcut $true
+          $reported = & "$app\apiwitness.exe" --version
+          if ("$reported" -notlike "*$env:VERSION*") { throw "unexpected version: $reported" }
+
+          $desktop = Start-Process "$app\apiwitness-desktop.exe" -PassThru
+          Start-Sleep -Seconds 10
+          if ($desktop.HasExited) { throw "the desktop app ended with $($desktop.ExitCode)" }
+          Stop-Process -Id $desktop.Id
+          $desktop.WaitForExit()
+
+          # Upgrade in place.
+          Invoke-Setup $setup '/S'
+
+          # _?= makes the uninstaller run in place, so that -Wait waits for it.
+          Invoke-Setup "$app\uninstall.exe" @('/S', "_?=$app")
+          Assert-Path "$app\apiwitness.exe" $false
+          Assert-Path "$app\apiwitness-desktop.exe" $false
+          Assert-Path $shortcut $false
+          Assert-Path $scenario $true
+          # A silent uninstall keeps the application data.
+          Assert-Path $settings $true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apiwitness-${{ env.VERSION }}-windows-amd64
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+            dist/SHA256SUMS
+
+      # No GitHub release is created: publishing is the owner's decision. To
+      # publish, give the job "contents: write" and enable this step.
+      # - name: Publish the GitHub release
+      #   if: github.ref_type == 'tag'
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: gh release create $env:GITHUB_REF_NAME dist/*.zip dist/*-setup.exe dist/SHA256SUMS --verify-tag --draft

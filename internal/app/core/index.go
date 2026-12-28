@@ -9,7 +9,10 @@ import (
 )
 
 // projectDB is the database of one project.
-type projectDB struct{ *store.DB }
+type projectDB struct {
+	*store.DB
+	cache *factCache
+}
 
 // index reads the project as it is now; only changed files are parsed. The
 // caller holds indexMu while it uses the result.
@@ -27,13 +30,34 @@ func (s *Service) index(ctx context.Context, p registered, options reader.Option
 
 // refresh marks the facts whose cited source changed since the analysis (KM-9).
 // It parses nothing when no file changed and no fact is stale.
-func (s *Service) refresh(ctx context.Context, p registered, db *projectDB) error {
+func (s *Service) refresh(ctx context.Context, p registered, db *projectDB) (err error) {
 	root, err := project.NewRoot(p.cfg.Root)
 	if err != nil {
 		return nil // the folder is gone: show what is stored
 	}
 	s.indexMu.Lock()
 	defer s.indexMu.Unlock()
+	// Unchanged files and facts need no second look: hashing them is what
+	// takes long.
+	stamp, settled, err := reader.Stamp(ctx, root, s.readerOptions(p))
+	if err != nil {
+		return wrap(err)
+	}
+	changed, err := db.lastChange(ctx)
+	if err != nil {
+		return wrap(err)
+	}
+	if db.cache.checked == stamp && db.cache.checkedAt == changed {
+		return nil
+	}
+	defer func() {
+		if err != nil || !settled {
+			return
+		}
+		if at, atErr := db.lastChange(ctx); atErr == nil {
+			db.cache.checked, db.cache.checkedAt = stamp, at
+		}
+	}()
 	digest, err := reader.Digest(ctx, root, s.readerOptions(p))
 	if err != nil {
 		return wrap(err)

@@ -13,3 +13,13 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
  */
 export const AnalyzeProgress = "analyze:progress";
 
+/**
+ * Name of the custom event "close:requested".
+ */
+export const CloseRequested = "close:requested";
+
+/**
+ * Name of the custom event "run:progress".
+ */
+export const RunProgress = "run:progress";
+

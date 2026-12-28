@@ -12,6 +12,8 @@ type AgentStatus struct {
 	Version   string `json:"version,omitempty"`
 	Tested    bool   `json:"tested"`
 	Message   string `json:"message,omitempty"` // how to enable it
+	// MCPOnly says ApiWitness will not launch this agent; Message says why.
+	MCPOnly bool `json:"mcp_only,omitempty"`
 }
 
 // ConsentRequest names an agent for a project.
@@ -32,6 +34,7 @@ type InvestigateRequest struct {
 	ProjectID string `json:"project_id"`
 	GapID     string `json:"gap_id"`
 	Agent     string `json:"agent"`
+	Model     string `json:"model,omitempty"` // empty uses the agent's default
 }
 
 // InvestigationView is the result of one investigation.

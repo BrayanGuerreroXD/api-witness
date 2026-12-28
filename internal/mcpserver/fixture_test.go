@@ -87,13 +87,18 @@ func write(t *testing.T, path, content string) {
 // connect starts an in-process client of a server bound to a project.
 func connect(t *testing.T, service app.Service, project string) *mcp.ClientSession {
 	t.Helper()
+	return connectWith(t, service, mcpserver.Options{ProjectID: project})
+}
+
+func connectWith(t *testing.T, service app.Service, options mcpserver.Options) *mcp.ClientSession {
+	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	serverIn, clientOut := pipe(t)
 	clientIn, serverOut := pipe(t)
 	done := make(chan error, 1)
 	go func() {
-		done <- mcpserver.New(service, mcpserver.Options{ProjectID: project}).Run(ctx, serverIn, serverOut)
+		done <- mcpserver.New(service, options).Run(ctx, serverIn, serverOut)
 	}()
 	client := mcp.NewClient(&mcp.Implementation{Name: "test-agent", Version: "1"}, nil)
 	session, err := client.Connect(ctx, &mcp.IOTransport{Reader: clientIn, Writer: clientOut}, nil)

@@ -4,10 +4,12 @@ package main
 import (
 	"embed"
 	"fmt"
+	"log/slog"
 	"os"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 
 	"github.com/brayanguerrero/apiwitness/desktop/services"
 	"github.com/brayanguerrero/apiwitness/internal/app/core"
@@ -22,6 +24,8 @@ var assets embed.FS
 // init registers the events, so that the binding generator types them.
 func init() {
 	application.RegisterEvent[services.AnalyzeProgress](services.AnalyzeProgressEvent)
+	application.RegisterEvent[services.RunProgress](services.RunProgressEvent)
+	application.RegisterEvent[application.Void](services.CloseRequestedEvent)
 }
 
 func main() {
@@ -46,7 +50,11 @@ func run() (err error) {
 	var window *application.App
 	emit := func(name string, data any) { window.Event.Emit(name, data) }
 	pick := func() (string, error) { return chooseFolder(window) }
+	unsaved := services.NewWindow(func() { window.Quit() })
 	window = application.New(application.Options{
+		// The log of a debug build would repeat every argument of a call,
+		// secrets included.
+		LogLevel:    slog.LevelInfo,
 		Name:        "ApiWitness",
 		Description: "API scenarios backed by evidence from the source code",
 		Services: []application.Service{
@@ -54,19 +62,30 @@ func run() (err error) {
 			bind(services.NewProjects(service, emit, pick)),
 			bind(services.NewKnowledge(service)),
 			bind(services.NewWatcher(service)),
+			bind(services.NewScenarios(service)),
+			bind(services.NewRuns(service, emit)),
+			bind(services.NewSettings(service)),
+			bind(unsaved),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
 	})
 
-	window.Window.NewWithOptions(application.WebviewWindowOptions{
+	frame := window.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "ApiWitness",
 		Width:     1280,
 		Height:    800,
 		MinWidth:  1024,
 		MinHeight: 700,
 		URL:       "/",
+	})
+	// The interface asks before unsaved changes are lost.
+	frame.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
+		if unsaved.HoldsClose() {
+			event.Cancel()
+			window.Event.Emit(services.CloseRequestedEvent)
+		}
 	})
 
 	if err := window.Run(); err != nil {

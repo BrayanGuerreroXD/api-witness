@@ -1,6 +1,5 @@
 import { Repeat } from "lucide-react";
-import type { Label } from "../api/types";
-import type { Issue, Step } from "../api/types-scenarios";
+import type { Issue, Label, Step } from "../api/types";
 import { messages } from "../messages";
 import { assertionText } from "./assertion";
 import { EvidenceLabel } from "./EvidenceLabel";

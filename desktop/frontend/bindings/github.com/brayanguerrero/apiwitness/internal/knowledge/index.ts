@@ -4,6 +4,7 @@
 export {
     Condition,
     ContractRef,
+    Evidence,
     EvidenceType,
     FactKind,
     Framework,

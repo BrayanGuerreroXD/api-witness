@@ -12,9 +12,14 @@ interface Props {
   selected?: string;
   onSelect: (fact: FactView) => void;
   onInvestigate: (gap: GapView) => void;
+  onShowGap: (gap: GapView) => void;
 }
 
-function Gap({ gap, onInvestigate }: { gap: GapView } & Pick<Props, "onInvestigate">) {
+export function Gap({
+  gap,
+  onInvestigate,
+  onShowGap,
+}: { gap: GapView } & Pick<Props, "onInvestigate" | "onShowGap">) {
   const { source } = gap;
   return (
     <li className="flex flex-col items-start gap-1 rounded border border-line bg-raised p-2">
@@ -24,7 +29,11 @@ function Gap({ gap, onInvestigate }: { gap: GapView } & Pick<Props, "onInvestiga
       </p>
       <p>{gap.message}</p>
       {source?.path && (
-        <p className="break-all font-mono text-muted text-sm">
+        <button
+          type="button"
+          className="break-all text-left font-mono text-accent text-sm underline"
+          onClick={() => onShowGap(gap)}
+        >
           <Breakable
             text={messages.evidence.lines(
               source.path,
@@ -32,7 +41,7 @@ function Gap({ gap, onInvestigate }: { gap: GapView } & Pick<Props, "onInvestiga
               source.end_line ?? 1,
             )}
           />
-        </p>
+        </button>
       )}
       {gap.blocks?.length ? (
         <p className="text-muted text-sm">
@@ -47,7 +56,8 @@ function Gap({ gap, onInvestigate }: { gap: GapView } & Pick<Props, "onInvestiga
 }
 
 /** Everything known about one operation, and what is not known. */
-export function OperationDetail({ operation, selected, onSelect, onInvestigate }: Props) {
+export function OperationDetail(props: Props) {
+  const { operation, selected, onSelect, onInvestigate, onShowGap } = props;
   const groups: [string, FactView[] | null | undefined][] = [
     [m.outcomes, operation.outcomes],
     [m.parameters, operation.parameters],
@@ -82,7 +92,7 @@ export function OperationDetail({ operation, selected, onSelect, onInvestigate }
           ) : (
             <ul className="flex flex-col gap-2">
               {gaps.map((gap) => (
-                <Gap key={gap.id} gap={gap} onInvestigate={onInvestigate} />
+                <Gap key={gap.id} gap={gap} onInvestigate={onInvestigate} onShowGap={onShowGap} />
               ))}
             </ul>
           )}

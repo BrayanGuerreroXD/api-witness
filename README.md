@@ -31,6 +31,49 @@ Outside Windows, files open in the editor set in ApiWitness, else in VS Code
 (`code -g`), else in `$VISUAL` or `$EDITOR` when they name a graphical editor. A
 terminal editor cannot open from the window.
 
+## Install on Windows
+
+There is no published release yet; build one as described below. A release is
+`apiwitness-<version>-windows-amd64.zip`, an installer
+(`...-windows-amd64-setup.exe`) and `SHA256SUMS`.
+
+**From the zip:** unpack it to a folder you can write to, for example
+`%LOCALAPPDATA%\Programs\ApiWitness`, and run `apiwitness.exe` or
+`apiwitness-desktop.exe`. No development tools are needed. The desktop app needs
+the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/),
+which current Windows already has. To type `apiwitness` in any terminal, add the
+folder to your user PATH.
+
+**With the installer:** it needs no administrator rights, installs into
+`%LOCALAPPDATA%\Programs\ApiWitness`, adds a Start menu entry and, if you tick
+it, adds the command to your user PATH. Run a newer installer to upgrade.
+
+**Unsigned binaries:** the programs and the installer are not signed, so Windows
+SmartScreen may say it protected your PC. Compare the hash of your download with
+`SHA256SUMS` (`Get-FileHash <file>`), then choose **More info** and
+**Run anyway**.
+
+**Uninstall:** use *Installed apps* in Windows Settings, or delete the folder of
+the zip. The uninstaller asks before deleting settings, analysis data and run
+history. It never deletes scenarios or exports, and these stay in every case
+unless you delete them yourself:
+
+- `%USERPROFILE%\ApiWitness`, the default scenario and export folders;
+- folders chosen with `scenarios-dir` or `exports-dir`;
+- the folder named by `APIWITNESS_HOME`;
+- secrets in Windows Credential Manager.
+
+### Build a release
+
+Needs Go, Node 24 and pnpm 12, and [NSIS](https://nsis.sourceforge.io/) for the
+installer. The files are written to `dist/`.
+
+```sh
+go run ./internal/devtools/release -version 0.1.0
+go run ./internal/devtools/release -version 0.1.0 -nsis "C:/Program Files (x86)/NSIS/makensis.exe"
+go test -tags packaged ./internal/devtools/release  # starts the built binaries
+```
+
 ## Use
 
 Run the commands inside the project folder, or name it with `--project`.
@@ -133,7 +176,7 @@ Model Context Protocol on stdio. In Claude Code:
 claude mcp add apiwitness -- apiwitness mcp --project users
 ```
 
-Other MCP clients need the same command and arguments.
+`apiwitness mcp install` prints this for Claude Code, OpenCode and Codex (below).
 
 An agent can read operations, facts, gaps, scenarios and bounded, masked source
 excerpts; validate a scenario and save it as a draft; ask for a run; read its
@@ -162,6 +205,63 @@ call your API, or run `apiwitness run` against an environment with
 scenarios and the ApiWitness data folder. The address policy still applies to
 every run ApiWitness makes. Give an agent that has a shell only what you would
 let it do without approvals.
+
+### Connecting an agent
+
+```sh
+apiwitness mcp install claude            # print the configuration
+apiwitness mcp install claude --write    # add it to .mcp.json of the project, after asking
+apiwitness mcp install opencode --write  # the same for opencode.json
+apiwitness mcp install codex             # print only; not tried with Codex
+```
+
+`--write` needs a terminal, changes only that project file, keeps its other
+entries (keys may be reordered), and never touches user-level configuration.
+
+## Investigations
+
+Some things the reader cannot resolve, such as which implementation runs. These
+are gaps. You can have your own coding agent follow one:
+
+```sh
+apiwitness gaps
+apiwitness agents
+apiwitness investigate gap-280ae9ae --agent claude   # or opencode
+apiwitness trace trace-abc
+```
+
+The agent can also do this from your own session through `submit_trace`. An
+accepted answer is labelled **Traced by agent** and is reused until a cited line
+changes. A rejected one may be corrected twice. An agent does not always produce
+a trace that passes; the gap then stays open.
+
+**What is sent.** The agent reads the code through ApiWitness and sends what it
+reads to its model provider under your account: facts, symbol names and source
+excerpts with common secret formats masked (best effort). Nothing starts until
+you accept this on a terminal, once for each project and agent. Cost is shown
+only as the agent reports it.
+
+**How the agent is restricted.** It starts in an empty folder of ApiWitness,
+with the read tools of the project and `submit_trace` only, for the one gap you
+chose. One investigation runs at a time, for at most `agent-timeout` (5
+minutes); Ctrl+C ends it and every process it started.
+
+- Claude Code (tried with 2.1.353): no built-in tools, no user, project or local
+  settings, no other MCP server, anything not allowed is denied, a cost cap of
+  1 USD. ApiWitness stops it if it reports another tool or server.
+- OpenCode (checked with 1.14.25, not tried with a model): empty global
+  configuration, no project configuration, every other tool denied, checked
+  against what OpenCode resolves before each launch.
+- Codex is not launched.
+
+**What cannot be excluded.** Settings and hooks managed by an organisation, the
+parts built into an agent, and anything a future version adds. The agent still
+runs as your user.
+
+**What the checker does not prove.** An accepted trace means the cited code
+exists and the steps connect. It does not prove that the path runs, which
+implementation is wired in, that a status reaches the caller unchanged, or that
+no nearer handler exists in code that was not read. A run is what confirms it.
 
 ## Spring support
 

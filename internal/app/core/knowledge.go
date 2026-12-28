@@ -79,19 +79,6 @@ func summaries(facts []knowledge.Fact, gaps []knowledge.Gap) []app.OperationSumm
 	return out
 }
 
-// everything reads all facts and gaps of a project.
-func (db *projectDB) everything(ctx context.Context) ([]knowledge.Fact, []knowledge.Gap, error) {
-	facts, _, err := db.Facts(ctx, store.FactFilter{})
-	if err != nil {
-		return nil, nil, wrap(err)
-	}
-	gaps, _, err := db.Gaps(ctx, store.GapFilter{})
-	if err != nil {
-		return nil, nil, wrap(err)
-	}
-	return facts, gaps, nil
-}
-
 // ListOperations lists the operations whose method and path hold the filter.
 func (s *Service) ListOperations(ctx context.Context, req app.ListOperationsRequest) (app.Page[app.OperationSummary], error) {
 	var none app.Page[app.OperationSummary]
