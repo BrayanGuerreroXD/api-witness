@@ -9,13 +9,16 @@ only what the code writes, and much of what a request body holds needs review.
 ## Reads
 
 - Applications and routers, mounted across files with literal prefixes.
-- zod and joi schemas, used by a validation middleware or parsed in a handler.
+- zod and joi schemas, used by a validation middleware (celebrate included) or
+  parsed in a handler.
+- Route tables: a loop over a list written in the source whose paths are taken
+  from its items.
 - `res.status` and `res.sendStatus` with literal values, and error middleware
   that chooses a status by class or by a literal status of the error.
 
 ## Does not read
 
-Each of these becomes a gap: routes built in loops or from configuration,
+Each of these becomes a gap: routes composed in loops or from configuration,
 wildcard and optional paths, computed statuses, other validation libraries.
 
 ## Assumptions
