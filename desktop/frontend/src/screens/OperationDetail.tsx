@@ -73,7 +73,7 @@ export function OperationDetail({ operation, selected, onSelect, onInvestigate }
       <div
         // biome-ignore lint/a11y/noNoninteractiveTabindex: the scrolling area must take the keyboard.
         tabIndex={0}
-        className="flex min-h-0 flex-col gap-4 overflow-auto p-3"
+        className="relative flex min-h-0 flex-col gap-4 overflow-auto p-3"
       >
         <section aria-label={m.gaps}>
           <h2 className="heading pb-1">{m.gaps}</h2>

@@ -66,7 +66,7 @@ function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "su
         <CodeView
           text={view.untrusted_text}
           label={messages.code.label(place)}
-          language="java"
+          language={cite.path?.endsWith(".java") ? "java" : "text"}
           firstLine={view.start_line}
           highlight={{ from: start, to: end }}
         />
@@ -128,7 +128,7 @@ export function EvidencePanel({ subject, source, onOpen }: Props) {
         {messages.evidence.title}
       </h2>
       {subject ? (
-        <div className="flex flex-col gap-4 overflow-auto p-3">
+        <div className="relative flex flex-col gap-4 overflow-auto p-3">
           <div className="flex flex-col items-start gap-1">
             <p className="break-all font-mono font-semibold">{subject.title}</p>
             <EvidenceLabel label={subject.label} />

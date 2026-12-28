@@ -72,7 +72,7 @@ export function App({ client, workspace }: Props) {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-surface text-ink">
+    <div className="relative flex h-screen flex-col overflow-hidden bg-surface text-ink">
       <TopBar
         project={project}
         pending={pending.length}
