@@ -22,13 +22,17 @@ const (
 	minLearned = 6
 	// minPartial is the shortest beginning of a secret masked at a cut.
 	minPartial = 4
+	// maxLearned bounds the values learned from one run, so that a long list of
+	// tokens in a response cannot stall masking.
+	maxLearned = 100
 )
 
 // Redactor masks text. It is built for one run from the secrets resolved for
 // it, and is not safe for concurrent use.
 type Redactor struct {
-	forms map[string]bool // every encoding of every known secret
-	names map[string]bool // extra sensitive names, normalised
+	forms   map[string]bool // every encoding of every known secret
+	names   map[string]bool // extra sensitive names, normalised
+	learned int
 }
 
 // New returns a redactor that knows the given secret values.
@@ -46,7 +50,7 @@ func (r *Redactor) Add(secret string) {
 		return
 	}
 	for _, form := range encodings(secret) {
-		if form != "" && !strings.Contains(Mask, form) {
+		if form != "" {
 			r.forms[form] = true
 		}
 	}
@@ -64,9 +68,12 @@ func (r *Redactor) AddName(name string) {
 // elsewhere are masked too.
 func (r *Redactor) Learn(value string) {
 	value = strings.TrimSpace(value)
-	if len(value) < minLearned || strings.EqualFold(value, "bearer") || value == Mask {
+	word := strings.ToLower(value)
+	if len(value) < minLearned || r.learned >= maxLearned || r.forms[value] || value == Mask ||
+		word == "bearer" || slices.Contains(sensitiveParts, word) {
 		return
 	}
+	r.learned++
 	r.Add(value)
 }
 

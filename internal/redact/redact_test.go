@@ -50,25 +50,25 @@ func escapeFor(template, secret string) string {
 }
 
 func TestKnownSecretEncodings(t *testing.T) {
-	secret := "fake s3cr&t/<+>\"\\é-value"
-	quoted, _ := json.Marshal(secret)
+	value := "fake s3cr&t/<+>\"\\é-value"
+	quoted, _ := json.Marshal(value)
 	var plain bytes.Buffer
 	encoder := json.NewEncoder(&plain)
 	encoder.SetEscapeHTML(false)
-	if err := encoder.Encode(secret); err != nil {
+	if err := encoder.Encode(value); err != nil {
 		t.Fatal(err)
 	}
 	forms := map[string]string{
-		"raw":        secret,
-		"query":      url.QueryEscape(secret),
-		"path":       url.PathEscape(secret),
-		"base64":     base64.StdEncoding.EncodeToString([]byte(secret)),
-		"base64 url": base64.RawURLEncoding.EncodeToString([]byte(secret)),
-		"hex":        hex.EncodeToString([]byte(secret)),
+		"raw":        value,
+		"query":      url.QueryEscape(value),
+		"path":       url.PathEscape(value),
+		"base64":     base64.StdEncoding.EncodeToString([]byte(value)),
+		"base64 url": base64.RawURLEncoding.EncodeToString([]byte(value)),
+		"hex":        hex.EncodeToString([]byte(value)),
 		"json":       string(quoted[1 : len(quoted)-1]),
 		"json plain": strings.Trim(strings.TrimSpace(plain.String()), `"`),
 	}
-	r := New(secret)
+	r := New(value)
 	for name, form := range forms {
 		t.Run(name, func(t *testing.T) {
 			if got := r.String("<" + form + ">"); got != "<"+Mask+">" {
@@ -95,6 +95,7 @@ func TestRedactorMasks(t *testing.T) {
 		{"cut secret", r.Cut("body abcde"), "body " + Mask},
 		{"prose", r.String("Bearer authentication is required"), "Bearer authentication is required"},
 		{"empty secret", New("").String("text"), "text"},
+		{"secret inside the mask", New("mask").String("a mask"), "a " + Mask},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
