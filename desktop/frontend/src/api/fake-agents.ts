@@ -68,6 +68,16 @@ export function createFakeAgents(
         });
       }
       const view = { id: "investigation-1", gap_id: gapId, agent, usage: "0.0100 USD, 2 turns" };
+      if (state.silentAgent) {
+        const words = state.silentAgent;
+        return {
+          ...view,
+          no_answer: true,
+          agent_words: words,
+          cannot_show: words.split("CANNOT SHOW: ")[1],
+          result: { accepted: false, attempts_left: 0 },
+        };
+      }
       if (state.rejectTraces) {
         const failures = [
           { check: "IN-3", step: 2, message: "the quote is not in the cited lines" },

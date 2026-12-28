@@ -13,6 +13,8 @@ export interface FakeState {
   /** Names of the stored secrets; their values are not kept. */
   secrets: Set<string>;
   looseGaps: GapView[];
+  /** Makes the next investigation end with no trace and these words of the agent. */
+  silentAgent?: string;
   /** Makes the next investigation end with a rejected trace. */
   rejectTraces: boolean;
   changes: { id: number; topic: string; at: string }[];
