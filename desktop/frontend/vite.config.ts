@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -26,8 +27,12 @@ export default defineConfig({
     environment: "jsdom",
     // Times are shown in local time; the tests read them in one zone.
     env: { TZ: "UTC" },
-    // One worker per core leaves some without an answer on a busy machine.
-    maxWorkers: 4,
+    // Never more workers than processors: a build machine of a private
+    // repository has two, and four workers there ran out of time.
+    maxWorkers: Math.min(4, availableParallelism()),
+    // A screen test draws the whole window, which takes several seconds on
+    // two busy processors. A test that hangs still ends.
+    testTimeout: 20_000,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
   },

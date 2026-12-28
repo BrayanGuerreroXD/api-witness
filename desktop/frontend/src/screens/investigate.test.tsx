@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createFakeClient } from "../api/fake";
 import { fakeNotice } from "../api/fake-agents";
-import { click, openOperation, openProject } from "./testing";
+import { click, clickWhenReady, openOperation, openProject } from "./testing";
 
 afterEach(() => {
   cleanup();
@@ -42,7 +42,8 @@ describe("investigating a gap", () => {
     await openGap();
     click("Accept and investigate");
     expect(await screen.findByText("Reported cost: 0.0100 USD, 2 turns")).toBeDefined();
-    click("View trace");
+    // The text is in the page before the dialog is open, and only then has roles.
+    await clickWhenReady("View trace");
     const links = await screen.findByRole("region", { name: "Links" });
     expect(links.textContent).toContain("1. UserService.register throws DuplicateEmailException");
     await waitFor(() => expect(links.querySelector(".cm-cited")).not.toBeNull());
@@ -78,7 +79,9 @@ describe("investigating a gap", () => {
     for (const operation of client.state.workspace.operations) {
       for (const gap of operation.gap_details) gap.reason = "external_type";
     }
-    await expect(openGap(client)).rejects.toThrow();
+    await openProject(client);
+    await openOperation("GET /api/users");
+    expect(screen.queryByRole("button", { name: "Investigate" })).toBeNull();
     expect(screen.getAllByText(/code of a library decides it/).length).toBeGreaterThan(0);
   });
 

@@ -22,7 +22,7 @@ func TestAC_IN_8_TimeoutAndCancellationEndTheWholeTree(t *testing.T) {
 		line  error
 		want  error
 	}{
-		{"timeout", "1m", 5 * time.Second, nil, context.DeadlineExceeded},
+		{"timeout", "1m", 15 * time.Second, nil, context.DeadlineExceeded},
 		{"cancellation", "1m", time.Minute, nil, context.Canceled},
 		{"a violation", "1m", time.Minute, stop, stop},
 		{"a child left behind", "", time.Minute, nil, nil},
