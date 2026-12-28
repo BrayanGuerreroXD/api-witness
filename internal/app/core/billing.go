@@ -51,7 +51,7 @@ func (b billing) blocked() string {
 func (b billing) terms() string { return b.setting + "|" + b.label() + "|" }
 
 const billingHint = "sign in with your subscription (claude auth login), or accept API billing with " +
-	"apiwitness config set agents.billing any"
+	"under Settings, Agent billing, or with apiwitness config set agents.billing any"
 
 func refusedByBilling(name, reason string) error {
 	return failure(app.CodeBlockedByPolicy, name+" "+reason, billingHint)

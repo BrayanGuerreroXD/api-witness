@@ -51,7 +51,7 @@ func (s *Service) ExportPostman(ctx context.Context, req app.ExportRequest) (app
 	if req.Environment != "" {
 		env, ok := p.cfg.Environments[req.Environment]
 		if !ok {
-			return none, notFound("no environment is called "+req.Environment, "apiwitness env list shows the environments")
+			return none, notFound("no environment is called "+req.Environment, environmentsHint)
 		}
 		input.Environment = env
 	}

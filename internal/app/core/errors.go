@@ -34,7 +34,7 @@ func wrap(err error) error {
 	}
 	var conflict *scenario.ConflictError
 	var decode *scenario.DecodeError
-	code, hint := app.CodeInternal, "run apiwitness doctor, and report the message if it persists"
+	code, hint := app.CodeInternal, "start ApiWitness again, and report the message if it persists; apiwitness doctor checks the setup"
 	switch {
 	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 		code, hint = app.CodeCancelled, "run the command again"

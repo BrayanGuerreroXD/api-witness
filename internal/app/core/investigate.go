@@ -59,7 +59,7 @@ func (s *Service) Investigate(ctx context.Context, req app.InvestigateRequest,
 	}
 	if !consent.Accepted {
 		return none, failure(app.CodeConsentRequired, "you have not accepted running "+adapter.Name()+" on this project",
-			"run apiwitness investigate on a terminal and accept the notice")
+			"accept the notice under Investigate in the app, or run apiwitness investigate on a terminal")
 	}
 	report := func(stage, message string) {
 		if progress != nil {
