@@ -1,46 +1,47 @@
 package nestjs
 
-import (
-	"regexp"
-	"strings"
+import "github.com/brayanguerrero/apiwitness/internal/knowledge"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-)
-
-var publicMark = regexp.MustCompile(`(?i)public|skip|anonymous|noauth`)
+const undecided = "This guard decides from route metadata; a route where that does not plainly require it has no auth fact."
 
 // guards records the guards of an operation by name. What they answer is not
-// read.
+// read. A global or class guard that decides from route metadata is recorded
+// only where a decorator plainly enables it.
 func (a *analysis) guards(r route, operation string) {
-	record := func(c component, ref knowledge.SourceRef) {
+	record := func(c component, evidence knowledge.Evidence) {
 		if c.module == "@nestjs/throttler" || c.name == "" {
 			return // limits requests; it does not say who may call
 		}
-		a.fact(knowledge.KindAuth, operation, c.name, knowledge.Value{Name: c.name}, sourceEvidence(ref))
+		a.fact(knowledge.KindAuth, operation, c.name, knowledge.Value{Name: c.name}, evidence)
 	}
-	for _, c := range a.applied(r, "UseGuards") {
-		record(c, c.ref)
-	}
-	for _, c := range append(append([]component{}, a.app.guards...), a.graph.guards...) {
-		if mark, ok := a.exempted(r, c); ok {
-			a.unsupported(c.name, "@"+mark+" may exempt some routes from this guard.", operation, c.ref)
-			continue
+	wide := func(c component) {
+		enabled, at, reads := a.enabled(r, c)
+		switch {
+		case !reads:
+			record(c, sourceEvidence(c.ref))
+		case enabled:
+			record(c, sourceEvidence(c.ref, at))
+		default:
+			a.unsupported(c.name, undecided, operation, c.ref)
 		}
-		record(c, c.ref)
 	}
-}
-
-// exempted reports a route marked so that a global guard may let it through.
-func (a *analysis) exempted(r route, guard component) (string, bool) {
-	if guard.class == nil || !strings.Contains(strings.ToLower(guard.class.node.Text()), "reflector") {
-		return "", false
-	}
-	for _, list := range []decorators{r.decorators, r.controller.decorators} {
+	decorated := func(file, symbol string, list decorators, apply func(component)) {
 		for _, d := range list {
-			if d.module == "" && publicMark.MatchString(d.name) {
-				return d.name, true
+			if d.name != "UseGuards" || d.module != "@nestjs/common" {
+				continue
+			}
+			for _, c := range a.components(file, d.args, nil, a.ref(file, d.node, symbol)) {
+				apply(c)
 			}
 		}
 	}
-	return "", false
+	decorated(r.controller.class.file, r.controller.class.name, r.controller.decorators, wide)
+	decorated(r.method.owner.file, r.method.symbol(), r.decorators, func(c component) { record(c, sourceEvidence(c.ref)) })
+	for _, c := range append(append([]component{}, a.app.guards...), a.graph.guards...) {
+		if c.opaque && c.class == nil {
+			a.unsupported(c.name, "What this global guard is cannot be read.", operation, c.ref)
+			continue
+		}
+		wide(c)
+	}
 }
