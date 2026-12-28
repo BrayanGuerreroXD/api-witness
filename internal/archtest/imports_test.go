@@ -10,13 +10,21 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
 
-const modulePath = "github.com/brayanguerrero/apiwitness"
+// modulePath is the path go.mod gives this module.
+var modulePath = func() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	return info.Main.Path
+}()
 
 // surfaces maps each surface to the module packages it may import besides
 // internal/app and internal/version (AR-1). internal/cli is the command tree
@@ -173,7 +181,7 @@ func TestModuleBoundaries(t *testing.T) {
 }
 
 func TestAC_AR_2_ForbiddenImportIsReported(t *testing.T) {
-	const m = modulePath + "/"
+	m := modulePath + "/"
 	tests := []struct {
 		name, file, path, rule string // rule is empty when allowed
 	}{

@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -30,7 +31,11 @@ func TestAC_SE_2_OnlyTheRunnerImportsANetworkClient(t *testing.T) {
 	// On Linux the keyring is reached over the message bus of the session
 	// (D-Bus). Only the keyring may use it.
 	const bus, keyring = "github.com/godbus/dbus/v5", "github.com/zalando/go-keyring"
-	const runner = "github.com/brayanguerrero/apiwitness/internal/runner"
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		t.Fatal("no build information")
+	}
+	runner := info.Main.Path + "/internal/runner"
 	seen := false
 	for line := range strings.Lines(string(out)) {
 		fields := strings.Fields(line)
