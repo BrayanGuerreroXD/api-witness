@@ -3,7 +3,7 @@ import { json } from "@codemirror/lang-json";
 import { yaml } from "@codemirror/lang-yaml";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { EditorState, type Extension, RangeSetBuilder } from "@codemirror/state";
-import { Decoration, EditorView, lineNumbers } from "@codemirror/view";
+import { Decoration, EditorView, highlightSpecialChars, lineNumbers } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { useEffect, useRef } from "react";
 
@@ -105,6 +105,8 @@ export function CodeView({
             "aria-readonly": "true",
             tabindex: "0",
           }),
+          // Bidirectional and invisible characters are drawn, not obeyed (Trojan Source).
+          highlightSpecialChars({ addSpecialChars: /[\u202a-\u202c\u2068]/g }),
           EditorView.lineWrapping,
           hangingIndent,
           numbered ? lineNumbers({ formatNumber: (n) => String(n + firstLine - 1) }) : [],

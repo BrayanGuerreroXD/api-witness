@@ -10,6 +10,9 @@ import { useResource } from "../../state/useResource";
 
 const m = messages.editor;
 
+/** The most operations drawn at once; the filter finds the others. */
+const most = 100;
+
 interface Props {
   client: ApiClient;
   projectId: string;
@@ -48,7 +51,7 @@ export function NewScenarioDialog({ client, projectId, onCreated, onClose }: Pro
           onChange={(e) => setFilter(e.target.value)}
         />
         <div className="flex max-h-60 flex-col overflow-auto">
-          {shown.map((o) => {
+          {shown.slice(0, most).map((o) => {
             const at = chosen.indexOf(o.id);
             return (
               <Check
@@ -64,6 +67,7 @@ export function NewScenarioDialog({ client, projectId, onCreated, onClose }: Pro
             );
           })}
         </div>
+        {shown.length > most && <p className="text-muted text-sm">{m.more(most, shown.length)}</p>}
       </fieldset>
       {error && <ErrorState error={error} inline />}
       <button

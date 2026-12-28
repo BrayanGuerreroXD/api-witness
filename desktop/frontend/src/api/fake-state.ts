@@ -13,6 +13,8 @@ export interface FakeState {
   /** Names of the stored secrets; their values are not kept. */
   secrets: Set<string>;
   looseGaps: GapView[];
+  /** Makes the next investigation end with a rejected trace. */
+  rejectTraces: boolean;
   changes: { id: number; topic: string; at: string }[];
   /** Records a change, as every write of the core does. */
   touch: (topic: string) => void;
@@ -26,7 +28,7 @@ export function createFakeState(workspace: Workspace, stepMs: number): FakeState
   const soon = new Date(Date.now() + 14 * 60_000).toISOString();
   const environment = { name: "local", base_url: "http://localhost:8080", auth: { type: "none" } };
   return {
-    workspace,
+    workspace: { ...workspace, operations: structuredClone(workspace.operations) },
     stepMs,
     scenarios: structuredClone(workspace.scenarios),
     runs: structuredClone(workspace.runs),
@@ -47,6 +49,7 @@ export function createFakeState(workspace: Workspace, stepMs: number): FakeState
       theme: "system",
     },
     secrets: new Set(),
+    rejectTraces: false,
     looseGaps: [
       {
         id: "gap:limit",

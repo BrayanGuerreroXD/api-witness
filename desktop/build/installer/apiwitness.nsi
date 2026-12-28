@@ -166,6 +166,7 @@ SectionEnd
 Function un.DeleteData
   Delete "$APPDATA\ApiWitness\config.yaml"
   Delete "$APPDATA\ApiWitness\config.yaml.lock"
+  Delete "$APPDATA\ApiWitness\config.yaml.lock.gate"
   Delete "$APPDATA\ApiWitness\config.yaml.*.tmp"
   RMDir "$APPDATA\ApiWitness"
 
@@ -177,12 +178,35 @@ Function un.DeleteData
       Delete "$LOCALAPPDATA\ApiWitness\projects\$1\apiwitness.db-wal"
       Delete "$LOCALAPPDATA\ApiWitness\projects\$1\apiwitness.db-shm"
       Delete "$LOCALAPPDATA\ApiWitness\projects\$1\apiwitness.db-journal"
+      Delete "$LOCALAPPDATA\ApiWitness\projects\$1\apiwitness.db.v*.bak"
+      Delete "$LOCALAPPDATA\ApiWitness\projects\$1\apiwitness.db.v*.bak-journal"
       RMDir "$LOCALAPPDATA\ApiWitness\projects\$1"
     ${EndIf}
     FindNext $0 $1
   ${Loop}
   FindClose $0
   RMDir "$LOCALAPPDATA\ApiWitness\projects"
+
+  ; What an investigation that was killed leaves behind. The three folders
+  ; removed with their content are made by ApiWitness for one run and hold
+  ; only what the agent program wrote.
+  FindFirst $0 $1 "$LOCALAPPDATA\ApiWitness\investigations\run-*"
+  ${DoWhile} $1 != ""
+    Delete "$LOCALAPPDATA\ApiWitness\investigations\$1\control\investigation.json"
+    Delete "$LOCALAPPDATA\ApiWitness\investigations\$1\control\model"
+    Delete "$LOCALAPPDATA\ApiWitness\investigations\$1\control\results.jsonl"
+    Delete "$LOCALAPPDATA\ApiWitness\investigations\$1\control\mcp.json"
+    RMDir /r "$LOCALAPPDATA\ApiWitness\investigations\$1\control\config"
+    RMDir /r "$LOCALAPPDATA\ApiWitness\investigations\$1\control\home"
+    RMDir "$LOCALAPPDATA\ApiWitness\investigations\$1\control"
+    RMDir /r "$LOCALAPPDATA\ApiWitness\investigations\$1\work"
+    RMDir "$LOCALAPPDATA\ApiWitness\investigations\$1"
+    FindNext $0 $1
+  ${Loop}
+  FindClose $0
+  RMDir "$LOCALAPPDATA\ApiWitness\investigations"
+  Delete "$LOCALAPPDATA\ApiWitness\investigation.lock"
+  Delete "$LOCALAPPDATA\ApiWitness\doctor-*.tmp"
   RMDir "$LOCALAPPDATA\ApiWitness"
 
   ; The browser profile of the desktop window.

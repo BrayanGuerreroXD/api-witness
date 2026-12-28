@@ -21,7 +21,8 @@ const busyWait = 30 * time.Second
 
 // DB is one project database. Several processes may open the same file.
 type DB struct {
-	sql *sql.DB
+	sql  *sql.DB
+	path string
 }
 
 // Open opens or creates the database at path and brings its schema up to date.
@@ -52,6 +53,8 @@ func open(ctx context.Context, path string, migrations []migration) (*DB, error)
 		"_pragma=busy_timeout(5000)",
 		"_pragma=journal_mode(WAL)",
 		"_pragma=foreign_keys(1)",
+		// Deleted rows are overwritten, not only unlinked.
+		"_pragma=secure_delete(1)",
 	))
 	if err != nil {
 		return nil, fmt.Errorf("open database %s: %w", path, err)
@@ -64,7 +67,7 @@ func open(ctx context.Context, path string, migrations []migration) (*DB, error)
 	if err != nil {
 		return nil, errors.Join(fmt.Errorf("open database %s: %w", path, err), handle.Close())
 	}
-	return &DB{sql: handle}, nil
+	return &DB{sql: handle, path: path}, nil
 }
 
 // SQL returns the handle for reads. Writes go through WithTx.

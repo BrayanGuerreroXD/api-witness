@@ -123,6 +123,7 @@ func (s *Service) forget(id string) error {
 	}
 	return wrap(config.Update(s.opts.Paths.ConfigFile, func(cfg *config.Config) error {
 		delete(cfg.Projects, id)
+		s.removeLeftovers()
 		return nil
 	}))
 }

@@ -63,6 +63,8 @@ type Service struct {
 
 	attempts investigate.Attempts // rejected traces of this process (IN-9)
 
+	list listCache
+
 	runsMu sync.Mutex // guards active
 	active map[string]*activeRun
 }

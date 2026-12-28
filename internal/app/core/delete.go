@@ -30,6 +30,9 @@ func (s *Service) DeleteProject(ctx context.Context, req app.DeleteProjectReques
 	if err := s.forget(p.id); err != nil {
 		return err
 	}
+	if err := s.sweepInvestigations(); err != nil {
+		return wrap(err)
+	}
 	// The default folders go only when nothing is left in them (SE-6).
 	for _, dir := range []string{
 		s.opts.Paths.DefaultScenariosDir(p.id), s.opts.Paths.DefaultExportsDir(p.id),

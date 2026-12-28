@@ -13,12 +13,14 @@ import * as services$0 from "../../../../brayanguerrero/apiwitness/desktop/servi
 function configure() {
     Object.freeze(Object.assign($Create.Events, {
         "analyze:progress": $$createType0,
-        "run:progress": $$createType1,
+        "investigation:progress": $$createType1,
+        "run:progress": $$createType2,
     }));
 }
 
 // Private type creation functions
 const $$createType0 = services$0.AnalyzeProgress.createFrom;
-const $$createType1 = services$0.RunProgress.createFrom;
+const $$createType1 = services$0.InvestigationProgress.createFrom;
+const $$createType2 = services$0.RunProgress.createFrom;
 
 configure();
