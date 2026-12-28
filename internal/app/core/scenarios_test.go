@@ -45,7 +45,15 @@ func TestAC_SC_8_EditingAnApprovedAgentScenarioRemovesApproval(t *testing.T) {
 		t.Fatalf("draft: %+v %v", saved.ScenarioSummary, err)
 	}
 	request := app.ScenarioRequest{ProjectID: id, ScenarioID: saved.ID}
-	approved, err := f.ApproveDraft(ctx, request)
+	approval := app.ApproveDraftRequest{ProjectID: id, ScenarioID: saved.ID, Hash: saved.Hash}
+	_, err = f.ApproveDraft(ctx, app.ApproveDraftRequest{ProjectID: id, ScenarioID: saved.ID})
+	wantCode(t, err, app.CodeInvalidInput)
+	// An edit between reading and approving is refused.
+	write(t, saved.File, strings.Replace(saved.YAML, "id:", "# edited\nid:", 1))
+	_, err = f.ApproveDraft(ctx, approval)
+	wantCode(t, err, app.CodeConflict)
+	write(t, saved.File, saved.YAML)
+	approved, err := f.ApproveDraft(ctx, approval)
 	if err != nil || !approved.Approved || approved.Draft {
 		t.Fatalf("approve: %+v %v", approved.ScenarioSummary, err)
 	}
@@ -55,7 +63,10 @@ func TestAC_SC_8_EditingAnApprovedAgentScenarioRemovesApproval(t *testing.T) {
 	if err != nil || view.Approved {
 		t.Fatalf("still approved: %+v %v", view.ScenarioSummary, err)
 	}
-	if again, err := f.ApproveDraft(ctx, request); err != nil || !again.Approved {
+	_, err = f.ApproveDraft(ctx, approval)
+	wantCode(t, err, app.CodeConflict)
+	approval.Hash = view.Hash
+	if again, err := f.ApproveDraft(ctx, approval); err != nil || !again.Approved {
 		t.Errorf("approve again: %+v %v", again.ScenarioSummary, err)
 	}
 }

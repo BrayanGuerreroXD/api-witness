@@ -108,7 +108,10 @@ func (s *Service) GetOperation(ctx context.Context, req app.OperationRequest) (a
 			own = append(own, gap)
 		}
 	}
-	out.Gaps, err = db.gapViews(ctx, own)
+	out.GapDetails, err = db.gapViews(ctx, own)
+	if out.GapDetails == nil {
+		out.GapDetails = []app.GapView{}
+	}
 	return out, err
 }
 

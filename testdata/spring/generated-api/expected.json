@@ -1,0 +1,15 @@
+{
+  "operations": [
+    "GET /featured"
+  ],
+  "facts": [
+    {"id":"operation:GET /featured","kind":"operation","origin":"declared","path":"src/main/java/com/example/pets/web/FeaturedController.java","line":17,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /featured:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/pets/web/FeaturedController.java","line":17,"anchor":"@GetMapping"},
+    {"id":"response_schema:GET /featured:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/pets/web/FeaturedController.java","line":18,"anchor":"PetDto"},
+    {"id":"call:FeaturedController.featured:PetMapper.toDto","kind":"call","origin":"derived","path":"src/main/java/com/example/pets/web/FeaturedController.java","line":19,"anchor":"petMapper.toDto"}
+  ],
+  "gaps": [
+    {"reason":"generated_code","symbol":"PetController","path":"src/main/java/com/example/pets/web/PetController.java"},
+    {"reason":"generated_code","symbol":"PetDto","path":"src/main/java/com/example/pets/web/FeaturedController.java"}
+  ]
+}

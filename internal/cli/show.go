@@ -40,7 +40,7 @@ func printOperation(w io.Writer, view app.OperationView) {
 	if view.Handler != "" {
 		fmt.Fprintf(w, "Handler: %s\n", clean(view.Handler))
 	}
-	fmt.Fprintf(w, "%s, %s\n", count(view.Facts, "fact"), count(max(view.OperationSummary.Gaps, len(view.Gaps)), "gap"))
+	fmt.Fprintf(w, "%s, %s\n", count(view.Facts, "fact"), count(max(view.Gaps, len(view.GapDetails)), "gap"))
 	sections := []struct {
 		title string
 		facts []app.FactView
@@ -59,9 +59,9 @@ func printOperation(w io.Writer, view app.OperationView) {
 			printFact(w, fact)
 		}
 	}
-	if len(view.Gaps) > 0 {
+	if len(view.GapDetails) > 0 {
 		fmt.Fprintln(w, "\nGaps")
-		for _, gap := range view.Gaps {
+		for _, gap := range view.GapDetails {
 			printGap(w, gap)
 		}
 	}

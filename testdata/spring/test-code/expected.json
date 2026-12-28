@@ -1,0 +1,15 @@
+{
+  "operations": ["GET /greeting", "GET /experiment"],
+  "facts": [
+    {"id":"operation:GET /experiment","kind":"operation","origin":"declared","path":"src/main/java/com/example/greet/ABTest.java","line":9,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /experiment:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/greet/ABTest.java","line":9,"anchor":"@GetMapping"},
+    {"id":"operation:GET /greeting","kind":"operation","origin":"declared","path":"src/main/java/com/example/greet/GreetingController.java","line":17,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /greeting:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/greet/GreetingController.java","line":17,"anchor":"@GetMapping"},
+    {"id":"response_schema:GET /greeting:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/greet/GreetingController.java","line":18,"anchor":"String"},
+    {"id":"call:GreetingController.greeting:Auditor.record","kind":"call","origin":"derived","path":"src/main/java/com/example/greet/GreetingController.java","line":19,"anchor":"auditor.record"},
+    {"id":"call:GreetingController.greeting:EnglishGreeter.greet","kind":"call","origin":"derived","path":"src/main/java/com/example/greet/GreetingController.java","line":20,"anchor":"greeter.greet"}
+  ],
+  "gaps": [
+    {"reason":"dynamic_dispatch","symbol":"Auditor.record","path":"src/main/java/com/example/greet/GreetingController.java"}
+  ]
+}

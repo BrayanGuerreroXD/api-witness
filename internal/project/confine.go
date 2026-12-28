@@ -34,7 +34,7 @@ func NewRoot(dir string) (*Root, error) {
 		return nil, fmt.Errorf("project root %q: %w", dir, err)
 	}
 	volume := filepath.VolumeName(abs)
-	resolved, err := follow(volume+string(filepath.Separator), split(abs[len(volume):]))
+	resolved, _, err := follow(volume+string(filepath.Separator), split(abs[len(volume):]))
 	if err != nil {
 		return nil, fmt.Errorf("project root %q: %w", dir, err)
 	}
@@ -59,17 +59,23 @@ func (r *Root) Resolve(rel string) (string, error) {
 	if err := checkRelative(rel); err != nil {
 		return "", err
 	}
-	resolved, err := follow(r.dir, split(rel))
+	resolved, linked, err := follow(r.dir, split(rel))
 	if err != nil {
 		return "", fmt.Errorf("resolve %q: %w", rel, err)
 	}
-	if !r.contains(resolved) {
+	// Without a link the path was built below the root, one real folder at a
+	// time, so only a followed link needs the comparison.
+	if linked && !r.contains(resolved) {
 		return "", fmt.Errorf("resolve %q: %w", rel, ErrOutsideRoot)
 	}
 	return resolved, nil
 }
 
 // Open opens rel for reading, under the rules of Resolve.
+//
+// os.Root is not used: it refuses every Windows junction, also one that stays
+// inside the project, and on Windows it opens every folder of the path, which
+// costs several times more than looking at their attributes.
 func (r *Root) Open(rel string) (*os.File, error) {
 	abs, err := r.Resolve(rel)
 	if err != nil {
@@ -151,8 +157,9 @@ func isDevice(name string) bool {
 
 // follow walks parts from the real folder dir, replacing every symlink and
 // junction by its target. filepath.EvalSymlinks is not used because it does
-// not follow Windows junctions.
-func follow(dir string, parts []string) (string, error) {
+// not follow Windows junctions. linked reports that a link, or a reparse point
+// of another kind, was met.
+func follow(dir string, parts []string) (resolved string, linked bool, err error) {
 	links := 0
 	for len(parts) > 0 {
 		part := parts[0]
@@ -167,22 +174,23 @@ func follow(dir string, parts []string) (string, error) {
 		next := filepath.Join(dir, part)
 		info, err := os.Lstat(next)
 		if err != nil {
-			return "", err
+			return "", linked, err
 		}
 		if info.Mode()&(fs.ModeSymlink|fs.ModeIrregular) == 0 {
 			dir = next
 			continue
 		}
+		linked = true
 		target, err := os.Readlink(next)
 		if err != nil {
 			if info.Mode()&fs.ModeSymlink != 0 {
-				return "", err
+				return "", linked, err
 			}
 			dir = next // a reparse point that redirects nowhere, such as a cloud file
 			continue
 		}
 		if links++; links > maxLinks {
-			return "", errors.New("too many links")
+			return "", linked, errors.New("too many links")
 		}
 		volume := filepath.VolumeName(target)
 		switch {
@@ -194,5 +202,5 @@ func follow(dir string, parts []string) (string, error) {
 		}
 		parts = append(split(target), parts...)
 	}
-	return dir, nil
+	return dir, linked, nil
 }

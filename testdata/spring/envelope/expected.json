@@ -1,0 +1,17 @@
+{
+  "operations": ["GET /tree", "GET /grouped"],
+  "facts": [
+    {"id":"operation:GET /tree","kind":"operation","origin":"declared","path":"src/main/java/com/example/envelope/MenuController.java","line":11,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /tree:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/envelope/MenuController.java","line":11,"anchor":"@GetMapping"},
+    {"id":"response_schema:GET /tree:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/envelope/MenuController.java","line":12,"anchor":"Envelope<List<Menu>>"},
+    {"id":"operation:GET /grouped","kind":"operation","origin":"declared","path":"src/main/java/com/example/envelope/MenuController.java","line":16,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /grouped:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/envelope/MenuController.java","line":16,"anchor":"@GetMapping"},
+    {"id":"response_schema:GET /grouped:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/envelope/MenuController.java","line":17,"anchor":"Envelope<Map"},
+    {"id":"schema_field:Envelope<array<Menu>>.code","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/envelope/Envelope.java","line":4,"anchor":"code"},
+    {"id":"schema_field:Envelope<array<Menu>>.data","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/envelope/Envelope.java","line":5,"anchor":"data"},
+    {"id":"schema_field:Envelope<map<array<Menu>>>.code","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/envelope/Envelope.java","line":4,"anchor":"code"},
+    {"id":"schema_field:Envelope<map<array<Menu>>>.data","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/envelope/Envelope.java","line":5,"anchor":"data"},
+    {"id":"schema_field:Menu.title","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/envelope/Menu.java","line":4,"anchor":"title"}
+  ],
+  "gaps": []
+}

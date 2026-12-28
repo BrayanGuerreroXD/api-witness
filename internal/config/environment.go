@@ -3,9 +3,13 @@ package config
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
 	"regexp"
 	"slices"
+	"strings"
+
+	"github.com/brayanguerrero/apiwitness/internal/redact"
 )
 
 // Authentication types of an environment.
@@ -23,6 +27,9 @@ type Environment struct {
 	AllowNonLoopback bool   `yaml:"allow_non_loopback,omitempty"`
 	AllowUnattended  bool   `yaml:"allow_unattended,omitempty"`
 	FollowRedirects  bool   `yaml:"follow_redirects,omitempty"`
+	// Vars holds the values of {{env.name}}: literals, or secret references
+	// that the user declares here. A scenario can reach nothing else.
+	Vars map[string]string `yaml:"vars,omitempty"`
 }
 
 // Auth says how requests authenticate. Token, Password and Value hold secret
@@ -37,9 +44,11 @@ type Auth struct {
 	Value    string `yaml:"value,omitempty"`
 }
 
+var variableName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
 var secretReference = regexp.MustCompile(`^(env:[A-Za-z_][A-Za-z0-9_]*|keyring:[^\s[:cntrl:]]+)$`)
 
-// Validate checks the address and the authentication settings. Its messages
+// Validate checks the address, the authentication settings and the variables. Its messages
 // never repeat a configured value.
 func (e Environment) Validate() error {
 	// The parse error would repeat the address, which may hold a password.
@@ -52,6 +61,31 @@ func (e Environment) Validate() error {
 	}
 	if err := e.Auth.validate(); err != nil {
 		return fmt.Errorf("auth: %w", err)
+	}
+	if err := validateVars(e.Vars); err != nil {
+		return fmt.Errorf("vars: %w", err)
+	}
+	return nil
+}
+
+// IsSecretReference reports whether a configured value is env:NAME or
+// keyring:name.
+func IsSecretReference(value string) bool { return secretReference.MatchString(value) }
+
+// validateVars refuses literal secrets. It never repeats a value.
+func validateVars(vars map[string]string) error {
+	r := redact.New()
+	for _, name := range slices.Sorted(maps.Keys(vars)) {
+		value := vars[name]
+		switch {
+		case !variableName.MatchString(name):
+			return errors.New("a name must be letters, digits and underscores, and not start with a digit")
+		case IsSecretReference(value):
+		case strings.HasPrefix(value, "env:") || strings.HasPrefix(value, "keyring:"):
+			return fmt.Errorf("%s is not a valid reference; use env:NAME or keyring:name", name)
+		case r.Sensitive(name) || r.String(value) != value:
+			return fmt.Errorf("%s must be a reference such as env:NAME or keyring:name, not a literal secret", name)
+		}
 	}
 	return nil
 }

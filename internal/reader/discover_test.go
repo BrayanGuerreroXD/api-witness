@@ -15,8 +15,8 @@ func TestDiscover(t *testing.T) {
 	files := map[string]string{
 		"src/App.java": "class App {}", "src/CredentialsService.java": "class CredentialsService {}",
 		"pom.xml": "<project/>", "config/application.yml": "a: 1",
-		"big.txt": strings.Repeat("a", MaxFileSize+1), "limit.txt": strings.Repeat("a", MaxFileSize),
-		"logo.png": "PNG\x00\x01", "node_modules/x/index.js": "x", ".git/config": "x", "target/A.class": "x",
+		"big.yml": strings.Repeat("a", MaxFileSize+1), "limit.yml": strings.Repeat("a", MaxFileSize),
+		"blob.yml": "a\x00\x01", "node_modules/x/index.js": "x", ".git/config": "x", "target/A.class": "x",
 		"web/dist/app.js": "x", "web/package.json": "{}", ".env": "A=1", ".env.local": "A=1", "prod.env": "A=1", "certs/server.pem": "k",
 		"id_rsa": "k", "credentials.json": "{}", "conf/secrets.yml": "a: 1", "app-service-account.json": "{}",
 		"gen/a.java": "class A {}", "docs/api/x.snap": "x",
@@ -27,7 +27,7 @@ func TestDiscover(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"config/application.yml", "limit.txt", "pom.xml", "src/App.java", "src/CredentialsService.java",
+		"config/application.yml", "limit.yml", "pom.xml", "src/App.java", "src/CredentialsService.java",
 		"web/package.json",
 	}
 	if !slices.Equal(got, want) {
@@ -38,7 +38,7 @@ func TestDiscover(t *testing.T) {
 		reasons[s.Path] = s.Reason
 	}
 	for path, reason := range map[string]SkipReason{
-		"big.txt": SkipTooLarge, "logo.png": SkipBinary, "node_modules": SkipExcluded, ".git": SkipExcluded,
+		"big.yml": SkipTooLarge, "blob.yml": SkipBinary, "node_modules": SkipExcluded, ".git": SkipExcluded,
 		"target": SkipExcluded, "web/dist": SkipExcluded, "gen": SkipExcluded, "docs/api/x.snap": SkipExcluded,
 		".env": SkipSecret, ".env.local": SkipSecret, "prod.env": SkipSecret, "certs/server.pem": SkipSecret,
 		"id_rsa": SkipSecret, "credentials.json": SkipSecret, "conf/secrets.yml": SkipSecret,
@@ -70,7 +70,7 @@ func TestDiscoverNeverFollowsAJunction(t *testing.T) {
 	if !slices.Equal(files, []string{"a/A.java"}) {
 		t.Errorf("files = %v", files)
 	}
-	want := []Skipped{{"again", SkipLink}, {"out", SkipOutsideRoot}}
+	want := []Skipped{{Path: "again", Reason: SkipLink}, {Path: "out", Reason: SkipOutsideRoot}}
 	if !slices.Equal(skipped, want) {
 		t.Errorf("skipped = %v, want %v", skipped, want)
 	}

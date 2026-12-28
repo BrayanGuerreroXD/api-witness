@@ -13,6 +13,11 @@ that exercise it. Paths are relative to the fixture root.
 | Path, query, header and body parameters | users-mvc `web/UserController.java`; orders-webflux `api/OrderController.java` |
 | `Mono<T>`, `Flux<T>`, `ResponseEntity<T>` unwrapped | orders-webflux `api/OrderController.java`; ambiguous `OrderController.java` |
 | Classes, records, enums, nested and generic DTOs | users-mvc `web/dto/`, `domain/Role.java`; edge-cases `model/` (Lombok `@Data`) |
+| Generic response envelopes around lists, maps, arrays and wildcards | envelope `MenuController.java` |
+| Test sources and test classes are not part of the API, nor implementations of it | test-code `src/test/`, `src/integrationTest/`, `src/main/.../ABTest.java` (real) |
+| Several applications in one repository, shared library module | multi-app `admin/`, `portal/`, `common/` |
+| Single `*` path segments as unnamed parameters; `**` stays a gap | routes-mappers `web/PetController.java` |
+| Mappers found by `@MapperScan` or by a mapper XML namespace | routes-mappers `ClinicApplication.java`, `mapper/VisitMapper.xml` |
 | Bean Validation, nested `@Valid` | users-mvc `web/dto/CreateUserRequest.java`, `AddressRequest.java`; ambiguous `CreateOrderRequest.java` |
 | `ResponseEntity` status | orders-webflux `api/OrderController.java`; ambiguous `OrderController.java`, `ApiErrors.java` |
 | `@ResponseStatus` (method and exception class) | users-mvc `web/UserController.java`; ambiguous `OrderNotFoundException.java`; orders-webflux `service/OrderLockedException.java` |
@@ -21,6 +26,8 @@ that exercise it. Paths are relative to the fixture root.
 | Base path from `application.properties` and `application.yml` | orders-webflux `application.properties`; users-mvc `application.yml` |
 | Calls through fields and constructor injection, one implementation | users-mvc `service/UserService.java`; edge-cases `api/CatalogController.java` (`@RequiredArgsConstructor`) |
 | Presence of Spring Security | edge-cases `pom.xml`, `support/SecurityConfig.java` |
+| A handler of the project replaces the status of a failed validation (override, catch-all, `handleExceptionInternal`, literal advice scope) | custom-errors `replaced/ReplacedErrors.java`, `catchall/CatchAllErrors.java` |
+| Calls on an interface that a library implements | generated-api `web/FeaturedController.java` (`@Mapper`) |
 
 ## Becomes a gap
 
@@ -35,6 +42,9 @@ that exercise it. Paths are relative to the fixture root.
 | Values that depend on the active profile | edge-cases `application-prod.yml` | `dynamic_route` |
 | Several implementations | ambiguous `OrderController.java` | `multiple_implementations` |
 | Which security rule applies to which route | edge-cases `support/SecurityConfig.java` | `unsupported_syntax` |
+| Handler status computed at runtime: no outcome, not the default | custom-errors `computed/ComputedErrors.java` | `unsupported_syntax` |
+| Mappings inherited from a generated interface | generated-api `web/PetController.java` | `generated_code` |
+| Types of a configured code generator | generated-api `web/FeaturedController.java` | `generated_code` |
 
 Also in edge-cases: a file with a syntax error (`support/LegacyFormatter.java`,
 `parse_error`) and a build file with no detectable version (`pom.xml`).

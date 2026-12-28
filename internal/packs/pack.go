@@ -12,6 +12,7 @@ import (
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
 )
 
 // Support is how far a pack handles a capability.
@@ -68,13 +69,32 @@ func (r *Registry) Register(p Pack) error {
 	return nil
 }
 
+// Languages returns the source languages the packs read, to be passed to
+// reader.Options. It is nil, meaning every language, when there is no pack or
+// one of them does not say which it reads with a method
+// "Languages() []syntax.Language".
+func (r *Registry) Languages() []syntax.Language {
+	var out []syntax.Language
+	for _, p := range r.packs {
+		stated, ok := p.(interface{ Languages() []syntax.Language })
+		if !ok {
+			return nil
+		}
+		out = append(out, stated.Languages()...)
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
 // All returns the packs sorted by name.
 func (r *Registry) All() []Pack { return slices.Clone(r.packs) }
 
 // Analyze runs every pack that detects its framework, adds the parse gaps,
 // merges facts that share an id (see mergeFacts), sorts and validates every
-// fact. Any pack error or invalid fact fails the whole analysis, so a caller
-// keeps its previous results.
+// fact. One failure does not lose the rest: a pack that returns an error or
+// panics, and a fact that is not valid, are each replaced by a gap. Only
+// cancellation makes the analysis fail, so that a caller keeps its previous
+// results.
 func (r *Registry) Analyze(ctx context.Context, idx *reader.Index) (knowledge.Extraction, error) {
 	var out knowledge.Extraction
 	fail := func(format string, args ...any) (knowledge.Extraction, error) {
@@ -84,18 +104,29 @@ func (r *Registry) Analyze(ctx context.Context, idx *reader.Index) (knowledge.Ex
 		if err := ctx.Err(); err != nil {
 			return fail("%w", err)
 		}
-		frameworks, err := p.Detect(ctx, idx)
+		var frameworks []knowledge.Framework
+		err := guard(func() (err error) {
+			frameworks, err = p.Detect(ctx, idx)
+			return err
+		})
 		if err != nil {
-			return fail("detect with pack %q: %w", p.Name(), err)
+			out.Gaps = append(out.Gaps, packGaps(p.Name(), nil, err)...)
+			continue
 		}
 		if len(frameworks) == 0 {
 			continue
 		}
-		found, err := p.Extract(ctx, idx, frameworks)
+		var found knowledge.Extraction
+		err = guard(func() (err error) {
+			found, err = p.Extract(ctx, idx, frameworks)
+			return err
+		})
+		out.Frameworks = append(out.Frameworks, frameworks...)
 		if err != nil {
-			return fail("extract with pack %q: %w", p.Name(), err)
+			out.Gaps = append(out.Gaps, packGaps(p.Name(), frameworks, err)...)
+			continue
 		}
-		out.Frameworks = append(append(out.Frameworks, frameworks...), found.Frameworks...)
+		out.Frameworks = append(out.Frameworks, found.Frameworks...)
 		out.Facts = append(out.Facts, found.Facts...)
 		out.Gaps = append(out.Gaps, found.Gaps...)
 	}
@@ -108,16 +139,10 @@ func (r *Registry) Analyze(ctx context.Context, idx *reader.Index) (knowledge.Ex
 		return fail("%w", err)
 	}
 	out.Facts = facts
+	dropInvalid(&out)
 	knowledge.SortExtraction(&out)
 	// Equal entries are neighbours once sorted.
 	out.Frameworks = slices.Compact(out.Frameworks)
 	out.Gaps = slices.CompactFunc(out.Gaps, sameJSON[knowledge.Gap])
-	var invalid []error
-	for _, f := range out.Facts {
-		invalid = append(invalid, f.Validate())
-	}
-	if err := errors.Join(invalid...); err != nil {
-		return fail("%w", err)
-	}
 	return out, nil
 }

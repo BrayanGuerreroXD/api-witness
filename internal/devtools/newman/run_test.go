@@ -43,13 +43,19 @@ type target struct {
 }
 
 func (tg target) environment() config.Environment {
-	return config.Environment{BaseURL: tg.baseURL, Auth: config.Auth{Type: config.AuthBearer, Token: "env:TOKEN"}}
+	return config.Environment{
+		BaseURL: tg.baseURL, Auth: config.Auth{Type: config.AuthBearer, Token: "env:TOKEN"}, Vars: tg.env,
+	}
 }
 
 // withRunner runs s with the real runner.
 func withRunner(t *testing.T, s scenario.Scenario, tg target) []string {
 	t.Helper()
-	resolver := scenario.NewResolver(tg.env, time.Now, rand.Reader)
+	values, err := runner.Variables(tg.environment(), nil, scenario.EnvNames(s))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver := scenario.NewResolver(values, time.Now, rand.Reader)
 	if err := resolver.Define(s.Vars); err != nil {
 		t.Fatal(err)
 	}
@@ -113,9 +119,6 @@ func withNewman(t *testing.T, s scenario.Scenario, tg target) ([]string, bool) {
 	args := []string{filepath.Join("node_modules", "newman", "bin", "newman.js"),
 		"run", paths[0], "--environment", paths[1], "--env-var", "aw.token=" + tg.token,
 		"--timeout-request", "30000", "--reporters", "cli,json", "--reporter-json-export", out}
-	for name, value := range tg.env {
-		args = append(args, "--env-var", "env."+name+"="+value)
-	}
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
 	output, runErr := exec.CommandContext(ctx, "node", args...).CombinedOutput()
