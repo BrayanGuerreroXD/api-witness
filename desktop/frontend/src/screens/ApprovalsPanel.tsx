@@ -11,6 +11,8 @@ interface Props {
   approvals: ApprovalView[];
   onDecide: (id: string, state: "finished" | "rejected") => void;
   onClose: () => void;
+  /** True when the core does not serve approvals yet. */
+  later?: boolean;
 }
 
 function Request({ approval, onDecide }: { approval: ApprovalView } & Pick<Props, "onDecide">) {
@@ -79,7 +81,7 @@ function Request({ approval, onDecide }: { approval: ApprovalView } & Pick<Props
 }
 
 /** Run requests waiting for a person, over any screen. */
-export function ApprovalsPanel({ approvals, onDecide, onClose }: Props) {
+export function ApprovalsPanel({ approvals, onDecide, onClose, later }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -105,7 +107,11 @@ export function ApprovalsPanel({ approvals, onDecide, onClose }: Props) {
         </button>
       </header>
       <div className="flex flex-col gap-4 overflow-auto p-3">
-        {approvals.length === 0 && <p className="text-muted">{m.none}</p>}
+        {approvals.length === 0 && (
+          <p className="text-muted">
+            {later ? `${messages.later.title}. ${messages.later.approvals}` : m.none}
+          </p>
+        )}
         {approvals.map((approval) => (
           <Request key={approval.id} approval={approval} onDecide={onDecide} />
         ))}
