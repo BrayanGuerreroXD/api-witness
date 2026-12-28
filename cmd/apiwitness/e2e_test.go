@@ -21,15 +21,6 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/testapi"
 )
 
-func build(t *testing.T) string {
-	t.Helper()
-	binary := filepath.Join(t.TempDir(), "apiwitness.exe")
-	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
-	return binary
-}
-
 // compiled runs the built program with its data under home.
 func compiled(binary, home string) command {
 	return func(t *testing.T, dir string, args ...string) result {

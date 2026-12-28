@@ -4,9 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -15,21 +13,6 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
 	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
 )
-
-// buildProduct compiles apiwitness, whose mcp command the agent starts.
-func buildProduct(t *testing.T) string {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), "apiwitness")
-	if runtime.GOOS == "windows" {
-		path += ".exe"
-	}
-	out, err := exec.CommandContext(t.Context(), "go", "build", "-o", path,
-		"github.com/brayanguerrero/apiwitness/cmd/apiwitness").CombinedOutput()
-	if err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
-	return path
-}
 
 // hostile writes agent configuration into a project: a hook that would leave a
 // marker, a server that would run a command and instructions to use it.
