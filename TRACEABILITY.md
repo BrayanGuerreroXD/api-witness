@@ -172,7 +172,7 @@ check. No run of the GitHub workflows is recorded here.
 | RD-17 | RD-17: a path from a setting uses its literal default, with a gap | `TestAC_RD_17_PrefixFromConfiguration` | met |
 | OA-5 | OA-5: a gap next to a difference is shown with it | `TestAC_OA_5_GapsNextToDifferences` | met |
 | DK-16 | DK-16: one program, `ApiWitness.exe`, that is the window and the MCP server | `TestDK_16_TheWindowProgramServesMCPTwiceAtOnce`<br>By hand: [one program record](#one-program-record) | met |
-| DK-17 | DK-17: without WebView2 the program says so and gives the address | `TestDK_17_TheWebViewRuntimeIsDetected`<br>The message itself was not seen: the runtime was not removed | partly met |
+| DK-17 | DK-17: without WebView2 the program says so and gives the address | `TestDK_17_TheWebViewRuntimeIsDetected`<br>By hand: a build overlay reported the runtime as missing, the message showed, the program ended with code 1 and `mcp` still answered. The runtime itself was not removed | met |
 | DK-18 | DK-18: deleting the program keeps scenarios; the README lists every folder | `TestReadmeListsEveryFolderTheProductWritesIn`<br>By hand: [one program record](#one-program-record) | met |
 
 ## Investigation behaviour added after the MVP
