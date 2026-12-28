@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:apiwitness:schema:scenario:v1",
+  "title": "ApiWitness scenario v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "name", "steps"],
+  "properties": {
+    "schema": { "const": "apiwitness.scenario/v1" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 100 },
+    "name": { "$ref": "#/$defs/text" },
+    "purpose": { "type": "string" },
+    "created_by": { "type": "string" },
+    "vars": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "operation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$" },
+        "operation": { "type": "string", "pattern": "^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS|TRACE) /\\S*$" },
+        "condition": {
+          "type": "string",
+          "pattern": "^(success|invalid_input|unauthenticated|forbidden|not_found|conflict|exception:.+)$"
+        },
+        "always": { "type": "boolean" },
+        "request": { "$ref": "#/$defs/request" },
+        "extract": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } },
+        "assert": { "type": "array", "items": { "$ref": "#/$defs/assertion" } }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": { "type": "object" },
+        "query": { "type": "object" },
+        "headers": { "type": "object", "additionalProperties": { "type": "string" } },
+        "body": true
+      }
+    },
+    "assertion": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+            "evidence": { "$ref": "#/$defs/text" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["body"],
+          "anyOf": [
+            { "required": ["exists"] },
+            { "required": ["type"] },
+            { "required": ["in"] },
+            { "required": ["equals"] }
+          ],
+          "properties": {
+            "body": { "$ref": "#/$defs/text" },
+            "exists": { "type": "boolean" },
+            "type": { "$ref": "#/$defs/text" },
+            "in": { "type": "array", "minItems": 1 },
+            "equals": true,
+            "evidence": { "$ref": "#/$defs/text" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["header"],
+          "anyOf": [{ "required": ["exists"] }, { "required": ["equals"] }],
+          "properties": {
+            "header": { "$ref": "#/$defs/text" },
+            "exists": { "type": "boolean" },
+            "equals": true,
+            "evidence": { "$ref": "#/$defs/text" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_ms"],
+          "properties": {
+            "max_ms": { "type": "integer", "minimum": 1 },
+            "evidence": { "$ref": "#/$defs/text" }
+          }
+        }
+      ]
+    }
+  }
+}
