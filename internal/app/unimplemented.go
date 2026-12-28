@@ -270,3 +270,18 @@ func (Unimplemented) Doctor(_ context.Context, _ ProjectRequest) (DoctorReport, 
 func (Unimplemented) Changes(_ context.Context, _ ChangesRequest) (ChangeSet, error) {
 	return ChangeSet{}, notImplemented("Changes")
 }
+
+// ImportContract returns a not_implemented error.
+func (Unimplemented) ImportContract(_ context.Context, _ ContractRequest) (ContractInfo, error) {
+	return ContractInfo{}, notImplemented("ImportContract")
+}
+
+// CompareContract returns a not_implemented error.
+func (Unimplemented) CompareContract(_ context.Context, _ ContractRequest) (ContractReport, error) {
+	return ContractReport{}, notImplemented("CompareContract")
+}
+
+// RemoveContract returns a not_implemented error.
+func (Unimplemented) RemoveContract(_ context.Context, _ ProjectRequest) error {
+	return notImplemented("RemoveContract")
+}
