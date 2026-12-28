@@ -1,0 +1,432 @@
+{
+ "endpoint": "nestjs-update",
+ "arm": "apiwitness",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "c5a30ae3c85c72983b07af17f5dfcac674540270c5c2fb4df1bb99f675119e6b",
+ "task_sha256": "c008b96b6967271678226b5e198c132116558d4d42bf3dfb088deb474f15e725",
+ "status": "ok",
+ "estimated_usage_usd": 0.11345,
+ "seconds": 22.597147,
+ "turns": 13,
+ "tool_calls": {
+  "Glob": 2,
+  "Grep": 1,
+  "mcp__apiwitness__get_operation": 1,
+  "mcp__apiwitness__get_project": 1,
+  "mcp__apiwitness__get_source": 7
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.tagList\",\"type\":\"array\",\"rules\":[]}],\"tests\":[{\"name\":\"updates title, description, body and tagList of an existing article; slug stays the same\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.created\",\"article.updated\",\"article.favoriteCount\",\"article.comments\"]},{\"name\":\"partial update changes only the field sent and keeps the others\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.slug\"]},{\"name\":\"request without the article wrapper is accepted and leaves the article unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\"]},{\"name\":\"authenticated user who is not the author can update the article (no ownership check)\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"no Authorization header is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"Authorization header with no token after the scheme is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"valid token for a user that no longer exists is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"errors.User\"]},{\"name\":\"malformed, wrongly signed or expired token causes an unhandled error\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"unknown slug causes an unhandled error instead of 404\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [
+    {
+     "name": "apiwitness",
+     "status": "connected"
+    }
+   ],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read",
+    "mcp__apiwitness__get_operation",
+    "mcp__apiwitness__get_project",
+    "mcp__apiwitness__get_scenario",
+    "mcp__apiwitness__get_source",
+    "mcp__apiwitness__list_gaps",
+    "mcp__apiwitness__list_operations",
+    "mcp__apiwitness__list_scenarios",
+    "mcp__apiwitness__search_symbols",
+    "mcp__apiwitness__validate_scenario"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_project",
+      "id": "toolu_01Nr6bG6hk4EG9U8gKvABoDx",
+      "input": {}
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Nr6bG6hk4EG9U8gKvABoDx",
+      "content": "[650 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_operation",
+      "id": "toolu_011952TVNk4xmbo8Bdg6dNwU",
+      "input": {
+       "operation": "PUT /api/articles/{slug}"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_011952TVNk4xmbo8Bdg6dNwU",
+      "content": "[20013 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01KZ1sBD3DryKVwVWGWsJwYN",
+      "input": {
+       "path": "src/article/article.controller.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01KZ1sBD3DryKVwVWGWsJwYN",
+      "content": "[4448 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01KgRZ4wt4PihpgbwNgPe1ud",
+      "input": {
+       "path": "src/article/article.service.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01KgRZ4wt4PihpgbwNgPe1ud",
+      "content": "[6690 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_01UxNk5MDYFsGaGDEGG7fe9n",
+      "input": {
+       "pattern": "src/**/*.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01UxNk5MDYFsGaGDEGG7fe9n",
+      "content": "[1095 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_018GM4GCg6oY7jXvCtbMFpMr",
+      "input": {
+       "path": "src/article/article.module.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_018GM4GCg6oY7jXvCtbMFpMr",
+      "content": "[1657 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_018XYmu837oE4xhksiQX9ikj",
+      "input": {
+       "path": "src/user/auth.middleware.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_018XYmu837oE4xhksiQX9ikj",
+      "content": "[1309 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01MxPmLdJqpNSs5LYpinHCjs",
+      "input": {
+       "path": "src/article/article.entity.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01MxPmLdJqpNSs5LYpinHCjs",
+      "content": "[1254 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01ARnusccLAvhpyTtdbgmcbU",
+      "input": {
+       "path": "src/main.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01ARnusccLAvhpyTtdbgmcbU",
+      "content": "[865 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_014W1NPgLErqVftK94WEY4A3",
+      "input": {
+       "path": "src/app.module.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_014W1NPgLErqVftK94WEY4A3",
+      "content": "[844 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01RxFozV324hY4Dtru9GmWcv",
+      "input": {
+       "pattern": "ValidationPipe|UsePipes|APP_PIPE|APP_FILTER|APP_GUARD|APP_INTERCEPTOR|useGlobal|async findById|SECRET",
+       "path": "src",
+       "output_mode": "content",
+       "-A": 8,
+       "glob": "{user.service.ts,user.module.ts,main.ts,*.controller.ts,*.module.ts}"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_01D4uJFFwzjqp6rsmr1DRwjb",
+      "input": {
+       "pattern": "ormconfig*"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01D4uJFFwzjqp6rsmr1DRwjb",
+      "content": "[24 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01RxFozV324hY4Dtru9GmWcv",
+      "content": "[4722 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.tagList\",\"type\":\"array\",\"rules\":[]}],\"tests\":[{\"name\":\"updates title, description, body and tagList of an existing article; slug stays the same\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.created\",\"article.updated\",\"article.favoriteCount\",\"article.comments\"]},{\"name\":\"partial update changes only the field sent and keeps the others\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.slug\"]},{\"name\":\"request without the article wrapper is accepted and leaves the article unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\"]},{\"name\":\"authenticated user who is not the author can update the article (no ownership check)\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"no Authorization header is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"Authorization header with no token after the scheme is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"valid token for a user that no longer exists is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"errors.User\"]},{\"name\":\"malformed, wrongly signed or expired token causes an unhandled error\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"unknown slug causes an unhandled error instead of 404\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 13,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.tagList\",\"type\":\"array\",\"rules\":[]}],\"tests\":[{\"name\":\"updates title, description, body and tagList of an existing article; slug stays the same\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.created\",\"article.updated\",\"article.favoriteCount\",\"article.comments\"]},{\"name\":\"partial update changes only the field sent and keeps the others\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.slug\"]},{\"name\":\"request without the article wrapper is accepted and leaves the article unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\"]},{\"name\":\"authenticated user who is not the author can update the article (no ownership check)\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"no Authorization header is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"Authorization header with no token after the scheme is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"valid token for a user that no longer exists is rejected\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"errors.User\"]},{\"name\":\"malformed, wrongly signed or expired token causes an unhandled error\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]},{\"name\":\"unknown slug causes an unhandled error instead of 404\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.11345,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 20121,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 20121,
+    "cache_read_input_tokens": 69160,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2405,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2405,
+      "cache_read_input_tokens": 23093,
+      "input_tokens": 2,
+      "output_tokens": 1614,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2603,
+    "output_tokens_details": {
+     "thinking_tokens": 1021
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

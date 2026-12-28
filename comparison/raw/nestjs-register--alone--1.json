@@ -1,0 +1,332 @@
+{
+ "endpoint": "nestjs-register",
+ "arm": "alone",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "44c990a5e1b5b81a2d4eea4cdc54f3b8fc9773305e355141c8b46b57e4488bac",
+ "task_sha256": "35eef6d9eb52f9b656a6d4800873f71317054837dbf5c9e8bdfafa725698b060",
+ "status": "ok",
+ "estimated_usage_usd": 0.05333349999999999,
+ "seconds": 18.392257999999998,
+ "turns": 10,
+ "tool_calls": {
+  "Glob": 1,
+  "Read": 8
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\"]}],\"tests\":[{\"name\":\"registers a new user with a unique username and a unique, valid email\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.id\",\"user.username\",\"user.email\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects a request without the user wrapper object\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"statusCode\",\"message\",\"error\"]},{\"name\":\"rejects missing, null or empty username, email and password\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"message\",\"errors.usernameisNotEmpty\",\"errors.emailisNotEmpty\",\"errors.passwordisNotEmpty\"]},{\"name\":\"rejects a username or email that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"message\",\"errors.username\"]},{\"name\":\"rejects a badly formatted email with an unused username and email\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"message\",\"_errors.username\"]},{\"name\":\"fails when password is a non-zero number, which passes validation but cannot be hashed\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_01SA6qNUBvofiL7HFsCdMBBw",
+      "input": {
+       "pattern": "src/**/*.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01SA6qNUBvofiL7HFsCdMBBw",
+      "content": "[1095 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01DfzsNsLrQ5XebfCq2FAupr",
+      "input": {
+       "file_path": "<repo>\\src\\user\\user.controller.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01DfzsNsLrQ5XebfCq2FAupr",
+      "content": "[2002 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_013vT42uSbin9X5VP2aWakbM",
+      "input": {
+       "file_path": "<repo>\\src\\user\\user.service.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_013vT42uSbin9X5VP2aWakbM",
+      "content": "[4284 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_017QsjZDiW299AoVk3bgzNme",
+      "input": {
+       "file_path": "<repo>\\src\\user\\dto\\create-user.dto.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_017QsjZDiW299AoVk3bgzNme",
+      "content": "[269 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01AufdVG9by4vu4mhCtJVsnM",
+      "input": {
+       "file_path": "<repo>\\src\\shared\\pipes\\validation.pipe.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01AufdVG9by4vu4mhCtJVsnM",
+      "content": "[1522 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01W6Eym86cjz6hAE3Zm6PFVd",
+      "input": {
+       "file_path": "<repo>\\src\\user\\user.entity.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01W6Eym86cjz6hAE3Zm6PFVd",
+      "content": "[999 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01PYAXLzRS5Mdso5JmiGaoma",
+      "input": {
+       "file_path": "<repo>\\src\\user\\user.module.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01PYAXLzRS5Mdso5JmiGaoma",
+      "content": "[848 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_0187Cvvjx1eGk8UUKUTBi98L",
+      "input": {
+       "file_path": "<repo>\\src\\main.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0187Cvvjx1eGk8UUKUTBi98L",
+      "content": "[801 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01BCK4dkccqW3beWCAQEZ86v",
+      "input": {
+       "file_path": "<repo>\\src\\app.module.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01BCK4dkccqW3beWCAQEZ86v",
+      "content": "[789 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\"]}],\"tests\":[{\"name\":\"registers a new user with a unique username and a unique, valid email\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.id\",\"user.username\",\"user.email\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects a request without the user wrapper object\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"statusCode\",\"message\",\"error\"]},{\"name\":\"rejects missing, null or empty username, email and password\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"message\",\"errors.usernameisNotEmpty\",\"errors.emailisNotEmpty\",\"errors.passwordisNotEmpty\"]},{\"name\":\"rejects a username or email that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"message\",\"errors.username\"]},{\"name\":\"rejects a badly formatted email with an unused username and email\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"message\",\"_errors.username\"]},{\"name\":\"fails when password is a non-zero number, which passes validation but cannot be hashed\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 10,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"user.username\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.email\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\",\"email\",\"unique\"]},{\"in\":\"body\",\"name\":\"user.password\",\"type\":\"string\",\"rules\":[\"required\",\"not_blank\"]}],\"tests\":[{\"name\":\"registers a new user with a unique username and a unique, valid email\",\"condition\":\"success\",\"status\":201,\"response_fields\":[\"user.id\",\"user.username\",\"user.email\",\"user.bio\",\"user.image\",\"user.token\"]},{\"name\":\"rejects a request without the user wrapper object\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"statusCode\",\"message\",\"error\"]},{\"name\":\"rejects missing, null or empty username, email and password\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"message\",\"errors.usernameisNotEmpty\",\"errors.emailisNotEmpty\",\"errors.passwordisNotEmpty\"]},{\"name\":\"rejects a username or email that is already taken\",\"condition\":\"conflict\",\"status\":400,\"response_fields\":[\"message\",\"errors.username\"]},{\"name\":\"rejects a badly formatted email with an unused username and email\",\"condition\":\"invalid_input\",\"status\":400,\"response_fields\":[\"message\",\"_errors.username\"]},{\"name\":\"fails when password is a non-zero number, which passes validation but cannot be hashed\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[\"statusCode\",\"message\"]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.05333349999999999,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 6666,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 6666,
+    "cache_read_input_tokens": 11675,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 5726,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 5726,
+      "cache_read_input_tokens": 4388,
+      "input_tokens": 2,
+      "output_tokens": 1648,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2549,
+    "output_tokens_details": {
+     "thinking_tokens": 1161
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}
