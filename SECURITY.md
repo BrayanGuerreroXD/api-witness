@@ -30,7 +30,7 @@ protects, what it does not, and how to report a problem.
 ## What is not covered
 
 - A connected agent starts the program named in `.mcp.json` or `opencode.json`
-  of the project. Whoever can write that file, or replace `ApiWitness.exe` in its
+  of the project. Whoever can write that file, or replace that program in its
   folder, runs code as you.
 
 - An agent with its own shell or file access is outside ApiWitness's control.

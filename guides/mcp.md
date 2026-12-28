@@ -7,7 +7,7 @@ ends; no tool can name another folder.
 ## Connect an agent
 
 On Windows the app is enough: **Settings**, **Connect an agent to this project**.
-The agent then starts `ApiWitness.exe mcp --project <id>`. With the command line:
+The agent then starts that program with `mcp --project <id>`. With the command line:
 
 ```sh
 apiwitness mcp install claude

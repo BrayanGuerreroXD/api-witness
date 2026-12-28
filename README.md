@@ -27,9 +27,9 @@ then, [build from source](#from-source).
 
 ### Windows: one program
 
-Download `ApiWitness-0.1.0-windows-amd64.zip`, unpack it anywhere you can write
-and start `ApiWitness.exe`. Nothing is installed and no administrator rights are
-needed. It is the desktop app and, when an agent starts it, the MCP server.
+Download `ApiWitness_0.1.0_windows_x64.exe` and run it, from any folder. Nothing
+is installed and no administrator rights are needed. It is the desktop app and,
+when an agent starts it, the MCP server.
 
 It needs the
 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/),
@@ -39,11 +39,12 @@ which current Windows has. Without it the program says so and gives that address
 First compare the checksum of your download with its line in `SHA256SUMS`:
 
 ```powershell
-Get-FileHash .\ApiWitness-0.1.0-windows-amd64.zip
+Get-FileHash .\ApiWitness_0.1.0_windows_x64.exe
 ```
 
 If they are equal, choose **More info**, then **Run anyway**. If not, delete the
-file.
+file. A new version is a new file: connect your agent again in Settings after
+changing to it.
 
 ### Optional: the command line
 
@@ -51,15 +52,15 @@ For people who want commands, or a terminal in a script:
 
 | File | What it is |
 |---|---|
-| `apiwitness-cli-0.1.0-windows-amd64.zip` | `apiwitness.exe`: unpack it and, if you like, add its folder to your user PATH |
-| `apiwitness-cli-0.1.0-linux-amd64.tar.gz` | The same for Linux (WSL 2). There is no desktop app for Linux |
+| `apiwitness-cli_0.1.0_windows_x64.zip` | `apiwitness.exe`: unpack it and, if you like, add its folder to your user PATH |
+| `apiwitness-cli_0.1.0_linux_x64.tar.gz` | The same for Linux (WSL 2). There is no desktop app for Linux |
 
 It uses the same data as the app. On Linux:
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf apiwitness-cli-0.1.0-linux-amd64.tar.gz
-install -D apiwitness-cli-0.1.0-linux-amd64/apiwitness ~/.local/bin/apiwitness
+tar -xzf apiwitness-cli_0.1.0_linux_x64.tar.gz
+install -D apiwitness-cli_0.1.0_linux_x64/apiwitness ~/.local/bin/apiwitness
 ```
 
 ### From source
@@ -282,7 +283,7 @@ See [SECURITY.md](SECURITY.md).
 
 ## Remove it
 
-There is nothing to uninstall: delete `ApiWitness.exe`, and the folder of the
+There is nothing to uninstall: delete the `.exe`, and the folder of the
 command line if you downloaded it. Your files stay. Delete what you do not want:
 
 | Folder | Holds |
@@ -290,7 +291,7 @@ command line if you downloaded it. Your files stay. Delete what you do not want:
 | `%USERPROFILE%\ApiWitness` (Linux: `~/ApiWitness`) | Scenarios and exports |
 | `%APPDATA%\ApiWitness` (Linux: `~/.config/apiwitness`) | Settings |
 | `%LOCALAPPDATA%\ApiWitness` (Linux: `~/.local/share/apiwitness`) | Analysis data and run history |
-| `%APPDATA%\ApiWitness.exe` | Browser data of the window |
+| `%LOCALAPPDATA%\ApiWitness\window` | What the window remembers (inside the data folder) |
 
 Also:
 

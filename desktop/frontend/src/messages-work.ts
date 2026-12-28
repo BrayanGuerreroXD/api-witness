@@ -176,7 +176,7 @@ export const workMessages = {
     title: "Connect an agent to this project",
     hint:
       "The agent starts this program to read the project. The path of the program is stored: " +
-      "if you move ApiWitness.exe, connect the agent again.",
+      "after moving the program or changing to a new version, connect the agent again.",
     file: (path: string) => `Changes the file ${path}`,
     copyOnly: "Copy this into your Codex configuration. ApiWitness does not change it.",
     show: (name: string) => `Configuration for ${name}`,

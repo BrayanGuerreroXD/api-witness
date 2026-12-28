@@ -10,15 +10,34 @@ cd api-witness
 go run ./internal/devtools/check
 ```
 
-The check runs formatting, vet, build and tests, and the frontend lint, type
-check and tests once `desktop/frontend/node_modules` exists (`pnpm install` in
-that folder). On Linux set `GOFLAGS=-tags=purego`. CI also runs:
+Nothing checks your change on another machine: before you hand it over, run these
+in order.
 
 ```sh
+pnpm --dir desktop/frontend install --frozen-lockfile
+go run ./internal/devtools/check
 go tool "-modfile=tools/go.mod" golangci-lint run ./...
 go tool "-modfile=tools/go.mod" govulncheck ./...
 go run ./internal/devtools/licenses
+pnpm --dir desktop/frontend run e2e
+npm --prefix internal/devtools/newman ci
+go test -C internal/devtools/newman -tags newman .
 ```
+
+The check runs formatting, vet, build, tests, and the lint, type check and tests
+of the window. On Linux set `GOFLAGS=-tags=purego`.
+
+## Making a release
+
+1. Run the checks above on a clean tree; date the version in `CHANGELOG.md`.
+2. `go run ./internal/devtools/release -version 0.1.0`
+3. `go test -tags packaged ./internal/devtools/release` (starts the programs).
+4. `git tag v0.1.0` and `git push origin v0.1.0`.
+5. Open the address in `dist/release-link.txt`; without that file, open a new
+   release on GitHub and paste `dist/RELEASE_NOTES.md`.
+6. Attach from `dist/`: the `.exe`, the `.zip`, the `.tar.gz`,
+   `THIRD_PARTY_NOTICES.txt` and `SHA256SUMS`.
+7. Publish.
 
 [AGENTS.md](AGENTS.md) has the layout, the import boundaries and the coding
 rules. Read it before a larger change.

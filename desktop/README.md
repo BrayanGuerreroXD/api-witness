@@ -73,9 +73,10 @@ From the repository root:
 go run ./internal/devtools/release -version 0.1.0
 ```
 
-It builds the frontend, `ApiWitness.exe` with its icon, version and manifest, and
-the command line, and writes the three packages and `SHA256SUMS` to `dist/`. A
-tree with uncommitted changes is refused unless `--allow-dirty` is given.
+It builds the frontend and writes to `dist/` what a release attaches: the app as
+one `.exe`, the command line for Windows and Linux, the third-party notices,
+`SHA256SUMS` and the text of the release page. A tree with uncommitted changes
+is refused unless `--allow-dirty` is given.
 
 The icon is drawn in `build/icon.svg`. After changing it, run
 `go run ./internal/devtools/icon` and commit `build/icon.ico`.

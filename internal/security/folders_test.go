@@ -53,7 +53,7 @@ func TestReadmeListsEveryFolderTheProductWritesIn(t *testing.T) {
 	}
 	// The window program also keeps browser data, and secrets and the files of
 	// agents are not folders.
-	wanted := []string{`%APPDATA%\ApiWitness.exe`, "APIWITNESS_HOME", "Credential Manager", ".mcp.json", "opencode.json"}
+	wanted := []string{`%LOCALAPPDATA%\ApiWitness\window`, "APIWITNESS_HOME", "Credential Manager", ".mcp.json", "opencode.json"}
 	for _, text := range listed {
 		wanted = append(wanted, text)
 	}

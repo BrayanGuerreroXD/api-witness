@@ -18,6 +18,7 @@ const HomeEnv = "APIWITNESS_HOME"
 const (
 	appFolder    = "ApiWitness"
 	xdgFolder    = "apiwitness"
+	windowFolder = "window"
 	configName   = "config.yaml"
 	databaseName = "apiwitness.db"
 	maxNameRunes = 100
@@ -31,6 +32,9 @@ type Paths struct {
 	DataDir string
 	// UserRoot holds the default scenario and export folders.
 	UserRoot string
+	// WindowDir holds the browser data of the desktop window. It is named by
+	// no program, so that a file with another name keeps what the window knows.
+	WindowDir string
 }
 
 // DefaultPaths returns the locations for the current user. APIWITNESS_HOME,
@@ -50,6 +54,7 @@ func defaultPaths(goos string, getenv func(string) string, userHome func() (stri
 			ConfigFile: filepath.Join(abs, configName),
 			DataDir:    filepath.Join(abs, "data"),
 			UserRoot:   filepath.Join(abs, "user"),
+			WindowDir:  filepath.Join(abs, windowFolder),
 		}, nil
 	}
 
@@ -76,6 +81,7 @@ func defaultPaths(goos string, getenv func(string) string, userHome func() (stri
 		ConfigFile: filepath.Join(configDir, configName),
 		DataDir:    dataDir,
 		UserRoot:   filepath.Join(home, appFolder),
+		WindowDir:  filepath.Join(dataDir, windowFolder),
 	}, nil
 }
 
