@@ -6,10 +6,10 @@ import "./styles.css";
 
 const root = document.getElementById("root");
 if (root) {
-  createBackend().then(({ client, workspace }) => {
+  createBackend().then(({ client, demo }) => {
     createRoot(root).render(
       <StrictMode>
-        <App client={client} workspace={workspace} />
+        <App client={client} demo={demo} />
       </StrictMode>,
     );
   });
