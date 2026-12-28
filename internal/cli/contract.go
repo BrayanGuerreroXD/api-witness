@@ -4,9 +4,12 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"math"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/spf13/cobra"
 )
 
@@ -17,11 +20,13 @@ func (s *session) contractCommand() *cobra.Command {
 }
 
 func (s *session) contractCompareCommand() *cobra.Command {
-	return &cobra.Command{
+	var base, strip string
+	var everything bool
+	cmd := &cobra.Command{
 		Use:   "compare [file]",
 		Short: "Keep a contract with the project and show where it and the code differ",
 		Example: "  apiwitness contract compare openapi.yaml\n" +
-			"  apiwitness contract compare   # the contract compared before",
+			"  apiwitness contract compare --base-path /api/v1   # the contract compared before",
 		Args: cobra.MaximumNArgs(1),
 		RunE: s.body(func(ctx context.Context, args []string) error {
 			service, project, err := s.resolve(ctx)
@@ -36,13 +41,22 @@ func (s *session) contractCompareCommand() *cobra.Command {
 				}
 				request.Path = ""
 			}
+			request.BasePath, request.StripBasePath = base, strip
 			report, err := service.CompareContract(ctx, request)
 			if err != nil {
 				return err
 			}
-			return s.result(report, func(w io.Writer) { printContract(w, report) })
+			limit := textLimit
+			if everything {
+				limit = math.MaxInt
+			}
+			return s.result(report, func(w io.Writer) { printContract(w, report, limit) })
 		}),
 	}
+	cmd.Flags().StringVar(&base, "base-path", "", "prefix to put before the paths of the contract")
+	cmd.Flags().StringVar(&strip, "strip-base-path", "", "prefix to remove from the paths of the contract")
+	cmd.Flags().BoolVar(&everything, "all", false, "list every item in the text output")
+	return cmd
 }
 
 func (s *session) contractRemoveCommand() *cobra.Command {
@@ -66,39 +80,70 @@ func (s *session) contractRemoveCommand() *cobra.Command {
 	}
 }
 
-func printContract(w io.Writer, r app.ContractReport) {
+// textLimit is how many items of a group the text output lists.
+const textLimit = 20
+
+func printContract(w io.Writer, r app.ContractReport, limit int) {
 	fmt.Fprintf(w, "Contract %s (OpenAPI %s, %s)\n", clean(r.Path), clean(r.Version), count(r.Operations, "operation"))
-	for _, n := range r.Notes {
-		fmt.Fprintf(w, "  not read: %s %s: %s\n", clean(n.File), clean(n.Pointer), clean(n.Message))
-	}
-	fmt.Fprintf(w, "%d different, %d only in code, %d only in the contract, %d matched\n",
-		len(r.Different), len(r.OnlyInCode), len(r.OnlyInContract), r.Matched)
-	if len(r.Different) > 0 {
-		fmt.Fprintln(w, "\nDifferent")
-		for _, d := range r.Different {
-			fmt.Fprintf(w, "  %s: %s\n", clean(d.Code.ID), clean(strings.Join(d.Fields, ", ")))
-			printSide(w, "code", d.Code)
-			printSide(w, "contract", d.Contract)
-			printNear(w, d.Gaps)
+	c := r.Compared
+	fmt.Fprintf(w, "Operations: %d in both, %d only in code, %d only in the contract\n",
+		c.Both, c.OnlyInCode, c.OnlyInContract)
+	fmt.Fprintf(w, "Facts: %d different, %d matching, %d only in code, %d only in the contract\n",
+		len(r.Different), r.Matched, max(0, len(r.OnlyInCode)-c.OnlyInCode),
+		max(0, len(r.OnlyInContract)-c.OnlyInContract))
+	if h := r.Hint; h != nil {
+		flag, prefix := "--base-path", h.Add
+		if h.Strip != "" {
+			flag, prefix = "--strip-base-path", h.Strip
 		}
+		fmt.Fprintf(w, "%d operations match; %d would with %s %s. Nothing was changed.\n",
+			c.Both, h.Shared, flag, clean(prefix))
 	}
-	for _, side := range []struct {
-		title   string
-		entries []app.ContractEntry
-	}{{"Only in code", r.OnlyInCode}, {"Only in the contract", r.OnlyInContract}} {
-		if len(side.entries) == 0 {
-			continue
+	printGroup(w, "Not read", r.Notes, limit, func(n app.ContractNote) {
+		fmt.Fprintf(w, "  %s %s: %s\n", clean(n.File), clean(n.Pointer), clean(n.Message))
+	})
+	printGroup(w, "Different", r.Different, limit, func(d app.ContractDifference) {
+		fmt.Fprintf(w, "  %s: %s\n", clean(d.Code.ID), clean(strings.Join(d.Fields, ", ")))
+		printSide(w, "code", d.Code)
+		printSide(w, "contract", d.Contract)
+		printNear(w, d.Gaps)
+	})
+	entry := func(e app.ContractEntry) {
+		printSide(w, clean(e.Fact.ID), e.Fact)
+		printNear(w, e.Gaps)
+	}
+	printGroup(w, "Only in code", operationsFirst(r.OnlyInCode), limit, entry)
+	printGroup(w, "Only in the contract", operationsFirst(r.OnlyInContract), limit, entry)
+	printGroup(w, "The reader may have missed what these gaps hide", r.Gaps, limit, func(g app.Gap) {
+		printNear(w, []app.Gap{g})
+	})
+}
+
+// printGroup writes a titled list, cut to limit items.
+func printGroup[T any](w io.Writer, title string, items []T, limit int, print func(T)) {
+	if len(items) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "\n%s (%d)\n", title, len(items))
+	for _, item := range items[:min(limit, len(items))] {
+		print(item)
+	}
+	if rest := len(items) - limit; rest > 0 {
+		fmt.Fprintf(w, "  and %d more, use --all or --json\n", rest)
+	}
+}
+
+// operationsFirst puts whole operations before their details.
+func operationsFirst(entries []app.ContractEntry) []app.ContractEntry {
+	rank := func(e app.ContractEntry) int {
+		if e.Fact.Kind == knowledge.KindOperation {
+			return 0
 		}
-		fmt.Fprintf(w, "\n%s\n", side.title)
-		for _, e := range side.entries {
-			printSide(w, clean(e.Fact.ID), e.Fact)
-			printNear(w, e.Gaps)
-		}
+		return 1
 	}
-	if len(r.Gaps) > 0 {
-		fmt.Fprintln(w, "\nThe reader may have missed what these gaps hide")
-		printNear(w, r.Gaps)
-	}
+	out := slices.Clone(entries)
+	slices.SortStableFunc(out, func(a, b app.ContractEntry) int { return rank(a) - rank(b) })
+	return out
 }
 
 // printSide writes what one side says and where.

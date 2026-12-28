@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "required": ["path", "version", "operations", "imported", "only_in_code", "only_in_contract", "different", "matched"],
+  "required": ["path", "version", "operations", "imported", "only_in_code", "only_in_contract", "different", "matched", "compared"],
   "additionalProperties": false,
   "properties": {
     "path": {"type": "string"},
@@ -9,6 +9,20 @@
     "operations": {"type": "integer"},
     "imported": {"type": "boolean"},
     "matched": {"type": "integer"},
+    "compared": {
+      "type": "object",
+      "required": ["both", "only_in_code", "only_in_contract"],
+      "additionalProperties": false,
+      "properties": {"both": {"type": "integer"}, "only_in_code": {"type": "integer"}, "only_in_contract": {"type": "integer"}}
+    },
+    "base_path": {"type": "string"},
+    "strip_base_path": {"type": "string"},
+    "base_path_hint": {
+      "type": "object",
+      "required": ["shared"],
+      "additionalProperties": false,
+      "properties": {"add": {"type": "string"}, "strip": {"type": "string"}, "shared": {"type": "integer"}}
+    },
     "notes": {"type": "array", "items": {"type": "object", "required": ["file", "message"]}},
     "only_in_code": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
     "only_in_contract": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
