@@ -51,6 +51,7 @@ export const fakeReport: ContractReport = {
   operations: 6,
   imported: true,
   matched: 41,
+  compared: { both: 5, only_in_code: 0, only_in_contract: 1 },
   notes: [{ file: "openapi.yaml", message: "The reference is remote and is not fetched." }],
   only_in_code: [{ fact: source("schema_field:CreateUserRequest.address", false) }],
   only_in_contract: [
@@ -88,10 +89,15 @@ export function createFakeContracts(): ContractClient {
       }
       imported.set(project, path);
     },
-    compareContract: async (project) => {
+    compareContract: async (project, prefixes) => {
       const path = imported.get(project);
       if (!path) throw new ApiError("not_found", "no contract was imported");
-      return { ...fakeReport, path };
+      // A contract named "unprefixed" shares nothing until a base path is given.
+      if (path.startsWith("unprefixed") && !prefixes?.base_path) {
+        const none = { both: 0, only_in_code: 5, only_in_contract: 6 };
+        return { ...fakeReport, path, compared: none, base_path_hint: { add: "/api", shared: 5 } };
+      }
+      return { ...fakeReport, path, ...prefixes };
     },
     removeContract: async (project) => {
       imported.delete(project);
