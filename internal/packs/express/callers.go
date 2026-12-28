@@ -58,39 +58,22 @@ func (a *analysis) fromCallers(files []*file, f *file, n node) value {
 
 func (a *analysis) passed(files []*file, f *file, at parameterAt) value {
 	var out value
-	different := false
-	for _, caller := range files {
-		each(caller.root, func(c node) bool {
-			if c.Kind() != "call_expression" || a.ctx.Err() != nil {
-				return true
-			}
-			callee := c.Field("function")
-			if k := callee.Kind(); k != "identifier" && k != "member_expression" {
-				return true
-			}
-			args := arguments(c)
-			if at.index >= len(args) {
-				return true
-			}
-			v := a.eval(caller, callee, nil, 0)
-			if v.kind != vFunc || v.file != f || v.node.Range() != at.fn.Range() {
-				return true
-			}
-			argument := args[at.index]
-			if at.key != "" {
-				argument = property(argument, at.key)
-			}
-			got := a.routerArgument(files, caller, argument)
-			if got.kind != vRouter {
-				return true
-			}
-			different = different || out.kind == vRouter && out.router != got.router
-			out = got
-			return true
-		})
-	}
-	if different {
-		return unknown()
+	for _, call := range a.sites(files, spotOf(f, at.fn)) {
+		if at.index >= len(call.args) {
+			continue
+		}
+		argument := call.args[at.index]
+		if at.key != "" {
+			argument = property(argument, at.key)
+		}
+		got := a.routerArgument(files, call.file, argument)
+		if got.kind != vRouter {
+			continue
+		}
+		if out.kind == vRouter && out.router != got.router {
+			return unknown()
+		}
+		out = got
 	}
 	return out
 }

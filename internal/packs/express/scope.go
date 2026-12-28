@@ -23,7 +23,7 @@ func (a *analysis) lookup(f *file, at node, name string, e env, depth int) value
 		case p.Kind() == "catch_clause" && p.Field("parameter").Text() == name:
 			return unknown()
 		case p.Kind() == "statement_block" || p.Kind() == "program":
-			for _, s := range p.NamedChildren() {
+			for _, s := range a.declaring(f, p)[name] {
 				if v, ok := a.declaration(f, s, name, e, depth); ok {
 					return v
 				}

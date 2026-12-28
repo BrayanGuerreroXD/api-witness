@@ -21,6 +21,13 @@ type analysis struct {
 	routers map[string]*router
 	ordered []*router
 	callers map[string]value // parameters of registering functions
+	memo    map[spot]value
+	scopes  map[spot]map[string][]node
+	calls   map[spot][]site
+	active  int // evaluations in progress
+	steps   int // spent by the outermost one
+	chains  map[spot]chained
+	answers *bool // whether celebrate errors() is installed
 
 	facts   []knowledge.Fact
 	seen    map[string]bool
@@ -39,12 +46,12 @@ type gapKey struct {
 func newAnalysis(ctx context.Context, idx *reader.Index, fws []knowledge.Framework, rules []packs.Rule) *analysis {
 	return &analysis{
 		ctx: ctx, idx: idx, modules: fws, rules: rules, manifests: manifests(idx),
-		files: map[string]*file{}, routers: map[string]*router{}, callers: map[string]value{},
+		files: map[string]*file{}, routers: map[string]*router{}, callers: map[string]value{}, memo: map[spot]value{}, scopes: map[spot]map[string][]node{}, chains: map[spot]chained{},
 		seen: map[string]bool{}, gaps: map[gapKey]*knowledge.Gap{},
 	}
 }
 
-func (a *analysis) close() { a.files = nil }
+func (a *analysis) close() { a.files, a.memo, a.scopes, a.calls, a.chains = nil, nil, nil, nil, nil }
 
 // moduleOf returns the module with the longest folder that holds a file.
 func (a *analysis) moduleOf(p string) *knowledge.Framework {

@@ -59,11 +59,8 @@ func isSchemaLib(name string) bool {
 	return false
 }
 
-// eval reads an expression in the scope it is written in.
-func (a *analysis) eval(f *file, n node, e env, depth int) value {
-	if f == nil || n.IsZero() || depth > maxDepth {
-		return unknown()
-	}
+// evaluate reads one expression; see eval.
+func (a *analysis) evaluate(f *file, n node, e env, depth int) value {
 	at := value{file: f, node: n, env: e}
 	switch n.Kind() {
 	case "string":
