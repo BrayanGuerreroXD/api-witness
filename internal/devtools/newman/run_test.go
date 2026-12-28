@@ -7,31 +7,80 @@ package newman_test
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/config"
 	"github.com/brayanguerrero/apiwitness/internal/export/postman"
+	"github.com/brayanguerrero/apiwitness/internal/runner"
 	"github.com/brayanguerrero/apiwitness/internal/scenario"
 	"github.com/brayanguerrero/apiwitness/internal/testapi"
 )
 
 const token = "test-token"
 
-// The step results, named as the runner names its states.
+// The verdict of a step, comparable between the runner and Newman.
 const (
 	passed  = "passed"
-	failed  = "assertion_failed"
+	failed  = "failed" // a failed test in Newman
 	noReply = "unreachable"
-	skipped = "skipped"
+	silent  = "not sent" // skipped without failing anything
 )
+
+// target is what one scenario runs against.
+type target struct {
+	baseURL string
+	token   string
+	env     map[string]string // values of {{env.name}}
+}
+
+func (tg target) environment() config.Environment {
+	return config.Environment{BaseURL: tg.baseURL, Auth: config.Auth{Type: config.AuthBearer, Token: "env:TOKEN"}}
+}
+
+// withRunner runs s with the real runner.
+func withRunner(t *testing.T, s scenario.Scenario, tg target) []string {
+	t.Helper()
+	resolver := scenario.NewResolver(tg.env, time.Now, rand.Reader)
+	if err := resolver.Define(s.Vars); err != nil {
+		t.Fatal(err)
+	}
+	run, err := runner.New(runner.Options{}).Run(t.Context(), runner.Input{
+		Scenario: s, EnvironmentName: "local", Environment: tg.environment(), Resolver: resolver,
+		Secrets: config.Secrets{LookupEnv: func(string) (string, bool) { return tg.token, true }},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := make([]string, len(run.Steps))
+	for i, step := range run.Steps {
+		switch step.State {
+		case runner.StatePassed:
+			got[i] = passed
+		case runner.StateAssertionFailed, runner.StateInvalidResponse:
+			got[i] = failed
+		case runner.StateUnreachable:
+			got[i] = noReply
+		case runner.StateSkipped:
+			// A normal step that lacks a value fails the run.
+			got[i] = failed
+			if step.Always || step.Message == "an earlier step failed" {
+				got[i] = silent
+			}
+		default:
+			t.Fatalf("step %s: unexpected state %s: %s", step.StepID, step.State, step.Message)
+		}
+	}
+	return got
+}
 
 type report struct {
 	Run struct {
@@ -39,24 +88,19 @@ type report struct {
 			Item         struct{ Name string } `json:"item"`
 			Response     *struct{}             `json:"response"`
 			RequestError any                   `json:"requestError"`
-			Assertions   []struct {
-				Assertion string `json:"assertion"`
-				Error     *struct {
-					Message string `json:"message"`
-				} `json:"error"`
-				Skipped bool `json:"skipped"`
-			} `json:"assertions"`
 		} `json:"executions"`
+		Failures []struct {
+			Source struct{ Name string }                `json:"source"`
+			Error  struct{ Name, Message, Test string } `json:"error"`
+		} `json:"failures"`
 	} `json:"run"`
 }
 
-// run exports s, runs it in Newman and returns the result of each step.
-func run(t *testing.T, s scenario.Scenario, baseURL, secret string) []string {
+// withNewman exports s and runs the collection in Newman. It also reports
+// whether Newman ended successfully.
+func withNewman(t *testing.T, s scenario.Scenario, tg target) ([]string, bool) {
 	t.Helper()
-	result, err := postman.Build(postman.Input{
-		Scenario: s, EnvironmentName: "local",
-		Environment: config.Environment{BaseURL: baseURL, Auth: config.Auth{Type: config.AuthBearer, Token: "env:TOKEN"}},
-	})
+	result, err := postman.Build(postman.Input{Scenario: s, EnvironmentName: "local", Environment: tg.environment()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,12 +110,15 @@ func run(t *testing.T, s scenario.Scenario, baseURL, secret string) []string {
 		t.Fatal(err)
 	}
 	out := filepath.Join(dir, "report.json")
+	args := []string{filepath.Join("node_modules", "newman", "bin", "newman.js"),
+		"run", paths[0], "--environment", paths[1], "--env-var", "aw.token=" + tg.token,
+		"--timeout-request", "30000", "--reporters", "cli,json", "--reporter-json-export", out}
+	for name, value := range tg.env {
+		args = append(args, "--env-var", "env."+name+"="+value)
+	}
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "node", filepath.Join("node_modules", "newman", "bin", "newman.js"),
-		"run", paths[0], "--environment", paths[1], "--env-var", "aw.token="+secret,
-		"--timeout-request", "30000", "--reporters", "cli,json", "--reporter-json-export", out)
-	output, runErr := cmd.CombinedOutput() // a failed assertion makes Newman exit 1
+	output, runErr := exec.CommandContext(ctx, "node", args...).CombinedOutput()
 
 	data, err := os.ReadFile(out)
 	if err != nil {
@@ -83,34 +130,45 @@ func run(t *testing.T, s scenario.Scenario, baseURL, secret string) []string {
 	}
 	states := map[string]string{}
 	for _, e := range r.Run.Executions {
-		state := passed
-		if e.Response == nil {
-			state = skipped
-			if e.RequestError != nil {
-				state = noReply
-			}
+		switch {
+		case e.Response != nil:
+			states[e.Item.Name] = passed
+		case e.RequestError != nil:
+			states[e.Item.Name] = noReply
 		}
-		for _, a := range e.Assertions {
-			if a.Error != nil {
-				state = failed
-				if strings.Contains(a.Error.Message, "TypeError") {
-					t.Errorf("%s: %s: %s", e.Item.Name, a.Assertion, a.Error.Message)
-				}
-			}
+	}
+	for _, f := range r.Run.Failures {
+		if f.Error.Name == "AssertionError" || f.Error.Name == "Error" && states[f.Source.Name] != noReply {
+			states[f.Source.Name] = failed
 		}
-		states[e.Item.Name] = state
+		if f.Error.Name == "TypeError" || f.Error.Name == "ReferenceError" || f.Error.Name == "SyntaxError" {
+			t.Errorf("%s: broken script: %s: %s", f.Source.Name, f.Error.Name, f.Error.Message)
+		}
 	}
 	got := make([]string, len(s.Steps))
 	for i, step := range s.Steps {
-		got[i] = states[step.ID]
-		if got[i] == "" {
-			got[i] = skipped
+		if got[i] = states[step.ID]; got[i] == "" {
+			got[i] = silent
 		}
 	}
-	if t.Failed() || testing.Verbose() {
+	if testing.Verbose() {
 		t.Logf("%s", output)
 	}
-	return got
+	return got, runErr == nil
+}
+
+// compare runs s with both and reports any step that differs. Each gets its
+// own target, so that neither sees what the other created.
+func compare(t *testing.T, s scenario.Scenario, fresh func(t *testing.T) target) {
+	t.Helper()
+	want := withRunner(t, s, fresh(t))
+	got, green := withNewman(t, s, fresh(t))
+	if !slices.Equal(got, want) {
+		t.Errorf("newman = %q, runner = %q", got, want)
+	}
+	if clean := !slices.Contains(want, failed) && !slices.Contains(want, noReply); green != clean {
+		t.Errorf("newman ended successfully = %v, runner steps = %q", green, want)
+	}
 }
 
 func fixture(t *testing.T, name string) scenario.Scenario {
@@ -136,105 +194,42 @@ func decode(t *testing.T, text string) scenario.Scenario {
 	return doc.Scenario
 }
 
-// every exercises each kind of assertion, generated variables, typed values in
-// a body and in a URL, and cleanup after a failed step.
-const every = `schema: apiwitness.scenario/v1
-id: every-assertion
-name: Every assertion
-vars:
-  email: "{{$randomEmail}}"
-  name: 'Quote " and \ backslash'
-steps:
-  - id: create
-    operation: POST /api/users
-    request:
-      body: { name: "{{name}}", email: "{{email}}", role: MEMBER }
-    extract: { userId: body.id, userName: body.name, role: body.role }
-    assert:
-      - status: 201
-      - body: id
-        type: integer
-      - body: name
-        equals: "{{name}}"
-      - body: email
-        equals: "{{email}}"
-      - body: role
-        in: [ADMIN, MEMBER]
-      - body: missing
-        exists: false
-      - header: Content-Type
-        equals: application/json
-      - max_ms: 20000
-  - id: list
-    operation: GET /api/users
-    request:
-      query: { page: 0, size: 5 }
-    assert:
-      - body: items
-        type: array<ref:User>
-      - body: items[0].id
-        equals: "{{userId}}"
-      - body: total
-        equals: 1
-  - id: update
-    operation: PUT /api/users/{id}
-    request:
-      path: { id: "{{userId}}" }
-      body: { name: "Hello {{userName}}", email: "{{email}}", role: "{{role}}" }
-    assert:
-      - body: id
-        equals: "{{userId}}"
-      - body: name
-        equals: "Hello {{userName}}"
-  - id: wrong
-    operation: GET /api/users/{id}
-    request:
-      path: { id: "{{userId}}" }
-    assert:
-      - status: 418
-  - id: not-reached
-    operation: GET /api/users
-    assert:
-      - status: 200
-  - id: cleanup
-    operation: DELETE /api/users/{id}
-    always: true
-    request:
-      path: { id: "{{userId}}" }
-    assert:
-      - status: 204
-`
-
-func TestAC_RN_5_NewmanMatchesExpectedStepResults(t *testing.T) {
+func TestAC_RN_5_NewmanMatchesTheRunner(t *testing.T) {
 	if _, err := os.Stat(filepath.Join("node_modules", "newman")); err != nil {
 		t.Fatalf("run npm ci in internal/devtools/newman first: %v", err)
 	}
-	inline := decode(t, every)
 	tests := []struct {
 		name    string
 		s       scenario.Scenario
 		options testapi.Options
-		secret  string
-		want    []string
+		token   string // sent by the client; empty means the right one
+		env     map[string]string
 	}{
-		{"blank-name", fixture(t, "blank-name"), testapi.Options{}, token, []string{passed}},
-		{"create-and-fetch", fixture(t, "create-and-fetch"), testapi.Options{}, token, []string{passed, passed, passed}},
-		{"duplicate-email", fixture(t, "duplicate-email"), testapi.Options{}, token, []string{passed, passed, passed}},
-		{"unknown-id", fixture(t, "unknown-id"), testapi.Options{}, token, []string{passed}},
-		{"wrong validation status", fixture(t, "blank-name"), testapi.Options{WrongValidationStatus: true}, token, []string{failed}},
-		{"wrong token", fixture(t, "duplicate-email"), testapi.Options{}, "other", []string{failed, skipped, skipped}},
-		{"every assertion", inline, testapi.Options{}, token, []string{passed, passed, passed, failed, skipped, passed}},
-		{"invalid body", fixture(t, "create-and-fetch"), testapi.Options{InvalidJSON: true}, token, []string{failed, skipped, skipped}},
+		{name: "blank-name", s: fixture(t, "blank-name")},
+		{name: "create-and-fetch", s: fixture(t, "create-and-fetch")},
+		{name: "duplicate-email", s: fixture(t, "duplicate-email")},
+		{name: "unknown-id", s: fixture(t, "unknown-id")},
+		{name: "wrong validation status", s: fixture(t, "blank-name"), options: testapi.Options{WrongValidationStatus: true}},
+		{name: "wrong token", s: fixture(t, "duplicate-email"), token: "other"},
+		{name: "invalid body", s: fixture(t, "create-and-fetch"), options: testapi.Options{InvalidJSON: true}},
+		{name: "every assertion", s: decode(t, every)},
+		{name: "missing extraction", s: decode(t, missingExtraction)},
+		{name: "missing env value", s: decode(t, missingEnv)},
+		{name: "env value given", s: decode(t, missingEnv), env: map[string]string{"tenant": "a&b #c/d"}},
+		{name: "step authorization", s: decode(t, ownHeader), env: map[string]string{"tenant": "wrong"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			options := tt.options
 			options.Token = token
-			server := httptest.NewServer(testapi.New(options))
-			defer server.Close()
-			if got := run(t, tt.s, server.URL, tt.secret); !slices.Equal(got, tt.want) {
-				t.Errorf("steps = %q, want %q", got, tt.want)
+			if tt.token == "" {
+				tt.token = token
 			}
+			compare(t, tt.s, func(t *testing.T) target {
+				server := httptest.NewServer(testapi.New(options))
+				t.Cleanup(server.Close)
+				return target{baseURL: server.URL, token: tt.token, env: tt.env}
+			})
 		})
 	}
 }
@@ -242,8 +237,27 @@ func TestAC_RN_5_NewmanMatchesExpectedStepResults(t *testing.T) {
 func TestAC_RN_5_UnreachableSkipsLaterSteps(t *testing.T) {
 	server := httptest.NewServer(testapi.New(testapi.Options{}))
 	server.Close()
-	got := run(t, fixture(t, "create-and-fetch"), server.URL, token)
-	if want := []string{noReply, skipped, skipped}; !slices.Equal(got, want) {
-		t.Errorf("steps = %q, want %q", got, want)
+	compare(t, fixture(t, "create-and-fetch"), func(*testing.T) target {
+		return target{baseURL: server.URL, token: token}
+	})
+}
+
+func TestExtractedValuesAreEncodedInTheURL(t *testing.T) {
+	const awkward = "a&b=1 #c/d?e%f+g"
+	var seen []string
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /things", func(w http.ResponseWriter, _ *http.Request) {
+		_ = json.NewEncoder(w).Encode(map[string]string{"id": awkward})
+	})
+	mux.HandleFunc("GET /things/{id}", func(_ http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.PathValue("id"), r.URL.Query().Get("q"), r.URL.Query().Get("e"))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	compare(t, decode(t, encoded), func(*testing.T) target {
+		return target{baseURL: server.URL, token: token, env: map[string]string{"value": awkward}}
+	})
+	if want := slices.Repeat([]string{awkward}, 6); !slices.Equal(seen, want) {
+		t.Errorf("received %q, want %q from the runner and from newman", seen, want)
 	}
 }
