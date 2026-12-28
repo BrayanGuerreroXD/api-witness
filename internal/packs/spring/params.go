@@ -116,6 +116,12 @@ func (a *analysis) param(controller *class, m *method, p param, anns annotations
 	}
 	value := knowledge.Value{Location: location, Name: name, Type: a.neutral(t), Schema: a.schemaOf(t), Required: &required}
 	value.Enum, _ = a.enumOf(t)
+	wrapped := location == "body" && a.module(controller.file).wrapped
+	if wrapped {
+		// The body holds the schema under a root element, so it is not the schema.
+		value.Type, value.Schema = "object", ""
+		unsupported("The request body is wrapped in a root element; its shape is not described.")
+	}
 	a.fact(knowledge.KindParameter, operation, subject, value, sourceEvidence(ref))
 	if location == "body" {
 		a.schema(t, operation, 0)

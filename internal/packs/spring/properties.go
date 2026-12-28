@@ -131,6 +131,7 @@ func flatten(n ast.Node, prefix string, out map[string]setting) {
 func (a *analysis) loadProperties() {
 	for _, m := range a.modules {
 		all := a.settings(m)
+		a.jackson(m, all)
 		keys := []string{"server.servlet.context-path", "server.context-path", "spring.mvc.servlet.path"}
 		if m.webflux {
 			keys = []string{"spring.webflux.base-path"}
@@ -167,4 +168,24 @@ func (a *analysis) basePath(m *module, key string, found []setting) {
 		m.basePath = joinPaths(m.basePath, base.value)
 		m.baseSource = a.idx.RefLines(base.file, base.line, base.line, key)
 	}
+}
+
+// jackson reads the settings that change the shape of every JSON body.
+func (a *analysis) jackson(m *module, all map[string][]setting) {
+	report := func(key, why string, enabled func(string) bool) bool {
+		for _, s := range all[relaxed(key)] {
+			if enabled(s.value) {
+				a.unsupported(key, why, "", a.idx.RefLines(s.file, s.line, s.line, key))
+				return true
+			}
+		}
+		return false
+	}
+	on := func(v string) bool { return strings.EqualFold(v, "true") }
+	m.wrapped = report("spring.jackson.deserialization.unwrap-root-value",
+		"Request bodies are wrapped in a root element; their content is not placed in it.", on)
+	report("spring.jackson.serialization.wrap-root-value",
+		"Responses are wrapped in a root element that the schemas do not show.", on)
+	report("spring.jackson.property-naming-strategy",
+		"A naming strategy changes the property names.", func(v string) bool { return v != "" })
 }
