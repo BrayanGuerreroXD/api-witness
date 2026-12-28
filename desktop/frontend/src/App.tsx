@@ -257,7 +257,10 @@ export function App({ client, demo }: Props) {
         />
       )}
       {guard.asking && (
-        <Dialog title={messages.guard.title} onClose={guard.asking.stay}>
+        <Dialog
+          title={guard.asking.unsaved ? messages.guard.title : messages.guard.investigatingTitle}
+          onClose={guard.asking.stay}
+        >
           <p>{guard.asking.unsaved ? messages.guard.text : messages.guard.investigating}</p>
           <div className="flex gap-2">
             <button type="button" className="btn" onClick={guard.asking.discard}>

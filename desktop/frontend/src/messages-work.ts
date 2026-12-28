@@ -14,6 +14,7 @@ export const workMessages = {
     title: "Unsaved changes",
     text: "The changes to this scenario are not saved. Leaving loses them.",
     investigating: "An investigation is running. Closing stops the agent.",
+    investigatingTitle: "Investigation running",
     stopAndClose: "Stop the agent and close",
     keepRunning: "Keep running",
     discard: "Discard changes",
