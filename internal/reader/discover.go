@@ -107,7 +107,7 @@ func classify(root *project.Root, rel, abs string, entry fs.DirEntry, globs []*r
 	switch {
 	case isSecret(name):
 		return SkipSecret
-	case entry.IsDir() && slices.Contains(excludedDirs, strings.ToLower(name)),
+	case entry.IsDir() && (slices.Contains(excludedDirs, strings.ToLower(name)) || isBuildOutput(rel, abs)),
 		slices.ContainsFunc(globs, func(re *regexp.Regexp) bool { return re.MatchString(rel) }):
 		return SkipExcluded
 	case strings.ContainsAny(name, `:\`):

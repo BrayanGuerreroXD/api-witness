@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-// excludedDirs hold build output, dependencies or tool state.
+// excludedDirs hold dependencies or tool state, at any depth.
 var excludedDirs = []string{
-	".git", "node_modules", "target", "build", "dist", "out", "bin",
+	".git", "node_modules",
 	".gradle", ".venv", "venv", "__pycache__", ".worktrees", ".idea",
 }
 

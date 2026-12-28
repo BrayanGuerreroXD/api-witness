@@ -17,7 +17,7 @@ func TestDiscover(t *testing.T) {
 		"pom.xml": "<project/>", "config/application.yml": "a: 1",
 		"big.txt": strings.Repeat("a", MaxFileSize+1), "limit.txt": strings.Repeat("a", MaxFileSize),
 		"logo.png": "PNG\x00\x01", "node_modules/x/index.js": "x", ".git/config": "x", "target/A.class": "x",
-		"web/dist/app.js": "x", ".env": "A=1", ".env.local": "A=1", "prod.env": "A=1", "certs/server.pem": "k",
+		"web/dist/app.js": "x", "web/package.json": "{}", ".env": "A=1", ".env.local": "A=1", "prod.env": "A=1", "certs/server.pem": "k",
 		"id_rsa": "k", "credentials.json": "{}", "conf/secrets.yml": "a: 1", "app-service-account.json": "{}",
 		"gen/a.java": "class A {}", "docs/api/x.snap": "x",
 	}
@@ -26,7 +26,10 @@ func TestDiscover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"config/application.yml", "limit.txt", "pom.xml", "src/App.java", "src/CredentialsService.java"}
+	want := []string{
+		"config/application.yml", "limit.txt", "pom.xml", "src/App.java", "src/CredentialsService.java",
+		"web/package.json",
+	}
 	if !slices.Equal(got, want) {
 		t.Errorf("files = %v, want %v", got, want)
 	}
