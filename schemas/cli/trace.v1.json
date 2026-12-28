@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "agent", "model", "created_at", "trace"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string"},
+    "agent": {"type": "string"},
+    "model": {"type": "string"},
+    "created_at": {"type": "string"},
+    "trace": {"type": "object", "required": ["gap_id", "conclusion", "steps"]}
+  }
+}
