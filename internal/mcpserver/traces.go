@@ -31,7 +31,7 @@ const submitTraceHelp = "Use to answer a gap with an ordered chain of cited sour
 	"and, when unsure, give a few lines around. (4) Conclude only what the chain shows: an exception thrown " +
 	"below the symbol (a \"throws\" step, then \"handled_by\" to its handler; condition exception:Name, status " +
 	"written in the handler), or the type the implementation returns (kind response_schema, condition success, " +
-	"last step \"returns\" to the type). (5) If rejected, fix what the failures name; only two corrections are " +
+	"last step \"returns\" to the type; quoting the declaration line that names it is enough). (5) Do what a failure says; only two corrections are " +
 	"allowed. An accepted trace is labelled Traced by agent. Set model to your model name."
 
 // traceResultSchema describes app.TraceResult.
