@@ -151,7 +151,7 @@ var scalars = map[string]string{
 
 func (a *analysis) construct(f *file, n node, name string, args []node, e env, depth int) *schema {
 	kind := name[strings.LastIndex(name, ".")+1:]
-	s := &schema{joi: strings.Contains(name, "joi"), typ: scalars[kind]}
+	s := &schema{joi: strings.Contains(strings.ToLower(name), "joi"), typ: scalars[kind]}
 	if strings.Contains(name, ".iso.") && kind == "date" {
 		s.typ = "date"
 	} else if kind == "date" && !s.joi {

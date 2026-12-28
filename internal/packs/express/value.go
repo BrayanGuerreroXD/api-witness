@@ -47,7 +47,7 @@ func unknown() value { return value{} }
 
 func lib(name string) value { return value{kind: vLib, text: name} }
 
-var schemaLibs = []string{"zod", "joi", "@hapi/joi", "zod/v4", "zod/v3"}
+var schemaLibs = []string{"celebrate.Joi", "zod", "joi", "@hapi/joi", "zod/v4", "zod/v3"}
 
 func isSchemaLib(name string) bool {
 	pkg := name
@@ -181,7 +181,15 @@ func (a *analysis) member(v value, name string, depth int) value {
 		return unknown()
 	}
 	switch v.kind {
+	case vFunc, vRouter:
+		if name == "default" { // "require(x).default"
+			return v
+		}
+		return value{kind: vUnknown, text: name}
 	case vLib:
+		if status, ok := statusByName(name); ok && strings.HasPrefix(v.text, "http-status") {
+			return value{kind: vNumber, text: strconv.Itoa(status)}
+		}
 		if v.text == "process.env" {
 			return value{setting: name}
 		}
@@ -192,7 +200,7 @@ func (a *analysis) member(v value, name string, depth int) value {
 		return a.property(v, name, depth)
 	case vInstance, vClass:
 		return a.classMember(v, name, depth)
-	case vSchema, vRouter, vFunc:
+	case vSchema:
 		return value{kind: vUnknown, text: name}
 	}
 	return value{setting: v.setting}
@@ -265,9 +273,6 @@ func (a *analysis) imported(f *file, spec, name string, depth int) value {
 	if target == nil {
 		if strings.HasPrefix(spec, ".") {
 			return unknown()
-		}
-		if s, ok := a.idx.Resolve(f.path, name); ok && a.file(s.File) != nil { // a tsconfig alias
-			return a.exported(a.file(s.File), s.Name, depth+1)
 		}
 		if name == "default" || name == "*" {
 			return lib(spec)

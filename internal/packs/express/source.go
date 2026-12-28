@@ -120,9 +120,14 @@ func declared(d node) map[string]node {
 // module finds the project file a specifier names.
 func (a *analysis) module(from *file, spec string) *file {
 	if spec != "." && spec != ".." && !strings.HasPrefix(spec, "./") && !strings.HasPrefix(spec, "../") {
-		return nil
+		return a.aliased(from, spec)
 	}
-	base := path.Join(path.Dir(from.path), spec)
+	return a.sourceFile(path.Join(path.Dir(from.path), spec))
+}
+
+// sourceFile finds the file of a path: itself, with an extension, or the index
+// of a folder.
+func (a *analysis) sourceFile(base string) *file {
 	stems := []string{base}
 	if ext := path.Ext(base); slices.Contains(extensions, ext) {
 		if f := a.file(base); f != nil {

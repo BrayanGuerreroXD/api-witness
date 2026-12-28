@@ -1,8 +1,13 @@
 package express
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 var asyncWrappers = []string{"express-async-handler", "express-async-wrap", "express-promise-router"}
+
+var optionalToken = regexp.MustCompile(`credentialsRequired\s*:\s*false`)
 
 // call reads what a call expression returns.
 func (a *analysis) call(f *file, n node, e env, depth int) value {
@@ -43,6 +48,8 @@ func (a *analysis) call(f *file, n node, e env, depth int) value {
 
 func (a *analysis) libCall(f *file, n node, name string, args []node, e env, depth int) value {
 	switch {
+	case strings.HasPrefix(name, "express-jwt") && optionalToken.MatchString(n.Text()):
+		return lib("optional-token()")
 	case name == "express" || name == "express.Router" || name == "express-promise-router":
 		return value{kind: vRouter, router: a.routerAt(f, n, name == "express")}
 	case isSchemaLib(name):
@@ -70,6 +77,14 @@ func (a *analysis) apply(f *file, fn value, args []node, e env, depth int) value
 	var functions []value
 	for i, p := range parameters(fn.node) {
 		id, _, _ := pattern(p)
+		if id.Kind() == "rest_pattern" {
+			if i >= len(args) {
+				for _, name := range id.NamedChildren() {
+					bound[name.Text()] = value{kind: vArray}
+				}
+			}
+			continue
+		}
 		if i >= len(args) || id.Kind() != "identifier" {
 			continue
 		}
