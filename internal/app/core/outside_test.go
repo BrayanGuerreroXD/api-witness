@@ -32,7 +32,7 @@ func TestNoAgentIsStartedForWhatALibraryDecides(t *testing.T) {
 		t.Fatalf("gaps: %+v %v", gaps, err)
 	}
 	gap := gaps.Items[0]
-	if !gap.Outside || !strings.Contains(gap.Message, "not in the repository") {
+	if !strings.Contains(gap.Message, "library") {
 		t.Errorf("gap: %+v", gap)
 	}
 	_, err = s.Investigate(ctx, app.InvestigateRequest{ProjectID: view.ID, GapID: gap.ID, Agent: "claude"}, nil)

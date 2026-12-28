@@ -52,11 +52,12 @@ func (a *analysis) raisedOutcome(operation string, x exception, t handlerTable) 
 	status, handled := x.status, false
 	h, found := a.lookup(t, x)
 	unreadable := func() {
-		a.addGap(knowledge.Gap{
-			Reason: knowledge.GapUnsupportedSyntax, Symbol: x.symbol, Outside: x.outside,
-			Message: "The status of this error is computed while running.",
-			Source:  a.ix.Ref(x.file, x.node, x.symbol),
-		}, x.file)
+		reason, message := knowledge.GapUnsupportedSyntax, "The status of this error is computed while running."
+		if x.outside { // no code of the repository can show it
+			reason = knowledge.GapExternalType
+			message = "The status of this error is the one a library gives it, and that code is not in the repository."
+		}
+		a.gap(reason, x.symbol, x.file, x.node, message)
 	}
 	switch {
 	case found && h.unreadable, found && h.passthrough && !x.http:

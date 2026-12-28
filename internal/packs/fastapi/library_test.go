@@ -3,6 +3,8 @@ package fastapi
 import (
 	"strings"
 	"testing"
+
+	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 )
 
 const libraryAuth = `from fastapi import APIRouter, HTTPException, Security
@@ -50,7 +52,7 @@ func TestAGapDecidedByALibrarySaysSo(t *testing.T) {
 	outside := map[string]bool{}
 	for _, g := range out.Gaps {
 		if strings.HasSuffix(g.Symbol, "__call__") {
-			outside[g.Symbol] = g.Outside
+			outside[g.Symbol] = g.Reason == knowledge.GapExternalType
 		}
 	}
 	if !outside["Header.__call__"] || outside["Own.__call__"] {
