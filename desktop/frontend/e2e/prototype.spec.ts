@@ -73,6 +73,12 @@ test("the main path works with the keyboard alone and at the smallest window", a
   await page.keyboard.press("Enter");
   await expect(page.locator(".cm-cited").first()).toContainText("NOT_FOUND");
 
+  // No column of a fact table may be squeezed to a few letters.
+  const widths = await page
+    .locator("main tbody tr > *")
+    .evaluateAll((cells) => cells.map((cell) => cell.clientWidth));
+  expect(Math.min(...widths)).toBeGreaterThanOrEqual(56);
+
   const overflow = await page.evaluate(() => document.body.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await page.screenshot({ path: `${folder}/10-api-1024.png` });

@@ -122,8 +122,7 @@ export const messages = {
   },
   facts: {
     fact: "Fact",
-    detail: "Detail",
-    label: "Label",
+    detailAndLabel: "Detail and label",
     required: "required",
     optional: "optional",
     kinds: factKinds,
