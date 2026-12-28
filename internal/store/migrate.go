@@ -136,7 +136,7 @@ func migrate(ctx context.Context, handle *sql.DB, path string, existing bool, mi
 		}
 	}
 
-	return withTx(ctx, handle, func(tx *sql.Tx) error {
+	err = withTx(ctx, handle, func(tx *sql.Tx) error {
 		// Another process may have migrated since the version was read.
 		current, err := schemaVersion(ctx, tx)
 		if err != nil {
@@ -147,12 +147,18 @@ func migrate(ctx context.Context, handle *sql.DB, path string, existing bool, mi
 		}
 		if backup != "" && current != version {
 			// The copy may already hold the newer schema.
-			if err := os.Remove(backup); err != nil {
+			if err := os.Remove(backup); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				return fmt.Errorf("remove stale backup: %w", err)
 			}
 		}
 		return apply(ctx, tx, current, migrations)
 	})
+	if err == nil && backup != "" {
+		// Only the latest copy is kept. One that cannot be deleted now is
+		// deleted after a later migration, and does not fail this one.
+		_ = removeBackups(path, 1)
+	}
+	return err
 }
 
 func apply(ctx context.Context, tx *sql.Tx, current int, migrations []migration) error {
