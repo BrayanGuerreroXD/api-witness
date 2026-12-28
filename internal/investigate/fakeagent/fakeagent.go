@@ -5,6 +5,7 @@ package fakeagent
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -23,7 +24,15 @@ const (
 	EnvSleep  = "FAKEAGENT_SLEEP"  // how long to wait before answering
 	EnvReplay = "FAKEAGENT_REPLAY" // file with the recorded answer
 	EnvCrash  = "FAKEAGENT_CRASH"  // exit status after the answer
+	EnvSubmit = "FAKEAGENT_SUBMIT" // trace file to submit through the configured MCP server
+	EnvRecord = "FAKEAGENT_RECORD" // file that receives the folder, arguments and input of the launch
 )
+
+// Version is what the program answers to --version.
+const Version = "2.1.353"
+
+// submitDelay lets the launcher read the output written before a submission.
+const submitDelay = 500 * time.Millisecond
 
 // childPrefix starts the line that gives the id of the child process.
 const childPrefix = "child "
@@ -39,6 +48,15 @@ func Run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 }
 
 func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writer) (int, error) {
+	if len(os.Args) == 2 && os.Args[1] == "--version" {
+		_, err := fmt.Fprintln(stdout, Version+" (fake agent)")
+		return 0, err
+	}
+	if path := getenv(EnvRecord); path != "" {
+		if err := record(path); err != nil {
+			return 0, err
+		}
+	}
 	if text := getenv(EnvStderr); text != "" {
 		if _, err := fmt.Fprintln(stderr, text); err != nil {
 			return 0, err
@@ -67,6 +85,12 @@ func run(ctx context.Context, getenv func(string) string, stdout, stderr io.Writ
 		}
 		if _, err := stdout.Write(answer); err != nil {
 			return 0, err
+		}
+	}
+	if path := getenv(EnvSubmit); path != "" {
+		time.Sleep(submitDelay)
+		if err := submit(ctx, os.Args[1:], path, stderr); err != nil {
+			return 0, fmt.Errorf("submit: %w", err)
 		}
 	}
 	if code := getenv(EnvCrash); code != "" {
@@ -106,4 +130,32 @@ func Build(t testing.TB) string {
 		t.Fatalf("build the fake agent: %v\n%s", err, out)
 	}
 	return path
+}
+
+// Launch is what EnvRecord writes about how the program was started.
+type Launch struct {
+	Dir     string   `json:"dir"`
+	Entries int      `json:"entries"` // files in Dir
+	Args    []string `json:"args"`
+	Input   string   `json:"input"`
+}
+
+func record(path string) error {
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	input, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		return err
+	}
+	data, err := json.Marshal(Launch{Dir: dir, Entries: len(entries), Args: os.Args[1:], Input: string(input)})
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o600)
 }
