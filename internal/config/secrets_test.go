@@ -12,7 +12,7 @@ func TestSecretsResolve(t *testing.T) {
 		t.Fatal(err)
 	}
 	secrets := Secrets{Keyring: keys, LookupEnv: func(name string) (string, bool) {
-		value, ok := map[string]string{"TOKEN": "fake-env-value", "EMPTY": ""}[name]
+		value, ok := map[string]string{"SET": "fake-env-value", "EMPTY": ""}[name]
 		return value, ok
 	}}
 	tests := []struct {
@@ -20,7 +20,7 @@ func TestSecretsResolve(t *testing.T) {
 		wantErr         error
 		fails           bool
 	}{
-		{reference: "env:TOKEN", want: "fake-env-value"},
+		{reference: "env:SET", want: "fake-env-value"},
 		{reference: "keyring:api/token", want: "fake-keyring-value"},
 		{reference: "env:EMPTY", wantErr: ErrSecretNotFound, fails: true},
 		{reference: "env:MISSING", wantErr: ErrSecretNotFound, fails: true},
