@@ -5,6 +5,9 @@ import (
 	"strings"
 )
 
+// injected is a service of the project that a container hands out.
+const injected = "container-service"
+
 var asyncWrappers = []string{"express-async-handler", "express-async-wrap", "express-promise-router"}
 
 var optionalToken = regexp.MustCompile(`credentialsRequired\s*:\s*false`)
@@ -50,6 +53,8 @@ func (a *analysis) libCall(f *file, n node, name string, args []node, e env, dep
 	switch {
 	case strings.HasPrefix(name, "express-jwt") && optionalToken.MatchString(n.Text()):
 		return lib("optional-token()")
+	case strings.HasSuffix(name, "Container.get") && len(args) == 1 && args[0].Kind() == "identifier":
+		return lib(injected)
 	case name == "express" || name == "express.Router" || name == "express-promise-router":
 		return value{kind: vRouter, router: a.routerAt(f, n, name == "express")}
 	case isSchemaLib(name):

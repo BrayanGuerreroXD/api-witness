@@ -23,6 +23,10 @@ type run struct {
 	thrown      []thrown
 	// preset is set when a middleware states the status of the response.
 	preset bool
+	// walked holds the errors each followed function raised, so that it is read
+	// once per operation.
+	walked   map[string][]thrown
+	followed int
 }
 
 // libraryStep reads a step that comes from a library or cannot be read.
@@ -83,7 +87,7 @@ func (r *run) auth(s step, name string) {
 
 // handle reads the chain of one operation and emits what it states.
 func (a *analysis) handle(op operation, at knowledge.SourceRef) {
-	r := &run{a: a, op: op}
+	r := &run{a: a, op: op, walked: map[string][]thrown{}}
 	if len(op.chain) == 0 {
 		a.unsupported(op.id, "No handler of this route could be read.", op.id, at)
 		return
@@ -131,6 +135,10 @@ func (r *run) respond(w *walker, s step, final bool) {
 			if !res.caught || res.status < 500 {
 				a.unsupported(w.symbol, "A status without a named condition is not recorded.", id, res.ref)
 			}
+			continue
+		}
+		if !final && res.status >= 300 && res.status < 400 {
+			a.unsupported(w.symbol, "A middleware may redirect before the handler runs.", id, res.ref)
 			continue
 		}
 		evidence := chain(res.ref)

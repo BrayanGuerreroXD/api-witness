@@ -132,7 +132,12 @@ func (a *analysis) register(r *router, reg registration, n, fn node) {
 		r.regs = append(r.regs, reg) // the same path on every turn
 		return
 	}
-	if len(items) == 0 || reg.cond || !taken(reg.path, items[0]) {
+	unreadable := slices.ContainsFunc(items, func(bound env) bool {
+		turn := reg
+		turn.env = bound
+		return !a.readable(turn)
+	})
+	if len(items) == 0 || reg.cond || unreadable {
 		a.gap(knowledge.GapDynamicRoute, fn.Text(), "Routes registered in a loop that cannot be unrolled, or only under a condition, are not listed.",
 			"", a.ref(reg.file, reg.at, fn.Text()))
 		for _, bound := range items {
@@ -161,9 +166,26 @@ func (a *analysis) orphan(f *file, n, fn node, method string, args []node) {
 	}
 }
 
+// chained is what a receiver was found to be.
+type chained struct {
+	router *router
+	path   node
+}
+
 // receiver returns the router a method is called on, and the path when the
 // chain goes through route(path).
 func (a *analysis) receiver(files []*file, f *file, n node) (*router, node) {
+	at := spotOf(f, n)
+	if found, ok := a.chains[at]; ok {
+		return found.router, found.path
+	}
+	a.chains[at] = chained{} // guards cycles
+	r, path := a.receiverOf(files, f, n)
+	a.chains[at] = chained{r, path}
+	return r, path
+}
+
+func (a *analysis) receiverOf(files []*file, f *file, n node) (*router, node) {
 	if n.Kind() == "call_expression" {
 		if fn := n.Field("function"); fn.Kind() == "member_expression" {
 			property := fn.Field("property").Text()
