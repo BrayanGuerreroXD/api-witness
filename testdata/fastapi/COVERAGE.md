@@ -31,6 +31,14 @@ Also in edge-cases: a file with a syntax error (`app/support/legacy.py`,
 users-api pins the version in `pyproject.toml`, orders-api in
 `requirements.txt`.
 
+## Replaced exception handlers
+
+custom-errors `app/main.py` replaces the 422 with a readable status (`derived`,
+cited at the body parameter) and registers a handler through the constructor.
+Its mounted application `app/legacy.py` replaces it with a computed status
+(`unsupported_syntax` gap, symbol `RequestValidationError`, no outcome) and keeps
+the status of `HTTPException`.
+
 ## Conventions of `expected.json`
 
 The conventions of the Spring fixtures apply. These are the Python readings.
