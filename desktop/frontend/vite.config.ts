@@ -1,9 +1,21 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 import { contentPolicy } from "./contentPolicy.ts";
 
+// The bindings lie under the path of the Go module. tsconfig.json names it
+// once; the bundler reads it from there.
+const { compilerOptions } = JSON.parse(
+  readFileSync(new URL("./tsconfig.json", import.meta.url), "utf8"),
+) as { compilerOptions: { paths: { "@backend/*": [string] } } };
+const backend = compilerOptions.paths["@backend/*"][0].replace("*", "");
+
 export default defineConfig({
+  resolve: {
+    alias: { "@backend/": fileURLToPath(new URL(backend, import.meta.url)) },
+  },
   plugins: [react(), tailwindcss(), contentPolicy()],
   server: {
     host: "127.0.0.1",

@@ -1,5 +1,5 @@
 /* What the interface asks about OpenAPI contracts. */
-import type * as app from "../../bindings/github.com/brayanguerrero/apiwitness/internal/app/models";
+import type * as app from "@backend/internal/app/models";
 import type { Wire } from "./types";
 
 export type ContractReport = Wire<app.ContractReport>;
