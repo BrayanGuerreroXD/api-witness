@@ -2,6 +2,7 @@ package spring
 
 import (
 	"context"
+	"regexp"
 	"slices"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
@@ -17,6 +18,7 @@ type analysis struct {
 	rules []packs.Rule
 
 	classes  map[string]*class // by qualified name
+	declared []*class          // every declaration, shared names included
 	ordered  []*class          // in file and source order
 	modules  []*module
 	handlers []*handler
@@ -25,6 +27,16 @@ type analysis struct {
 	// bodyAdvice changes the status of responses after the handler.
 	bodyAdvice *class
 	packages   map[string]bool // of the project sources
+
+	// The program being read; see scopes.
+	scope       scope
+	scopeNumber int
+	programs    []*module
+	claimed     map[string]int // operation to the scope that lists it
+	conflicts   []*conflict
+	names       typeNames
+	namespaces  map[string]bool // interfaces of mapper files
+	scanned     []*regexp.Regexp
 
 	facts   []knowledge.Fact
 	seen    map[string]bool // call ids and schema names already emitted
@@ -43,7 +55,15 @@ func newAnalysis(ctx context.Context, idx *reader.Index, rules []packs.Rule) *an
 		ctx: ctx, idx: idx, rules: rules,
 		classes: map[string]*class{}, seen: map[string]bool{},
 		gaps: map[gapKey]*knowledge.Gap{}, packages: map[string]bool{},
+		claimed: map[string]int{}, namespaces: map[string]bool{},
 	}
+}
+
+// enter forgets what was read of the previous program.
+func (a *analysis) enter(number int, s scope) {
+	a.scope, a.scopeNumber = s, number
+	a.classes, a.packages = map[string]*class{}, map[string]bool{}
+	a.ordered, a.handlers, a.validated, a.bodyAdvice = nil, nil, nil, nil
 }
 
 // ref cites a node of a file.

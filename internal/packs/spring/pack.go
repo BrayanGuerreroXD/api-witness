@@ -34,20 +34,31 @@ func (Pack) Extract(ctx context.Context, idx *reader.Index, _ []knowledge.Framew
 		return knowledge.Extraction{}, err
 	}
 	a := newAnalysis(ctx, idx, rules)
-	a.loadClasses()
 	a.loadModules()
 	a.loadProperties()
-	a.loadHandlers()
-	for _, c := range a.ordered {
-		if err := ctx.Err(); err != nil {
-			return knowledge.Extraction{}, fmt.Errorf("extract spring facts: %w", err)
+	a.loadNamespaces()
+	scopes := a.scopes(a.loadNames())
+	for _, sc := range scopes {
+		a.programs = append(a.programs, sc.app)
+	}
+	for i, sc := range scopes {
+		a.enter(i, sc)
+		a.loadClasses()
+		a.loadMapperScans()
+		a.loadHandlers()
+		before := len(a.facts)
+		for _, c := range a.ordered {
+			if err := ctx.Err(); err != nil {
+				return knowledge.Extraction{}, fmt.Errorf("extract spring facts: %w", err)
+			}
+			a.controller(c)
+			a.routes(c)
+			a.securityConfig(c)
 		}
-		a.controller(c)
-		a.routes(c)
-		a.securityConfig(c)
+		a.validationGaps()
+		a.silentControllers(before)
 	}
 	a.security()
-	a.validationGaps()
-	a.silentControllers()
+	a.conflictGaps()
 	return knowledge.Extraction{Facts: a.facts, Gaps: a.gapList()}, nil
 }
