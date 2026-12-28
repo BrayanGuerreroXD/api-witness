@@ -50,6 +50,6 @@ func (s *Server) addProjectTools() {
 		func(ctx context.Context, _ *mcp.CallToolRequest, in operationInput) (app.OperationView, string, error) {
 			view, err := s.service.GetOperation(ctx, app.OperationRequest{ProjectID: s.project, Operation: in.Operation})
 			return view, fmt.Sprintf("%s: %d facts, %d gaps, %d stale facts.",
-				view.ID, view.Facts, len(view.Gaps), view.StaleFacts), err
+				view.ID, view.Facts, len(view.GapDetails), view.StaleFacts), err
 		})
 }
