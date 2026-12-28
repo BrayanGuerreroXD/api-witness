@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -39,7 +40,7 @@ func (s *session) agentsCommand() *cobra.Command {
 				agents = []app.AgentStatus{}
 			}
 			return s.result(agentList{agents}, func(w io.Writer) {
-				rows := [][]string{{"NAME", "INSTALLED", "VERSION", "LAUNCH", "NOTES"}}
+				rows := [][]string{{"NAME", "INSTALLED", "VERSION", "LAUNCH", "BILLING", "NOTES"}}
 				for _, a := range agents {
 					launch := "yes"
 					switch {
@@ -47,11 +48,14 @@ func (s *session) agentsCommand() *cobra.Command {
 						launch = "no"
 					case a.MCPOnly:
 						launch = "MCP only"
+					case a.Blocked != "":
+						launch = "no"
 					case !a.Tested:
 						launch = "yes, version not tested"
 					}
 					installed := map[bool]string{true: "yes", false: "no"}[a.Installed]
-					rows = append(rows, []string{a.Name, installed, a.Version, launch, a.Message})
+					notes := strings.TrimPrefix(a.Message+"; "+a.Blocked, "; ")
+					rows = append(rows, []string{a.Name, installed, a.Version, launch, a.Billing, strings.TrimSuffix(notes, "; ")})
 				}
 				table(w, rows)
 			})
@@ -66,7 +70,8 @@ func (s *session) investigateCommand() *cobra.Command {
 		Short: "Have a coding agent follow a gap and check what it finds",
 		Long: "Start an installed coding agent on one gap of apiwitness gaps. It gets only the\n" +
 			"ApiWitness read tools and submit_trace. The first time, you are asked to accept that\n" +
-			"code excerpts go to its provider. Press Ctrl+C to stop it.",
+			"code excerpts go to its provider. Press Ctrl+C to stop it.\n\n" +
+			"An agent is started only on a subscription, unless the setting agents.billing is any.",
 		Example: "  apiwitness investigate gap-280ae9ae --agent claude",
 		Args:    cobra.ExactArgs(1),
 		RunE: s.body(func(ctx context.Context, args []string) error {
@@ -114,7 +119,8 @@ func (s *session) investigateCommand() *cobra.Command {
 // terminal the service refuses the investigation.
 func (s *session) consent(ctx context.Context, service app.Service, request app.ConsentRequest) error {
 	view, err := service.GetConsent(ctx, request)
-	if err != nil || view.Accepted || !s.opts.Interactive {
+	// What may not be launched is not asked about; the service says why.
+	if err != nil || view.Accepted || view.Blocked != "" || !s.opts.Interactive {
 		return err
 	}
 	fmt.Fprintln(s.opts.Err, clean(view.Notice))

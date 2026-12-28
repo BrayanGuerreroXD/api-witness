@@ -10,7 +10,8 @@
       "additionalProperties": false,
       "properties": {
         "name": {"type": "string"}, "installed": {"type": "boolean"}, "version": {"type": "string"},
-        "tested": {"type": "boolean"}, "message": {"type": "string"}, "mcp_only": {"type": "boolean"}
+        "tested": {"type": "boolean"}, "message": {"type": "string"}, "mcp_only": {"type": "boolean"},
+        "billing": {"type": "string"}, "blocked": {"type": "string"}
       }
     }}
   }
