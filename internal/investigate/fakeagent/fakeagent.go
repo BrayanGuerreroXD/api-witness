@@ -10,8 +10,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -153,22 +151,16 @@ func Main(m *testing.M) int {
 	return m.Run()
 }
 
-// Build compiles the program into a folder of the test and returns its path.
+// Build returns the path of the program. The package of the test must call Main.
 func Build(t testing.TB) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "fakeagent")
-	if runtime.GOOS == "windows" {
-		path += ".exe"
+	// Without Main the program would run the tests again.
+	if os.Getenv(envProgram) == "" {
+		t.Fatal("call fakeagent.Main from TestMain")
 	}
-	build := exec.CommandContext(t.Context(), "go", "build", "-o", path,
-		"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent/cmd")
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build the fake agent: %v\n%s", err, out)
-	}
-	// The first start of a new program can be held back for long by the system,
-	// which would count against the limits a test sets.
-	if out, err := exec.CommandContext(t.Context(), path, "--version").CombinedOutput(); err != nil {
-		t.Fatalf("start the fake agent: %v\n%s", err, out)
+	path, err := os.Executable()
+	if err != nil {
+		t.Fatalf("find the fake agent: %v", err)
 	}
 	return path
 }
