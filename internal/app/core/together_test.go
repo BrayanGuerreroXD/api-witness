@@ -1,7 +1,9 @@
 package core
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -206,5 +208,20 @@ export class AppModule {}
 		if f.Name != "nestjs" {
 			t.Errorf("%s claims a NestJS project", f.Name)
 		}
+	}
+}
+
+func TestAC_RD_4_AMixedRepositoryGivesTheSameResultTwice(t *testing.T) {
+	dir := sideBySide(t, "spring/users-mvc", "fastapi/users-api", "nestjs/users-api", "express/users-api")
+	first, err := json.Marshal(analyseDir(t, dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := json.Marshal(analyseDir(t, dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(first, second) {
+		t.Error("two analyses differ")
 	}
 }
