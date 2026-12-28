@@ -41,6 +41,45 @@ func (s *Service) AgentConfig(ctx context.Context, req app.AgentConfigRequest) (
 		return none, err
 	}
 	args := []string{"mcp", "--project", p.id}
+	view, err := agentConfig(p, req, command, args)
+	if err != nil || view.Path == "" {
+		return view, err
+	}
+	view.Stored = storedCommand(view.Path)
+	// A bare name is looked up on PATH by the agent; only a full path can be gone.
+	if filepath.IsAbs(view.Stored) {
+		_, statErr := os.Stat(view.Stored)
+		view.StoredMissing = errors.Is(statErr, fs.ErrNotExist)
+	}
+	return view, nil
+}
+
+// storedCommand returns the program a project file starts for this server, or
+// "" when there is none or the file cannot be read.
+func storedCommand(path string) string {
+	document, err := readProjectFile(path)
+	if err != nil {
+		return ""
+	}
+	for _, section := range []string{"mcpServers", "mcp"} {
+		servers, _ := document[section].(map[string]any)
+		entry, _ := servers[serverName].(map[string]any)
+		switch command := entry["command"].(type) {
+		case string:
+			return command
+		case []any:
+			if len(command) > 0 {
+				first, _ := command[0].(string)
+				return first
+			}
+		}
+	}
+	return ""
+}
+
+func agentConfig(p registered, req app.AgentConfigRequest, command string, args []string,
+) (app.AgentConfigView, error) {
+	var none app.AgentConfigView
 	switch req.Agent {
 	case "claude":
 		entry := map[string]any{"type": "stdio", "command": command, "args": args}
