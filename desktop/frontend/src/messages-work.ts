@@ -13,6 +13,9 @@ export const workMessages = {
   guard: {
     title: "Unsaved changes",
     text: "The changes to this scenario are not saved. Leaving loses them.",
+    investigating: "An investigation is running. Closing stops the agent.",
+    stopAndClose: "Stop the agent and close",
+    keepRunning: "Keep running",
     discard: "Discard changes",
     stay: "Keep editing",
   },
@@ -151,7 +154,6 @@ export const workMessages = {
     deleteHistory: "Delete history",
     deleteHistoryConfirm: "Every stored run of this project is deleted. This cannot be undone.",
     agents: "Agents",
-    agentsLater: "Agent status is available in a later version.",
     installed: "Installed",
     notInstalled: "Not installed",
     editor: "Editor command",
