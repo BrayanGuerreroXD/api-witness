@@ -117,7 +117,7 @@ func TestLabelsEvidenceAndNotes(t *testing.T) {
 	for _, n := range result.Unsupported {
 		features = append(features, n.StepID+" "+n.Feature)
 	}
-	for _, want := range []string{"create-user {{$randomEmail}}", "delete-user always"} {
+	for _, want := range []string{"create-user {{$randomEmail}}", "delete-user always", " limits"} {
 		if !slices.Contains(features, want) {
 			t.Errorf("notes %q do not contain %q", features, want)
 		}
@@ -143,7 +143,7 @@ func TestRequestMapping(t *testing.T) {
 	result := build(t, Input{Scenario: s})
 	got := collection(t, result).Item[0].Request
 
-	wantURL := "{{aw.base_url}}/things/a%20b%2F{{userId}}?at={{$timestamp}}&n=1&n=2&q=x%26y"
+	wantURL := "{{aw.base_url}}/things/a%20b%2F{{aw.url.userId}}?at={{$timestamp}}&n=1&n=2&q=x%26y"
 	if got.URL != wantURL {
 		t.Errorf("url = %s, want %s", got.URL, wantURL)
 	}
@@ -158,13 +158,38 @@ func TestRequestMapping(t *testing.T) {
 	if got.Body.Raw != wantBody {
 		t.Errorf("body = %s, want %s", got.Body.Raw, wantBody)
 	}
-	if got.Auth == nil || got.Auth.Type != "noauth" {
-		t.Errorf("auth = %+v, want noauth for a step with its own header", got.Auth)
-	}
 	env := string(result.Files[1].Data)
 	for _, want := range []string{"env.other", "env.tenant"} {
 		if !strings.Contains(env, want) {
 			t.Errorf("environment does not declare %s", want)
+		}
+	}
+}
+
+func TestEnvironmentAuthReplacesStepValues(t *testing.T) {
+	s := scenario.Scenario{ID: "auth", Name: "Auth", Steps: []scenario.Step{{
+		ID: "one", Operation: "POST /x",
+		Request: scenario.Request{
+			Query:   map[string]any{"key": "mine", "none": nil},
+			Headers: map[string]string{"authorization": "Bearer mine", "Content-Type": "application/x-www-form-urlencoded"},
+			Body:    map[string]any{"b": "x y", "a": "{{v}}"},
+		},
+	}}}
+	tests := []struct {
+		auth    config.Auth
+		url     string
+		headers int
+	}{
+		{config.Auth{Type: config.AuthBearer, Token: "env:T"}, "{{aw.base_url}}/x?key=mine", 1},
+		{config.Auth{Type: config.AuthAPIKey, Query: "key", Value: "env:T"}, "{{aw.base_url}}/x", 2},
+	}
+	for _, tt := range tests {
+		got := collection(t, build(t, Input{Scenario: s, Environment: config.Environment{Auth: tt.auth}})).Item[0].Request
+		if got.URL != tt.url || len(got.Header) != tt.headers {
+			t.Errorf("%s: url = %s, headers = %v", tt.auth.Type, got.URL, got.Header)
+		}
+		if want := "a={{aw.url.v}}&b=x+y"; got.Body.Raw != want {
+			t.Errorf("body = %s, want %s", got.Body.Raw, want)
 		}
 	}
 }

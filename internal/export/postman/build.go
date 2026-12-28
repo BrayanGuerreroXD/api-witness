@@ -51,6 +51,9 @@ func Build(in Input) (Result, error) {
 		collection.Item = append(collection.Item, item)
 	}
 
+	b.note("", "limits", "the collection carries no time or size limit: a run stops a request after 30 seconds "+
+		"(Newman: --timeout-request 30000) and cuts a response at 5 MB")
+
 	envName := in.EnvironmentName
 	if envName == "" {
 		envName = "local"
@@ -70,6 +73,7 @@ func Build(in Input) (Result, error) {
 		}
 		result.Files = append(result.Files, File{Name: f.name, Data: data})
 	}
+
 	result.Unsupported = b.notes
 	return result, nil
 }
