@@ -20,7 +20,7 @@ interface Props<T> {
  */
 export function WindowedList<T>(props: Props<T>) {
   const { items, keyOf, current, onSelect } = props;
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [top, setTop] = useState(0);
   const [height, setHeight] = useState(600);
   /** Set by a key, so that the focus follows the selection. */
@@ -75,40 +75,38 @@ export function WindowedList<T>(props: Props<T>) {
   };
 
   return (
-    <ul
+    // biome-ignore lint/a11y/noStaticElementInteractions: the keys move between the buttons.
+    <div
       ref={list}
-      aria-label={props.label}
       onKeyDown={move}
       onScroll={(event) => setTop(event.currentTarget.scrollTop)}
       className="min-h-0 flex-1 overflow-auto"
     >
-      <li role="presentation" className="relative" style={{ height: items.length * row }}>
-        <ul>
-          {indexes.map((index) => {
-            const item = items[index] as T;
-            const key = keyOf(item);
-            return (
-              <li
-                key={key}
-                aria-setsize={items.length}
-                aria-posinset={index + 1}
-                className="absolute w-full"
-                style={{ top: index * row, height: row }}
+      <ul aria-label={props.label} className="relative" style={{ height: items.length * row }}>
+        {indexes.map((index) => {
+          const item = items[index] as T;
+          const key = keyOf(item);
+          return (
+            <li
+              key={key}
+              aria-setsize={items.length}
+              aria-posinset={index + 1}
+              className="absolute w-full"
+              style={{ top: index * row, height: row }}
+            >
+              <button
+                type="button"
+                aria-current={key === current || undefined}
+                tabIndex={index === tabbed ? 0 : -1}
+                onClick={() => onSelect(key)}
+                className="flex h-full w-full flex-col items-start justify-center overflow-hidden border-line border-b px-3 text-left hover:bg-hover aria-[current]:bg-selected"
               >
-                <button
-                  type="button"
-                  aria-current={key === current || undefined}
-                  tabIndex={index === tabbed ? 0 : -1}
-                  onClick={() => onSelect(key)}
-                  className="flex h-full w-full flex-col items-start justify-center overflow-hidden border-line border-b px-3 text-left hover:bg-hover aria-[current]:bg-selected"
-                >
-                  {props.children(item)}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </li>
-    </ul>
+                {props.children(item)}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

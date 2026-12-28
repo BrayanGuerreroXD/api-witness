@@ -244,7 +244,7 @@ export function ScenarioPane(props: PaneProps) {
                 aria-label={messages.code.yaml}
                 value={editor.text ?? base.yaml}
                 onChange={(event) => editor.setText(event.target.value)}
-                className="min-h-0 flex-1 resize-none"
+                className="min-h-64 flex-1 resize-none"
               />
               {report.issues?.map((issue) => (
                 <p key={`${issue.line}-${issue.message}`} className="text-sm text-warning">
