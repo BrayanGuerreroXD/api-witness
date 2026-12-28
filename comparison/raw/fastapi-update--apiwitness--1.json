@@ -1,0 +1,598 @@
+{
+ "endpoint": "fastapi-update",
+ "arm": "apiwitness",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "b1b172e0e434a401f13e65dc0db3928a71c27e2a6172ed8f2ae8ad5f51641312",
+ "task_sha256": "c008b96b6967271678226b5e198c132116558d4d42bf3dfb088deb474f15e725",
+ "status": "ok",
+ "estimated_usage_usd": 0.16021629999999998,
+ "seconds": 30.8852616,
+ "turns": 19,
+ "tool_calls": {
+  "Grep": 1,
+  "mcp__apiwitness__get_operation": 1,
+  "mcp__apiwitness__get_source": 14,
+  "mcp__apiwitness__search_symbols": 2
+ },
+ "answer": "{\"request_fields\": [\n{\"in\": \"body\", \"name\": \"article\", \"type\": \"object\", \"rules\": [\"required\"]},\n{\"in\": \"body\", \"name\": \"article.title\", \"type\": \"string\", \"rules\": [\"unique\"]},\n{\"in\": \"body\", \"name\": \"article.description\", \"type\": \"string\", \"rules\": []},\n{\"in\": \"body\", \"name\": \"article.body\", \"type\": \"string\", \"rules\": []}\n],\n\"tests\": [\n{\"name\": \"author updates title, description and body; slug is rebuilt from the new title\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\", \"article.tagList\", \"article.author.username\", \"article.author.bio\", \"article.author.image\", \"article.author.following\", \"article.favorited\", \"article.favoritesCount\", \"article.createdAt\", \"article.updatedAt\", \"article.id\"]},\n{\"name\": \"updating only description or body keeps the slug, title and other fields\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"empty article object leaves the article unchanged\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"empty strings or nulls are ignored and the old values are kept\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"request without the article wrapper is rejected\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]},\n{\"name\": \"title sent as an object is rejected\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]},\n{\"name\": \"new title gives the slug of another article (unhandled database unique violation)\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []},\n{\"name\": \"existing article without an Authorization header\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"Authorization header with a wrong prefix or no space\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"token that cannot be decoded or has a malformed payload\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"valid token for a user that does not exist\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"authenticated user who is not the author\", \"condition\": \"forbidden\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"slug does not exist, authenticated user\", \"condition\": \"not_found\", \"status\": 404, \"response_fields\": [\"errors\"]},\n{\"name\": \"slug does not exist and no Authorization header: 404 comes before the authentication check\", \"condition\": \"not_found\", \"status\": 404, \"response_fields\": [\"errors\"]}\n]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [
+    {
+     "name": "apiwitness",
+     "status": "connected"
+    }
+   ],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read",
+    "mcp__apiwitness__get_operation",
+    "mcp__apiwitness__get_project",
+    "mcp__apiwitness__get_scenario",
+    "mcp__apiwitness__get_source",
+    "mcp__apiwitness__list_gaps",
+    "mcp__apiwitness__list_operations",
+    "mcp__apiwitness__list_scenarios",
+    "mcp__apiwitness__search_symbols",
+    "mcp__apiwitness__validate_scenario"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_operation",
+      "id": "toolu_016jFmPg3knLxBGsKPbwuYqt",
+      "input": {
+       "operation": "PUT /api/articles/{slug}"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_016jFmPg3knLxBGsKPbwuYqt",
+      "content": "[28731 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Vid3MNHVzXdTaCfBFB3g3D",
+      "input": {
+       "path": "app/api/routes/articles/articles_resource.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Vid3MNHVzXdTaCfBFB3g3D",
+      "content": "[4749 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_013DrL9efKg2U1A1W9bm2aSJ",
+      "input": {
+       "path": "app/api/dependencies/articles.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_013DrL9efKg2U1A1W9bm2aSJ",
+      "content": "[2266 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_019Q3YxcjqcpHwra1Jvww11X",
+      "input": {
+       "path": "app/api/dependencies/authentication.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_019Q3YxcjqcpHwra1Jvww11X",
+      "content": "[3883 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01EBdRgY2V5UwohDA8BdV7SL",
+      "input": {
+       "path": "app/models/schemas/articles.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_0171tkNBSvEDU1tiWkhrG89p",
+      "input": {
+       "query": "update_article"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01EBdRgY2V5UwohDA8BdV7SL",
+      "content": "[1251 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0171tkNBSvEDU1tiWkhrG89p",
+      "content": "[719 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_013awYZvWJcGcaSpT4zwEPn7",
+      "input": {
+       "query": "slug"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_013awYZvWJcGcaSpT4zwEPn7",
+      "content": "[2697 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01DUy1D4hJY9ZBKMxWfWRHwf",
+      "input": {
+       "path": "app/db/repositories/articles.py",
+       "start_line": 60,
+       "end_line": 95
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01DUy1D4hJY9ZBKMxWfWRHwf",
+      "content": "[1560 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_017oVcmdboSTB4aZk2xe9rcy",
+      "input": {
+       "path": "app/services/articles.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_017oVcmdboSTB4aZk2xe9rcy",
+      "content": "[827 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01S2Ebzbh7j8AGy1Pj61m5vx",
+      "input": {
+       "path": "app/models/schemas/rwschema.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01S2Ebzbh7j8AGy1Pj61m5vx",
+      "content": "[281 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01FRnYuCHVtEieBf3kwc2iBA",
+      "input": {
+       "path": "app/db/repositories/articles.py",
+       "start_line": 230,
+       "end_line": 300
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01FRnYuCHVtEieBf3kwc2iBA",
+      "content": "[2624 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_0168gTE2fTybXV6159d6mDxy",
+      "input": {
+       "path": "app/services/jwt.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0168gTE2fTybXV6159d6mDxy",
+      "content": "[1575 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01QEVbv1pxnAxw7RMdG14rZR",
+      "input": {
+       "path": "app/models/common.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01QEVbv1pxnAxw7RMdG14rZR",
+      "content": "[707 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_013Ltwf4o3ybLJhtZQcV9p7k",
+      "input": {
+       "path": "app/models/domain/rwmodel.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_013Ltwf4o3ybLJhtZQcV9p7k",
+      "content": "[838 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01EsHvSankHFVCsGYZKcAuSF",
+      "input": {
+       "path": "app/db/queries/sql/articles.sql"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01EsHvSankHFVCsGYZKcAuSF",
+      "content": "[3270 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01JJ2ZSfzCV2w4sDMbzHxtif",
+      "input": {
+       "path": "app/main.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01JJ2ZSfzCV2w4sDMbzHxtif",
+      "content": "[1582 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01AiRmC7wNsNb3qxzBpYxWNv",
+      "input": {
+       "path": "app/api/errors/http_error.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01AiRmC7wNsNb3qxzBpYxWNv",
+      "content": "[433 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01GpkPbcsJnSRGYu81J8yDH1",
+      "input": {
+       "pattern": "slug|def create_articles_table",
+       "path": "app/db/migrations",
+       "output_mode": "content",
+       "-A": 2
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01GpkPbcsJnSRGYu81J8yDH1",
+      "content": "[662 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\": [\n{\"in\": \"body\", \"name\": \"article\", \"type\": \"object\", \"rules\": [\"required\"]},\n{\"in\": \"body\", \"name\": \"article.title\", \"type\": \"string\", \"rules\": [\"unique\"]},\n{\"in\": \"body\", \"name\": \"article.description\", \"type\": \"string\", \"rules\": []},\n{\"in\": \"body\", \"name\": \"article.body\", \"type\": \"string\", \"rules\": []}\n],\n\"tests\": [\n{\"name\": \"author updates title, description and body; slug is rebuilt from the new title\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\", \"article.tagList\", \"article.author.username\", \"article.author.bio\", \"article.author.image\", \"article.author.following\", \"article.favorited\", \"article.favoritesCount\", \"article.createdAt\", \"article.updatedAt\", \"article.id\"]},\n{\"name\": \"updating only description or body keeps the slug, title and other fields\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"empty article object leaves the article unchanged\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"empty strings or nulls are ignored and the old values are kept\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"request without the article wrapper is rejected\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]},\n{\"name\": \"title sent as an object is rejected\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]},\n{\"name\": \"new title gives the slug of another article (unhandled database unique violation)\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []},\n{\"name\": \"existing article without an Authorization header\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"Authorization header with a wrong prefix or no space\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"token that cannot be decoded or has a malformed payload\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"valid token for a user that does not exist\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"authenticated user who is not the author\", \"condition\": \"forbidden\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"slug does not exist, authenticated user\", \"condition\": \"not_found\", \"status\": 404, \"response_fields\": [\"errors\"]},\n{\"name\": \"slug does not exist and no Authorization header: 404 comes before the authentication check\", \"condition\": \"not_found\", \"status\": 404, \"response_fields\": [\"errors\"]}\n]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 19,
+   "result": "{\"request_fields\": [\n{\"in\": \"body\", \"name\": \"article\", \"type\": \"object\", \"rules\": [\"required\"]},\n{\"in\": \"body\", \"name\": \"article.title\", \"type\": \"string\", \"rules\": [\"unique\"]},\n{\"in\": \"body\", \"name\": \"article.description\", \"type\": \"string\", \"rules\": []},\n{\"in\": \"body\", \"name\": \"article.body\", \"type\": \"string\", \"rules\": []}\n],\n\"tests\": [\n{\"name\": \"author updates title, description and body; slug is rebuilt from the new title\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\", \"article.tagList\", \"article.author.username\", \"article.author.bio\", \"article.author.image\", \"article.author.following\", \"article.favorited\", \"article.favoritesCount\", \"article.createdAt\", \"article.updatedAt\", \"article.id\"]},\n{\"name\": \"updating only description or body keeps the slug, title and other fields\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"empty article object leaves the article unchanged\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"empty strings or nulls are ignored and the old values are kept\", \"condition\": \"success\", \"status\": 200, \"response_fields\": [\"article.slug\", \"article.title\", \"article.description\", \"article.body\"]},\n{\"name\": \"request without the article wrapper is rejected\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]},\n{\"name\": \"title sent as an object is rejected\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]},\n{\"name\": \"new title gives the slug of another article (unhandled database unique violation)\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []},\n{\"name\": \"existing article without an Authorization header\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"Authorization header with a wrong prefix or no space\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"token that cannot be decoded or has a malformed payload\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"valid token for a user that does not exist\", \"condition\": \"unauthenticated\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"authenticated user who is not the author\", \"condition\": \"forbidden\", \"status\": 403, \"response_fields\": [\"errors\"]},\n{\"name\": \"slug does not exist, authenticated user\", \"condition\": \"not_found\", \"status\": 404, \"response_fields\": [\"errors\"]},\n{\"name\": \"slug does not exist and no Authorization header: 404 comes before the authentication check\", \"condition\": \"not_found\", \"status\": 404, \"response_fields\": [\"errors\"]}\n]}",
+   "subtype": "success",
+   "total_cost_usd": 0.16021629999999998,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 27572,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 27572,
+    "cache_read_input_tokens": 86383,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 1456,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 1456,
+      "cache_read_input_tokens": 31493,
+      "input_tokens": 2,
+      "output_tokens": 2101,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4127,
+    "output_tokens_details": {
+     "thinking_tokens": 1813
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

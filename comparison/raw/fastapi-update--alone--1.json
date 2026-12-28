@@ -1,0 +1,486 @@
+{
+ "endpoint": "fastapi-update",
+ "arm": "alone",
+ "rep": 1,
+ "ran_first_of_pair": false,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "b1b172e0e434a401f13e65dc0db3928a71c27e2a6172ed8f2ae8ad5f51641312",
+ "task_sha256": "c008b96b6967271678226b5e198c132116558d4d42bf3dfb088deb474f15e725",
+ "status": "ok",
+ "estimated_usage_usd": 0.1075569,
+ "seconds": 30.4177891,
+ "turns": 15,
+ "tool_calls": {
+  "Grep": 7,
+  "Read": 7
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title; slug is regenerated from the new title\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.createdAt\",\"article.updatedAt\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\",\"article.favorited\",\"article.favoritesCount\"]},{\"name\":\"Author updates only description; slug, title and body stay unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Author updates only body; slug, title and description stay unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Empty article object leaves content unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"Empty strings or nulls for title, description and body are ignored and old values kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"Title that slugifies to an empty string (e.g. '!!!') changes the title but keeps the old slug\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"New title produces the slug of another article; the database unique constraint is not handled\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[]},{\"name\":\"Missing article wrapper\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"article is not an object\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"title, description or body is an object or array\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"No Authorization header on an existing article\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Authorization header without exactly a prefix and a token separated by one space\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Wrong token prefix\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Malformed, wrongly signed or expired token\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Valid token for a user that does not exist\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Authenticated user is not the author\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Article slug does not exist, authenticated user\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[\"errors\"]},{\"name\":\"Article slug does not exist and no Authorization header: 404 is returned before authentication is required\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[\"errors\"]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01Uh1EysrVTxMpYdYP8bha1C",
+      "input": {
+       "pattern": "slug|ArticleInUpdate|ArticleForResponse",
+       "path": "<repo>\\app"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Uh1EysrVTxMpYdYP8bha1C",
+      "content": "[608 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01KrdmvU4MNDhGq58E9hE9Sr",
+      "input": {
+       "file_path": "<repo>\\app\\api\\routes\\articles\\articles_resource.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01KrdmvU4MNDhGq58E9hE9Sr",
+      "content": "[4924 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01LtEzPsw9ckVUoThxBGJcaV",
+      "input": {
+       "file_path": "<repo>\\app\\models\\schemas\\articles.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01LtEzPsw9ckVUoThxBGJcaV",
+      "content": "[1229 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01VGssXUCVd469qktEibmRyo",
+      "input": {
+       "file_path": "<repo>\\app\\api\\dependencies\\articles.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01VGssXUCVd469qktEibmRyo",
+      "content": "[2298 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01VnxLv9tTy7hAgMERptYAAR",
+      "input": {
+       "file_path": "<repo>\\app\\services\\articles.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01VnxLv9tTy7hAgMERptYAAR",
+      "content": "[759 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_016KceqDBmHhFEzYnS51AR6R",
+      "input": {
+       "file_path": "<repo>\\app\\db\\repositories\\articles.py",
+       "limit": 130
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_016KceqDBmHhFEzYnS51AR6R",
+      "content": "[4833 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01A8Z5coh3ygZ4q7hg2keadC",
+      "input": {
+       "pattern": ".",
+       "path": "<repo>\\app",
+       "glob": "{authentication,errors,http_error,validation_error,main,rwschema,common,jwt,strings,profiles}.py",
+       "output_mode": "content",
+       "head_limit": 450
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01A8Z5coh3ygZ4q7hg2keadC",
+      "content": "[2440 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_01Szri7PBApTKeHzrstGM95d",
+      "input": {
+       "file_path": "<repo>\\app\\api\\dependencies\\authentication.py",
+       "offset": 20
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Szri7PBApTKeHzrstGM95d",
+      "content": "[3329 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Read",
+      "id": "toolu_012f2nBkUEh5HistVX1gQUAC",
+      "input": {
+       "file_path": "<repo>\\app\\models\\schemas\\rwschema.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_012f2nBkUEh5HistVX1gQUAC",
+      "content": "[160 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01S84GVVJSixKPwWB6J8d6Wc",
+      "input": {
+       "pattern": ".",
+       "path": "<repo>\\app\\models",
+       "glob": "{domain/*,common}.py",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01S84GVVJSixKPwWB6J8d6Wc",
+      "content": "[6007 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01QXAprFQ7aBrKU4CRC4NCWk",
+      "input": {
+       "pattern": "update-article|-- name: update-article",
+       "path": "<repo>\\app\\db",
+       "output_mode": "content",
+       "-A": 12
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01QXAprFQ7aBrKU4CRC4NCWk",
+      "content": "[835 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01UGiJPxDhXKGh5XWaNWTyDf",
+      "input": {
+       "pattern": "slug",
+       "path": "<repo>\\app\\db\\migrations",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01UGiJPxDhXKGh5XWaNWTyDf",
+      "content": "[143 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01NJFEBjWucYUn2MGTY58zki",
+      "input": {
+       "pattern": "exception_handler|add_exception|errors|detail",
+       "path": "<repo>\\app\\main.py",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01NJFEBjWucYUn2MGTY58zki",
+      "content": "[295 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_015Kk1KEMW54bAPEJiuSySH2",
+      "input": {
+       "pattern": ".",
+       "path": "<repo>\\app\\api\\errors",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_015Kk1KEMW54bAPEJiuSySH2",
+      "content": "[2536 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title; slug is regenerated from the new title\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.createdAt\",\"article.updatedAt\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\",\"article.favorited\",\"article.favoritesCount\"]},{\"name\":\"Author updates only description; slug, title and body stay unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Author updates only body; slug, title and description stay unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Empty article object leaves content unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"Empty strings or nulls for title, description and body are ignored and old values kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"Title that slugifies to an empty string (e.g. '!!!') changes the title but keeps the old slug\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"New title produces the slug of another article; the database unique constraint is not handled\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[]},{\"name\":\"Missing article wrapper\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"article is not an object\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"title, description or body is an object or array\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"No Authorization header on an existing article\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Authorization header without exactly a prefix and a token separated by one space\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Wrong token prefix\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Malformed, wrongly signed or expired token\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Valid token for a user that does not exist\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Authenticated user is not the author\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Article slug does not exist, authenticated user\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[\"errors\"]},{\"name\":\"Article slug does not exist and no Authorization header: 404 is returned before authentication is required\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[\"errors\"]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 15,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title; slug is regenerated from the new title\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.id\",\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.createdAt\",\"article.updatedAt\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\",\"article.favorited\",\"article.favoritesCount\"]},{\"name\":\"Author updates only description; slug, title and body stay unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Author updates only body; slug, title and description stay unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Empty article object leaves content unchanged\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"Empty strings or nulls for title, description and body are ignored and old values kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"Title that slugifies to an empty string (e.g. '!!!') changes the title but keeps the old slug\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"New title produces the slug of another article; the database unique constraint is not handled\",\"condition\":\"server_error\",\"status\":500,\"response_fields\":[]},{\"name\":\"Missing article wrapper\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"article is not an object\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"title, description or body is an object or array\",\"condition\":\"invalid_input\",\"status\":422,\"response_fields\":[\"errors\"]},{\"name\":\"No Authorization header on an existing article\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Authorization header without exactly a prefix and a token separated by one space\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Wrong token prefix\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Malformed, wrongly signed or expired token\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Valid token for a user that does not exist\",\"condition\":\"unauthenticated\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Authenticated user is not the author\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[\"errors\"]},{\"name\":\"Article slug does not exist, authenticated user\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[\"errors\"]},{\"name\":\"Article slug does not exist and no Authorization header: 404 is returned before authentication is required\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[\"errors\"]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.1075569,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14616,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 14616,
+    "cache_read_input_tokens": 23069,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 6570,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 6570,
+      "cache_read_input_tokens": 11502,
+      "input_tokens": 2,
+      "output_tokens": 2683,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 4677,
+    "output_tokens_details": {
+     "thinking_tokens": 1568
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}
