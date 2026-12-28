@@ -20,6 +20,8 @@ type analysis struct {
 	ordered  []*class          // in file and source order
 	modules  []*module
 	handlers []*handler
+	// validated lists the components that check their arguments.
+	validated []*validated
 	// bodyAdvice changes the status of responses after the handler.
 	bodyAdvice *class
 	packages   map[string]bool // of the project sources

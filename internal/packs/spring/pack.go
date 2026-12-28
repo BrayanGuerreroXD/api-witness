@@ -47,6 +47,7 @@ func (Pack) Extract(ctx context.Context, idx *reader.Index, _ []knowledge.Framew
 		a.securityConfig(c)
 	}
 	a.security()
+	a.validationGaps()
 	a.silentControllers()
 	return knowledge.Extraction{Facts: a.facts, Gaps: a.gapList()}, nil
 }
