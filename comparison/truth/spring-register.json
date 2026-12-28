@@ -1,0 +1,151 @@
+{
+  "id": "spring-register",
+  "framework": "spring",
+  "repository": "realworld",
+  "url": "https://github.com/gothinkster/spring-boot-realworld-example-app",
+  "commit": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a",
+  "method": "POST",
+  "path": "/users",
+  "about": "registers a new user",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "user.email",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank",
+        "email",
+        "unique"
+      ],
+      "cite": [
+        "src/main/java/io/spring/application/user/RegisterParam.java:15-18",
+        "src/main/java/io/spring/application/user/DuplicatedEmailValidator.java:14-16"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.username",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank",
+        "unique"
+      ],
+      "cite": [
+        "src/main/java/io/spring/application/user/RegisterParam.java:20-22",
+        "src/main/java/io/spring/application/user/DuplicatedUsernameValidator.java:14-16"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.password",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank"
+      ],
+      "cite": [
+        "src/main/java/io/spring/application/user/RegisterParam.java:24-25"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 201,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "src/main/java/io/spring/api/UsersApi.java:39-45"
+      ]
+    },
+    {
+      "status": 422,
+      "conditions": [
+        "invalid_input",
+        "conflict"
+      ],
+      "cite": [
+        "src/main/java/io/spring/api/UsersApi.java:40",
+        "src/main/java/io/spring/api/exception/CustomizeExceptionHandler.java:62-80"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "user.email",
+      "cite": [
+        "src/main/java/io/spring/application/data/UserWithToken.java:6-11"
+      ]
+    },
+    {
+      "name": "user.username",
+      "cite": [
+        "src/main/java/io/spring/application/data/UserWithToken.java:6-11"
+      ]
+    },
+    {
+      "name": "user.bio",
+      "cite": [
+        "src/main/java/io/spring/application/data/UserWithToken.java:6-11"
+      ]
+    },
+    {
+      "name": "user.image",
+      "cite": [
+        "src/main/java/io/spring/application/data/UserWithToken.java:6-11"
+      ]
+    },
+    {
+      "name": "user.token",
+      "cite": [
+        "src/main/java/io/spring/application/data/UserWithToken.java:6-11"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [],
+    "rules": [],
+    "response_fields": [
+      {
+        "prefix": "errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "message",
+        "why": "the shape of error answers is not fully stated"
+      }
+    ]
+  }
+}

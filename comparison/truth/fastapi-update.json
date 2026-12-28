@@ -1,0 +1,247 @@
+{
+  "id": "fastapi-update",
+  "framework": "fastapi",
+  "repository": "fastapi-realworld",
+  "url": "https://github.com/nsidnev/fastapi-realworld-example-app",
+  "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+  "method": "PUT",
+  "path": "/api/articles/{slug}",
+  "about": "updates an existing article",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "article.title",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "app/models/schemas/articles.py:27-30"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.description",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "app/models/schemas/articles.py:27-30"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.body",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "app/models/schemas/articles.py:27-30"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 200,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "app/api/routes/articles/articles_resource.py:89-106"
+      ]
+    },
+    {
+      "status": 403,
+      "conditions": [
+        "unauthenticated"
+      ],
+      "cite": [
+        "app/api/dependencies/authentication.py:26-32",
+        "app/api/dependencies/authentication.py:50-62"
+      ]
+    },
+    {
+      "status": 403,
+      "conditions": [
+        "forbidden"
+      ],
+      "cite": [
+        "app/api/dependencies/articles.py:51-59"
+      ]
+    },
+    {
+      "status": 404,
+      "conditions": [
+        "not_found"
+      ],
+      "cite": [
+        "app/api/dependencies/articles.py:37-48"
+      ]
+    },
+    {
+      "status": 422,
+      "conditions": [
+        "invalid_input"
+      ],
+      "cite": [
+        "app/api/routes/articles/articles_resource.py:96",
+        "app/api/errors/validation_error.py:12-19"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "article.id",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.slug",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.title",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.description",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.body",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.tagList",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.favorited",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.favoritesCount",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.createdAt",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.updatedAt",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.author.username",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.author.bio",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.author.image",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    },
+    {
+      "name": "article.author.following",
+      "cite": [
+        "app/models/domain/articles.py:8-16",
+        "app/models/schemas/articles.py:12-13",
+        "app/models/domain/profiles.py:6-10"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [],
+    "rules": [
+      {
+        "item": "body:article.title:unique",
+        "why": "only the database constraint on the slug rejects a duplicate"
+      }
+    ],
+    "response_fields": [
+      {
+        "prefix": "errors",
+        "why": "a list whose entries are not stated"
+      }
+    ]
+  }
+}
