@@ -1,0 +1,79 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CGO_ENABLED: "0"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+
+      # The frontend is installed first: the check program and the licence
+      # check cover it only once node_modules exists.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: hashFiles('desktop/frontend/package.json') != ''
+        with:
+          package_json_file: desktop/frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: hashFiles('desktop/frontend/package.json') != ''
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install frontend
+        if: hashFiles('desktop/frontend/package.json') != ''
+        working-directory: desktop/frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Checks
+        run: go run ./internal/devtools/check
+      - name: Lint
+        run: go tool -modfile=tools/go.mod golangci-lint run ./...
+      - name: Vulnerabilities
+        run: go tool -modfile=tools/go.mod govulncheck ./...
+      - name: Licences
+        run: go run ./internal/devtools/licenses
+
+      - name: End-to-end tests
+        if: hashFiles('desktop/frontend/playwright.config.*') != ''
+        working-directory: desktop/frontend
+        run: |
+          pnpm exec playwright install chromium
+          pnpm run e2e
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./cmd/... ./internal/...
+      - name: Build
+        run: go build ./cmd/... ./internal/...
+      - name: Test
+        run: go test ./cmd/... ./internal/...
