@@ -12,7 +12,7 @@ import (
 // labelHelp explains the labels wherever facts are returned (CL-8).
 const labelHelp = " Every fact has an id, an origin and label (Declared: stated by one place in the code; " +
 	"Derived: several places connected by the reader; Framework rule: behaviour of the detected version; " +
-	"Traced by agent: a checked trace; Needs review: unproven), an observation from runs when there is one, " +
+	"Traced by agent: a checked trace; Needs review: unproven), the latest observation of runs in each environment, " +
 	"freshness (stale means the cited code changed) and evidence ids."
 
 type noInput struct{}
