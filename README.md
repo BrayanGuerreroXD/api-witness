@@ -18,7 +18,18 @@ go build -o bin/apiwitness.exe ./cmd/apiwitness
 go run ./internal/devtools/check
 ```
 
-The second command runs formatting, vet, build and test checks.
+The second command runs formatting, vet, build and test checks. On Linux leave
+`.exe` off the output name; the checks then need `GOFLAGS=-tags=purego`, or the
+GTK 4 and WebKitGTK 6.0 development packages and `CGO_ENABLED=1`.
+
+## Systems
+
+Windows is the system ApiWitness is made on. Linux means WSL 2 with Ubuntu
+24.04. macOS is not supported yet and is untested.
+
+Outside Windows, files open in the editor set in ApiWitness, else in VS Code
+(`code -g`), else in `$VISUAL` or `$EDITOR` when they name a graphical editor. A
+terminal editor cannot open from the window.
 
 ## Use
 
@@ -70,8 +81,8 @@ Results go to standard output, progress and errors to standard error.
 ### Environments and secrets
 
 Secrets are never written to configuration or scenario files. Give them as
-`env:NAME` (an environment variable) or `keyring:name` (Windows Credential
-Manager; `--set-secret` asks for the value).
+`env:NAME` (an environment variable) or `keyring:name` (the keyring of the
+system, on Windows the Credential Manager; `--set-secret` asks for the value).
 
 ```sh
 apiwitness env add ci --url http://localhost:8080 --token env:API_TOKEN --allow-unattended
@@ -103,8 +114,15 @@ terminal.
 
 Scenarios are YAML files (`schemas/scenario.v1.json`). The folder is, in this
 order: `--scenarios-dir`, `APIWITNESS_SCENARIOS_DIR`, the project setting, and
-the default under your user folder. Configuration and data are under `%APPDATA%`
-and `%LOCALAPPDATA%`; `APIWITNESS_HOME` moves all of it under one folder.
+the default `ApiWitness` folder under your user folder. Configuration and data
+are here:
+
+| System | Configuration | Data |
+|---|---|---|
+| Windows | `%APPDATA%\ApiWitness` | `%LOCALAPPDATA%\ApiWitness` |
+| Linux | `$XDG_CONFIG_HOME/apiwitness` (`~/.config`) | `$XDG_DATA_HOME/apiwitness` (`~/.local/share`) |
+
+`APIWITNESS_HOME` moves all of it under one folder on both systems.
 
 ## Coding agents (MCP)
 
@@ -226,7 +244,7 @@ not part of the API. A route added behind a condition is listed, with a gap.
 - A local address may forward to a remote system. ApiWitness sees only the local
   address.
 - An agent with its own shell or file access is outside ApiWitness's control.
-- A program running as the same Windows user can read the same files.
+- A program running as the same user can read the same files.
 - The Postman collection cannot express everything a run does, such as `always`
   after a cancelled run or the time and size limits. The export lists what is
   left out. Mail addresses it generates are under `example.com`, as in a run. Set secret values in the Postman environment yourself.
