@@ -7,6 +7,9 @@ import { messages } from "../messages";
 
 const m = messages.detail;
 
+/** The one place that reads the gap list of an operation view. */
+const gapsOf = (operation: OperationView): GapView[] => operation.gaps ?? [];
+
 interface Props {
   operation: OperationView;
   selected?: string;
@@ -48,15 +51,17 @@ function Gap({ gap, onInvestigate }: { gap: GapView } & Pick<Props, "onInvestiga
 
 /** Everything known about one operation, and what is not known. */
 export function OperationDetail({ operation, selected, onSelect, onInvestigate }: Props) {
-  const groups: [string, FactView[] | undefined][] = [
+  const groups: [string, FactView[] | null | undefined][] = [
     [m.outcomes, operation.outcomes],
     [m.parameters, operation.parameters],
     [m.constraints, operation.constraints],
     [m.fields, operation.schema_fields],
     [m.responses, operation.response_schemas],
     [m.calls, operation.calls],
+    [m.auth, operation.auth],
+    [m.declaration, operation.declaration],
   ];
-  const gaps = operation.gaps ?? [];
+  const gaps = gapsOf(operation);
   return (
     <>
       <header className="border-line border-b bg-raised px-3 py-2">
