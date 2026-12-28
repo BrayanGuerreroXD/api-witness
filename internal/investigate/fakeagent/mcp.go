@@ -23,7 +23,7 @@ func submit(ctx context.Context, args []string, traceFile string, stderr io.Writ
 	if err != nil {
 		return fmt.Errorf("read the trace: %w", err)
 	}
-	cmd := exec.CommandContext(ctx, command[0], command[1:]...)
+	cmd := exec.CommandContext(ctx, command[0], command[1:]...) //nolint:gosec // a test program that runs the server its caller configured
 	in, errIn := cmd.StdinPipe()
 	out, errOut := cmd.StdoutPipe()
 	if err := errors.Join(errIn, errOut); err != nil {

@@ -32,12 +32,12 @@ func enclose(pid int) (*processGroup, error) {
 		},
 	}
 	_, err = windows.SetInformationJobObject(job, windows.JobObjectExtendedLimitInformation,
-		uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info)))
+		uintptr(unsafe.Pointer(&info)), uint32(unsafe.Sizeof(info))) //nolint:gosec // the Windows call takes a pointer to the structure
 	if err == nil {
-		err = g.assign(uint32(pid))
+		err = g.assign(uint32(pid)) //nolint:gosec // a Windows process id is 32 bits
 	}
 	if err == nil {
-		err = resume(uint32(pid))
+		err = resume(uint32(pid)) //nolint:gosec // a Windows process id is 32 bits
 	}
 	if err != nil {
 		g.close()

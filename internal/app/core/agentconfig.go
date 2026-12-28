@@ -111,7 +111,7 @@ func projectConfig(root, name, section string, entry, extra map[string]any, writ
 	if err != nil {
 		return none, wrap(err)
 	}
-	if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(data), 0o644); err != nil { //nolint:gosec // a project file the user shares and versions
 		return none, wrap(err)
 	}
 	view.Written = true
