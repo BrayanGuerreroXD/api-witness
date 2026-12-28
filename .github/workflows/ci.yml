@@ -54,6 +54,12 @@ jobs:
       - name: Licences
         run: go run ./internal/devtools/licenses
 
+      - name: Install Newman
+        working-directory: internal/devtools/newman
+        run: npm ci
+      - name: Newman tests
+        run: go test -tags newman ./internal/devtools/newman
+
       - name: End-to-end tests
         if: hashFiles('desktop/frontend/playwright.config.*') != ''
         working-directory: desktop/frontend
