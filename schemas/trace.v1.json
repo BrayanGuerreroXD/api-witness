@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:apiwitness:schema:trace:v1",
+  "title": "ApiWitness agent trace v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["gap_id", "conclusion", "steps"],
+  "properties": {
+    "gap_id": { "type": "string", "minLength": 1 },
+    "conclusion": { "$ref": "#/$defs/conclusion" },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+    "assumptions": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "conclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "operation"],
+      "properties": {
+        "kind": {
+          "enum": ["operation", "parameter", "schema_field", "constraint", "outcome", "response_schema", "call", "auth"]
+        },
+        "operation": { "$ref": "#/$defs/text" },
+        "condition": {
+          "type": "string",
+          "pattern": "^(success|invalid_input|unauthenticated|forbidden|not_found|conflict|exception:.+)$"
+        },
+        "status": { "type": "integer", "minimum": 100, "maximum": 599 },
+        "schema": { "$ref": "#/$defs/text" },
+        "from": { "$ref": "#/$defs/text" },
+        "to": { "$ref": "#/$defs/text" }
+      },
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "outcome" } } },
+      "then": { "required": ["condition", "status"] }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "relation", "cite"],
+      "properties": {
+        "from": { "$ref": "#/$defs/text" },
+        "to": { "$ref": "#/$defs/text" },
+        "relation": {
+          "enum": ["calls", "implements", "injects", "throws", "handled_by", "returns", "validates"]
+        },
+        "cite": { "$ref": "#/$defs/cite" }
+      }
+    },
+    "cite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "lines", "quote"],
+      "properties": {
+        "path": { "$ref": "#/$defs/text" },
+        "lines": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "quote": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}
