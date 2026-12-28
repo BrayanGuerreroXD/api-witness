@@ -80,8 +80,8 @@ func (a *analysis) inputFacts(r *route, operation string, inputs []input) (input
 			continue
 		}
 		subject := in.location + "." + in.wire
-		required, nullable := in.required, in.t.nullable
-		value := knowledge.Value{Location: in.location, Name: in.wire, Required: &required, Nullable: &nullable}
+		required := in.required
+		value := knowledge.Value{Location: in.location, Name: in.wire, Required: &required}
 		valueType(in.t.typ, &value)
 		a.fact(knowledge.KindParameter, operation, subject, value, a.inputEvidence(in)...)
 		a.constraints(operation, subject, in.file, in.symbol, in.at, in.rules)

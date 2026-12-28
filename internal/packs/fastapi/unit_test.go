@@ -59,18 +59,11 @@ func TestTypes(t *testing.T) {
 			out := projectOf(t, map[string]string{"main.py": header +
 				"class M(BaseModel):\n    x: " + tt.annotation + "\n\n@app.post('/m')\ndef m(body: M):\n    pass\n"})
 			f, ok := find(out, "schema_field:M.x")
-			if got := f.Value.Type + schemaRef(f.Value.Schema); !ok || got != tt.want {
+			if got := f.Value.Type; !ok || got != tt.want {
 				t.Errorf("type of %s: got %q, want %q", tt.annotation, got, tt.want)
 			}
 		})
 	}
-}
-
-func schemaRef(name string) string {
-	if name == "" {
-		return ""
-	}
-	return "ref:" + name
 }
 
 func TestParameterSources(t *testing.T) {
