@@ -1,5 +1,5 @@
 import { CircleCheck, CircleX } from "lucide-react";
-import type { RecordedResponse, StepResult } from "../api/types-scenarios";
+import type { RecordedResponse, StepResult } from "../api/types";
 import { assertionText } from "../components/assertion";
 import { EvidenceLabel } from "../components/EvidenceLabel";
 import { CodeView } from "../components/LazyCodeView";
@@ -16,7 +16,7 @@ interface Props {
 function Headers({ headers }: Pick<RecordedResponse, "headers">) {
   return Object.entries(headers ?? {}).map(([name, values]) => (
     <p key={name} className="break-all font-mono text-muted text-sm">
-      {name}: {values.join(", ")}
+      {name}: {values?.join(", ")}
     </p>
   ));
 }
