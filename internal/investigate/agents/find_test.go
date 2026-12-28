@@ -19,21 +19,23 @@ func TestATestFindsNoAgentOfTheMachine(t *testing.T) {
 		}
 		t.Setenv("PATH", dir)
 	}
-	put(t.TempDir())
+	// A temporary folder of this test with an installation beside it, so that
+	// the result does not depend on where the repository was cloned.
+	root := t.TempDir()
+	temporary, installed := filepath.Join(root, "tmp"), filepath.Join(root, "installed")
+	for _, dir := range []string{temporary, installed} {
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, name := range []string{"TMPDIR", "TMP", "TEMP"} {
+		t.Setenv(name, temporary)
+	}
+	put(temporary)
 	if _, err := find("claude"); err != nil {
 		t.Errorf("a program of the test: %v", err)
 	}
-	// A folder outside the temporary one stands for an installation.
-	installed, err := os.MkdirTemp(".", "installed-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(installed) })
-	absolute, err := filepath.Abs(installed)
-	if err != nil {
-		t.Fatal(err)
-	}
-	put(absolute)
+	put(installed)
 	if path, err := find("claude"); !errors.Is(err, errRealAgent) {
 		t.Errorf("an installed program was found: %q %v", path, err)
 	}
