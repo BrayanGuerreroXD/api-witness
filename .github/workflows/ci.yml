@@ -1,7 +1,14 @@
+# What this does: on every pull request and every push to main it checks the
+# code on a Windows and on a Linux machine of GitHub (format, build, tests,
+# lint, known vulnerabilities, licences) and compiles the Linux desktop app.
+# Nothing is published or deployed. It uses no secret of the owner: no token,
+# password or account is configured, it may only read the repository, and no
+# test starts or signs in to a coding agent.
 name: ci
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -148,4 +155,6 @@ jobs:
         working-directory: desktop/frontend
         run: pnpm run build
       - name: Build the desktop app
-        run: go build -tags production -trimpath ./desktop
+        # Without -o the program would be named after its folder, desktop, which
+        # exists.
+        run: go build -tags production -trimpath -o "$RUNNER_TEMP/apiwitness-desktop" ./desktop
