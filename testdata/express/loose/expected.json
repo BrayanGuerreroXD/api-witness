@@ -1,0 +1,70 @@
+{
+  "operations": [
+    "GET /api/notes",
+    "POST /api/notes",
+    "PUT /api/notes/{id}",
+    "DELETE /api/notes/{id}",
+    "POST /api/tags",
+    "PATCH /api/tags/{id}",
+    "POST /shop/reports/sync",
+    "GET /shop/reports/export",
+    "GET /shop/reports/daily",
+    "GET /shop/reports/weekly"
+  ],
+  "facts": [
+    {"id":"operation:GET /api/notes","kind":"operation","origin":"declared","path":"routes/notes.js","line":29,"anchor":"router.route('/')"},
+    {"id":"operation:POST /api/notes","kind":"operation","origin":"declared","path":"routes/notes.js","line":29,"anchor":"router.route('/')"},
+    {"id":"operation:PUT /api/notes/{id}","kind":"operation","origin":"declared","path":"routes/notes.js","line":31,"anchor":".put('/:id'"},
+    {"id":"operation:DELETE /api/notes/{id}","kind":"operation","origin":"declared","path":"routes/notes.js","line":32,"anchor":".delete('/:id'"},
+    {"id":"operation:POST /api/tags","kind":"operation","origin":"declared","path":"routes/tags.js","line":29,"anchor":"tagRouter.post('/'"},
+    {"id":"operation:PATCH /api/tags/{id}","kind":"operation","origin":"declared","path":"routes/tags.js","line":30,"anchor":"tagRouter.patch('/:id'"},
+    {"id":"operation:POST /shop/reports/sync","kind":"operation","origin":"declared","path":"routes/reports.js","line":17,"anchor":"router.post('/reports/sync'"},
+    {"id":"operation:GET /shop/reports/export","kind":"operation","origin":"declared","path":"routes/reports.js","line":18,"anchor":"router.get('/reports/export'"},
+    {"id":"operation:GET /shop/reports/daily","kind":"operation","origin":"declared","path":"routes/reports.js","line":21,"anchor":"router.get(`/reports/${period}`"},
+    {"id":"operation:GET /shop/reports/weekly","kind":"operation","origin":"declared","path":"routes/reports.js","line":21,"anchor":"router.get(`/reports/${period}`"},
+
+    {"id":"parameter:POST /api/notes:body","kind":"parameter","origin":"declared","path":"routes/notes.js","line":12,"anchor":"= req.body;"},
+    {"id":"parameter:PUT /api/notes/{id}:path.id","kind":"parameter","origin":"declared","path":"routes/notes.js","line":31,"anchor":".put('/:id'"},
+    {"id":"parameter:PUT /api/notes/{id}:body","kind":"parameter","origin":"declared","path":"routes/notes.js","line":19,"anchor":"req.body.pinned"},
+    {"id":"parameter:DELETE /api/notes/{id}:path.id","kind":"parameter","origin":"declared","path":"routes/notes.js","line":32,"anchor":".delete('/:id'"},
+    {"id":"parameter:POST /api/tags:body","kind":"parameter","origin":"declared","path":"routes/tags.js","line":29,"anchor":"check(tagSchema)"},
+    {"id":"parameter:PATCH /api/tags/{id}:path.id","kind":"parameter","origin":"declared","path":"routes/tags.js","line":30,"anchor":"tagRouter.patch('/:id'"},
+    {"id":"parameter:PATCH /api/tags/{id}:body","kind":"parameter","origin":"declared","path":"routes/tags.js","line":22,"anchor":"renameSchema.validate(req.body)"},
+    {"id":"parameter:POST /shop/reports/sync:query.full","kind":"parameter","origin":"declared","path":"routes/reports.js","line":7,"anchor":"req.query.full"},
+
+    {"id":"outcome:GET /api/notes:success:200","kind":"outcome","origin":"framework_rule","path":"routes/notes.js","line":8,"anchor":"res.json([...items.values()])"},
+    {"id":"outcome:POST /api/notes:success:201","kind":"outcome","origin":"declared","path":"routes/notes.js","line":15,"anchor":"res.status(201)"},
+    {"id":"outcome:PUT /api/notes/{id}:success:204","kind":"outcome","origin":"declared","path":"routes/notes.js","line":21,"anchor":"res.sendStatus(204)"},
+    {"id":"outcome:DELETE /api/notes/{id}:success:204","kind":"outcome","origin":"declared","path":"routes/notes.js","line":26,"anchor":"res.sendStatus(204)"},
+    {"id":"outcome:POST /api/tags:success:201","kind":"outcome","origin":"declared","path":"routes/tags.js","line":18,"anchor":"res.status(201)"},
+    {"id":"outcome:POST /api/tags:invalid_input:400","kind":"outcome","origin":"derived","path":"middleware/validate.js","line":5,"anchor":"res.status(400)"},
+    {"id":"outcome:PATCH /api/tags/{id}:success:200","kind":"outcome","origin":"framework_rule","path":"routes/tags.js","line":26,"anchor":"res.json(value)"},
+    {"id":"outcome:PATCH /api/tags/{id}:invalid_input:422","kind":"outcome","origin":"declared","path":"routes/tags.js","line":24,"anchor":"res.status(422)"},
+    {"id":"outcome:GET /shop/reports/daily:success:200","kind":"outcome","origin":"framework_rule","path":"routes/reports.js","line":22,"anchor":"res.json({ period })"},
+    {"id":"outcome:GET /shop/reports/weekly:success:200","kind":"outcome","origin":"framework_rule","path":"routes/reports.js","line":22,"anchor":"res.json({ period })"},
+
+    {"id":"schema_field:tagSchema.label","kind":"schema_field","origin":"declared","path":"routes/tags.js","line":6,"anchor":"label: Joi.string().min(2).max(30)"},
+    {"id":"schema_field:tagSchema.colour","kind":"schema_field","origin":"declared","path":"routes/tags.js","line":7,"anchor":"colour: Joi"},
+    {"id":"schema_field:tagSchema.contact","kind":"schema_field","origin":"declared","path":"routes/tags.js","line":8,"anchor":"contact: Joi"},
+    {"id":"schema_field:renameSchema.label","kind":"schema_field","origin":"declared","path":"routes/tags.js","line":12,"anchor":"label: Joi.string().min(2).required()"},
+    {"id":"schema_field:POST /api/notes:body.title","kind":"schema_field","origin":"hypothesis","proposed_by":"reader"},
+    {"id":"schema_field:POST /api/notes:body.content","kind":"schema_field","origin":"hypothesis","proposed_by":"reader"},
+    {"id":"schema_field:PUT /api/notes/{id}:body.pinned","kind":"schema_field","origin":"hypothesis","proposed_by":"reader"},
+
+    {"id":"constraint:tagSchema.label:min_length","kind":"constraint","origin":"declared","path":"routes/tags.js","line":6,"anchor":"label: Joi.string().min(2).max(30)"},
+    {"id":"constraint:tagSchema.label:max_length","kind":"constraint","origin":"declared","path":"routes/tags.js","line":6,"anchor":"label: Joi.string().min(2).max(30)"},
+    {"id":"constraint:tagSchema.colour:enum","kind":"constraint","origin":"declared","path":"routes/tags.js","line":7,"anchor":"valid('red', 'green')"},
+    {"id":"constraint:tagSchema.contact:email","kind":"constraint","origin":"declared","path":"routes/tags.js","line":8,"anchor":"contact: Joi"},
+    {"id":"constraint:renameSchema.label:min_length","kind":"constraint","origin":"declared","path":"routes/tags.js","line":12,"anchor":"label: Joi.string().min(2).required()"}
+  ],
+  "gaps": [
+    {"reason":"dynamic_route","symbol":"BASE_PATH","path":"index.js"},
+    {"reason":"dynamic_route","symbol":"ADMIN_PREFIX","path":"index.js"},
+    {"reason":"dynamic_route","symbol":"router.get","path":"routes/reports.js"},
+    {"reason":"unsupported_syntax","symbol":"createNote","path":"routes/notes.js"},
+    {"reason":"unsupported_syntax","symbol":"replaceNote","path":"routes/notes.js"},
+    {"reason":"unsupported_syntax","symbol":"syncReports","path":"routes/reports.js"},
+    {"reason":"unsupported_syntax","symbol":"handleError","path":"middleware/errors.js"},
+    {"reason":"parse_error","symbol":"","path":"support/legacy.js"}
+  ]
+}

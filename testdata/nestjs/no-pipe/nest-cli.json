@@ -1,0 +1,9 @@
+{
+  "monorepo": true,
+  "root": "apps/shop",
+  "sourceRoot": "apps/shop/src",
+  "projects": {
+    "admin": { "type": "application", "root": "apps/admin", "sourceRoot": "apps/admin/src" },
+    "shop": { "type": "application", "root": "apps/shop", "sourceRoot": "apps/shop/src" }
+  }
+}

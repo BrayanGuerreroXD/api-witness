@@ -1,0 +1,29 @@
+# Behaviour that the framework documents. Version ranges are NestJS versions.
+- id: nestjs.default-status.200
+  framework: nestjs
+  version_range: ">=7.0 <12.0"
+  description: A route handler other than POST that states no status answers 200.
+  doc_url: https://docs.nestjs.com/controllers#status-code
+  condition: success
+  status: 200
+- id: nestjs.default-status.201
+  framework: nestjs
+  version_range: ">=7.0 <12.0"
+  description: A POST handler that states no status answers 201.
+  doc_url: https://docs.nestjs.com/controllers#status-code
+  condition: success
+  status: 201
+- id: nestjs.validation-pipe.400
+  framework: nestjs
+  version_range: ">=7.0 <12.0"
+  description: A request that fails the ValidationPipe is answered with 400.
+  doc_url: https://docs.nestjs.com/techniques/validation
+  condition: invalid_input
+  status: 400
+- id: nestjs.parse-pipe.400
+  framework: nestjs
+  version_range: ">=7.0 <12.0"
+  description: A value that a built-in parse pipe cannot convert is answered with 400.
+  doc_url: https://docs.nestjs.com/pipes#built-in-pipes
+  condition: invalid_input
+  status: 400

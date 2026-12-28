@@ -3,6 +3,7 @@ package testapi
 import (
 	"bytes"
 	"encoding/json"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -45,6 +46,8 @@ type expectedFact struct {
 	Path   string             `json:"path"`
 	Line   int                `json:"line"`
 	Anchor string             `json:"anchor"`
+	// ProposedBy marks a hypothesis, which cites no line.
+	ProposedBy string `json:"proposed_by"`
 }
 
 type expectation struct {
@@ -115,6 +118,9 @@ func TestAC_RD_1_ExpectationsCiteTheFixtures(t *testing.T) {
 				if f.Kind == knowledge.KindOperation {
 					operations = append(operations, strings.TrimPrefix(f.ID, "operation:"))
 				}
+				if f.ProposedBy != "" && f.Path == "" && f.Origin == knowledge.OriginHypothesis {
+					continue
+				}
 				lines := fileLines(t, fixture, f.Path)
 				if f.Anchor == "" || f.Line < 1 || f.Line > len(lines) || !strings.Contains(lines[f.Line-1], f.Anchor) {
 					t.Errorf("%s: %s:%d does not contain %q", f.ID, f.Path, f.Line, f.Anchor)
@@ -130,10 +136,14 @@ func TestAC_RD_1_ExpectationsCiteTheFixtures(t *testing.T) {
 					t.Errorf("unknown gap reason %q", g.Reason)
 				}
 				// The symbol of a module is a folder of the cited file.
-				if slices.Contains(strings.Split(g.Path, "/"), g.Symbol) {
+				if strings.Contains("/"+g.Path, "/"+g.Symbol+"/") {
 					continue
 				}
 				content := strings.Join(fileLines(t, fixture, g.Path), "\n")
+				// A setting may be defined away from where it is used.
+				if g.Reason == knowledge.GapDynamicRoute && definedIn(t, fixture, g.Symbol) {
+					continue
+				}
 				// A dotted symbol need not appear whole: each part must. A
 				// property key is nested in YAML, so parts are enough there too.
 				for _, part := range strings.Split(g.Symbol, ".") {
@@ -144,6 +154,26 @@ func TestAC_RD_1_ExpectationsCiteTheFixtures(t *testing.T) {
 			}
 		})
 	}
+}
+
+// definedIn reports whether some file of a fixture, other than its
+// expectations, names a setting.
+func definedIn(t *testing.T, fixture, name string) bool {
+	t.Helper()
+	found := false
+	files := os.DirFS(filepath.Join(testdataDir, filepath.FromSlash(fixture)))
+	err := fs.WalkDir(files, ".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || path == "expected.json" {
+			return err
+		}
+		data, err := fs.ReadFile(files, path)
+		found = found || bytes.Contains(data, []byte(name))
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return found
 }
 
 // matches reports whether a scenario assertion agrees with the fact it cites.

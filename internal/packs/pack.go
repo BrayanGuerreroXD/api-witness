@@ -97,6 +97,7 @@ func (r *Registry) All() []Pack { return slices.Clone(r.packs) }
 // results.
 func (r *Registry) Analyze(ctx context.Context, idx *reader.Index) (knowledge.Extraction, error) {
 	var out knowledge.Extraction
+	apart := newSeparation()
 	fail := func(format string, args ...any) (knowledge.Extraction, error) {
 		return knowledge.Extraction{}, fmt.Errorf("analyze: "+format, args...)
 	}
@@ -126,6 +127,7 @@ func (r *Registry) Analyze(ctx context.Context, idx *reader.Index) (knowledge.Ex
 			out.Gaps = append(out.Gaps, packGaps(p.Name(), frameworks, err)...)
 			continue
 		}
+		found = apart.apply(p.Name(), frameworks, found)
 		out.Frameworks = append(out.Frameworks, found.Frameworks...)
 		out.Facts = append(out.Facts, found.Facts...)
 		out.Gaps = append(out.Gaps, found.Gaps...)
