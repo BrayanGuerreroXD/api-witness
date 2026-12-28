@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 )
@@ -99,7 +100,7 @@ func Check(trace Trace, gap knowledge.Gap, index SourceIndex) Result {
 	if len(c.failures) > 0 {
 		return Result{Failures: c.failures}
 	}
-	return c.result(trace, gap, links)
+	return c.result(trace, links)
 }
 
 // belongs checks that the trace is about this gap and starts at its symbol.
@@ -107,9 +108,7 @@ func (c *checker) belongs(trace Trace, gap knowledge.Gap) {
 	if trace.GapID != gap.ID {
 		c.fail(CheckChain, 0, "the trace names gap %q, not %q", short(trace.GapID), gap.ID)
 	}
-	if gap.Operation == "" || trace.Conclusion.Operation != gap.Operation {
-		c.fail(CheckChain, 0, "the conclusion must be about the operation of the gap, %q", gap.Operation)
-	}
+	c.operation(trace.Conclusion, gap)
 	want, err := c.p.lookup(gap.Symbol)
 	if err != nil {
 		c.fail(CheckChain, 1, "the symbol of the gap cannot be found: %v", err)
@@ -117,6 +116,20 @@ func (c *checker) belongs(trace Trace, gap knowledge.Gap) {
 	}
 	if got, err := c.p.lookup(trace.Steps[0].From); err == nil && !got.same(want) {
 		c.fail(CheckChain, 1, "the first step must start at the symbol of the gap, %q", gap.Symbol)
+	}
+}
+
+// operation checks that the conclusion is about an operation the gap names: its
+// own or, for a gap shared by several, one it blocks. A call belongs to no
+// operation, so it may name none when the gap has none of its own.
+func (c *checker) operation(k Conclusion, gap knowledge.Gap) {
+	if k.Operation == "" && gap.Operation == "" && k.Kind == string(knowledge.KindCall) {
+		return
+	}
+	named := k.Operation != "" && (k.Operation == gap.Operation || slices.Contains(gap.Blocks, k.Operation))
+	if !named {
+		c.fail(CheckChain, 0, "the conclusion must be about an operation of the gap: %s",
+			strings.Join(append([]string{gap.Operation}, gap.Blocks...), ", "))
 	}
 }
 

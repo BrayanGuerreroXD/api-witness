@@ -16,7 +16,7 @@
     "conclusion": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "operation"],
+      "required": ["kind"],
       "properties": {
         "kind": {
           "enum": ["operation", "parameter", "schema_field", "constraint", "outcome", "response_schema", "call", "auth"]
@@ -31,8 +31,16 @@
         "from": { "$ref": "#/$defs/text" },
         "to": { "$ref": "#/$defs/text" }
       },
-      "if": { "required": ["kind"], "properties": { "kind": { "const": "outcome" } } },
-      "then": { "required": ["condition", "status"] }
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "outcome" } } },
+          "then": { "required": ["condition", "status"] }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "call" } } },
+          "else": { "required": ["operation"] }
+        }
+      ]
     },
     "step": {
       "type": "object",

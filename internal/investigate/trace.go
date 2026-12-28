@@ -1,7 +1,3 @@
-// Package investigate checks an agent's explanation of a gap against the
-// sources of the project. The checker uses no AI and prefers to reject: an
-// accepted trace means the cited code exists and the steps connect, never that
-// the reasoning is right.
 package investigate
 
 import (
@@ -48,7 +44,7 @@ type Trace struct {
 // Conclusion is what the agent says the steps show.
 type Conclusion struct {
 	Kind      string `json:"kind"`
-	Operation string `json:"operation"`
+	Operation string `json:"operation,omitempty"` // may be omitted for a call
 	Condition string `json:"condition,omitempty"`
 	Status    int    `json:"status,omitempty"`
 	Schema    string `json:"schema,omitempty"`

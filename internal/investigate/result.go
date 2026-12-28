@@ -10,7 +10,7 @@ import (
 )
 
 // result builds the fact an accepted trace concludes, with its trace evidence.
-func (c *checker) result(trace Trace, gap knowledge.Gap, links []*link) Result {
+func (c *checker) result(trace Trace, links []*link) Result {
 	proof := &knowledge.TraceRef{Assumptions: slices.Clone(trace.Assumptions)}
 	for _, l := range links {
 		lines := l.step.Cite.Lines
@@ -22,7 +22,7 @@ func (c *checker) result(trace Trace, gap knowledge.Gap, links []*link) Result {
 	}
 	k := trace.Conclusion
 	kind := knowledge.FactKind(k.Kind)
-	operation, subject := gap.Operation, ""
+	operation, subject := k.Operation, ""
 	var value knowledge.Value
 	last := links[len(links)-1]
 	switch kind {
