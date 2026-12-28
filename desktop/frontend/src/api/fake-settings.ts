@@ -5,7 +5,7 @@ import type { FakeState } from "./fake-state";
 
 const reference = /^(env|keyring):\S+$/;
 
-export function createFakeSettings(state: FakeState): SettingsClient {
+export function createFakeSettings(state: FakeState): Omit<SettingsClient, "listAgents"> {
   const settings = () => structuredClone(state.settings);
   const environments = () => state.settings.environments ?? [];
   return {
@@ -33,9 +33,6 @@ export function createFakeSettings(state: FakeState): SettingsClient {
     },
     setSecret: async (name) => {
       state.secrets.add(name);
-    },
-    listAgents: async () => {
-      throw new ApiError("not_implemented", "ListAgents is not implemented yet");
     },
   };
 }

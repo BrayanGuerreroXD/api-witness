@@ -1,6 +1,7 @@
 import { fixtureWorkspace, type Workspace } from "../fixtures";
 import type { ApiClient, SystemInfo } from "./client";
 import { ApiError } from "./errors";
+import { createFakeAgents } from "./fake-agents";
 import { createFakeRuns } from "./fake-runs";
 import { createFakeScenarios } from "./fake-scenarios";
 import { createFakeSettings } from "./fake-settings";
@@ -63,7 +64,7 @@ export function createFakeClient(options: FakeOptions = {}): FakeClient {
   const { id, name, root } = workspace.project;
   const closing = new Set<() => void>();
   const find = (operation: string) => {
-    const found = workspace.operations.find((o) => o.id === operation);
+    const found = state.workspace.operations.find((o) => o.id === operation);
     if (!found) throw new ApiError("not_found", `the project has no operation ${operation}`);
     return found;
   };
@@ -73,6 +74,7 @@ export function createFakeClient(options: FakeOptions = {}): FakeClient {
     ...scenarios.client,
     ...runs.client,
     ...createFakeSettings(state),
+    ...createFakeAgents(state),
     state,
     editScenario: scenarios.editOutside,
     requestRun: runs.request,
@@ -97,7 +99,7 @@ export function createFakeClient(options: FakeOptions = {}): FakeClient {
       return overview(state);
     },
     listOperations: async () =>
-      workspace.operations.map(
+      state.workspace.operations.map(
         (o): OperationSummary => ({
           id: o.id,
           method: o.method,
@@ -110,7 +112,7 @@ export function createFakeClient(options: FakeOptions = {}): FakeClient {
       ),
     getOperation: async (_project, operation) => find(operation),
     listGaps: async () => [
-      ...workspace.operations.flatMap((o) => o.gap_details),
+      ...state.workspace.operations.flatMap((o) => o.gap_details),
       ...state.looseGaps,
     ],
     getSource: async (_project, ref) => {
