@@ -189,7 +189,8 @@ func (r *Resolver) value(ref Ref) (any, error) {
 	case RefGenerator:
 		return r.generate(ref)
 	case RefEnv:
-		if v, ok := r.env[ref.Name]; ok {
+		// An empty value counts as missing, as it does in Postman.
+		if v, ok := r.env[ref.Name]; ok && v != "" {
 			return v, nil
 		}
 	default:
