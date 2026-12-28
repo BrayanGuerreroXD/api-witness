@@ -90,7 +90,7 @@ func (f files) changeFolder(ctx context.Context, from, to, existing string) ([]s
 			return nil, undo(err)
 		}
 		target := filepath.Join(to, name)
-		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil { //nolint:gosec // scenario files are documents the user shares and versions
 			return nil, undo(err)
 		}
 		if err := f.create(target, data); err != nil {
