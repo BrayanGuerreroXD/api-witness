@@ -73,6 +73,11 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	frontend, err := frontendDependencies(filepath.Join(opts.root, "desktop", "frontend"))
+	if err != nil {
+		return err
+	}
+	deps = append(deps, frontend...)
 
 	if failed := report(deps, allowed, stdout); failed > 0 {
 		return fmt.Errorf("%d dependencies have a licence that is not allowed", failed)
