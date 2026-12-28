@@ -1,25 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiClient } from "./api/client";
 import { toApiError } from "./api/errors";
-import type { ProjectView, RunPlan } from "./api/types";
+import type { GapView, ProjectView, RunPlan } from "./api/types";
 import { AnalysisBar } from "./components/AnalysisBar";
 import { Dialog } from "./components/Dialog";
+import { InvestigationBar } from "./components/InvestigationBar";
 import { RunBar } from "./components/RunBar";
 import { messages } from "./messages";
 import { ApiScreen } from "./screens/ApiScreen";
 import { ApprovalsPanel } from "./screens/ApprovalsPanel";
+import { InvestigateDialog } from "./screens/InvestigateDialog";
+import { InvestigationResult } from "./screens/InvestigationResult";
 import { OverviewScreen } from "./screens/OverviewScreen";
 import { ProjectPicker } from "./screens/ProjectPicker";
 import { RunDialog } from "./screens/RunDialog";
 import { RunsScreen } from "./screens/RunsScreen";
 import { ScenariosScreen } from "./screens/scenarios/ScenariosScreen";
 import { SettingsScreen } from "./screens/settings/SettingsScreen";
+import { TraceDialog } from "./screens/TraceDialog";
 import { Navigation, type Section } from "./shell/Navigation";
 import { TopBar } from "./shell/TopBar";
 import { recentIds, remember } from "./state/recent";
 import { useAnalysis } from "./state/useAnalysis";
 import { useApprovals } from "./state/useApprovals";
 import { useGuard } from "./state/useGuard";
+import { useInvestigation } from "./state/useInvestigation";
 import { useResource } from "./state/useResource";
 import { useRevision } from "./state/useRevision";
 import { useRunner } from "./state/useRunner";
@@ -52,6 +57,17 @@ export function App({ client, demo }: Props) {
   useTheme(client, projectId, revision);
   const approvals = useApprovals(client, projectId, revision);
   const runner = useRunner(client);
+  const investigation = useInvestigation(client, bump);
+  const [gap, setGap] = useState<GapView>();
+  const [trace, setTrace] = useState<string>();
+  useEffect(() => {
+    guard.setBusy(Boolean(investigation.running));
+  }, [investigation.running, guard.setBusy]);
+  const viewTrace = (id: string) => {
+    setGap(undefined);
+    investigation.dismiss();
+    setTrace(id);
+  };
 
   const go = useCallback((next: Section) => guard.request(() => setSection(next)), [guard.request]);
   const open = useCallback((id: string) => {
@@ -113,6 +129,7 @@ export function App({ client, demo }: Props) {
       />
       <AnalysisBar analysis={analysis} />
       <RunBar runner={runner} />
+      <InvestigationBar investigation={investigation} />
       <div className="flex min-h-0 flex-1">
         <Navigation current={section} onSelect={go} />
         <main aria-label={messages.sections[section]} className="min-w-0 flex-1 overflow-hidden">
@@ -136,11 +153,7 @@ export function App({ client, demo }: Props) {
               projectId={projectId}
               revision={revision}
               onOpenSource={openSource}
-              onInvestigate={(gap) =>
-                setNotice(
-                  `${messages.detail.investigate} ${gap.symbol ?? gap.id}: ${messages.investigateLater}`,
-                )
-              }
+              onInvestigate={setGap}
               openOverview={() => setSection("overview")}
             />
           ) : section === "scenarios" ? (
@@ -218,15 +231,39 @@ export function App({ client, demo }: Props) {
           }}
         />
       )}
+      {gap && projectId && (
+        <InvestigateDialog
+          client={client}
+          projectId={projectId}
+          gap={gap}
+          busy={Boolean(investigation.running)}
+          onStart={(agent) => {
+            setGap(undefined);
+            investigation.start(projectId, gap, agent);
+          }}
+          onViewTrace={viewTrace}
+          onClose={() => setGap(undefined)}
+        />
+      )}
+      <InvestigationResult investigation={investigation} onViewTrace={viewTrace} />
+      {trace && projectId && (
+        <TraceDialog
+          client={client}
+          projectId={projectId}
+          traceId={trace}
+          onOpenSource={openSource}
+          onClose={() => setTrace(undefined)}
+        />
+      )}
       {guard.asking && (
         <Dialog title={messages.guard.title} onClose={guard.asking.stay}>
-          <p>{messages.guard.text}</p>
+          <p>{guard.asking.unsaved ? messages.guard.text : messages.guard.investigating}</p>
           <div className="flex gap-2">
             <button type="button" className="btn" onClick={guard.asking.discard}>
-              {messages.guard.discard}
+              {guard.asking.unsaved ? messages.guard.discard : messages.guard.stopAndClose}
             </button>
             <button type="button" className="btn btn-primary" onClick={guard.asking.stay}>
-              {messages.guard.stay}
+              {guard.asking.unsaved ? messages.guard.stay : messages.guard.keepRunning}
             </button>
           </div>
         </Dialog>
