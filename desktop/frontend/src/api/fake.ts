@@ -2,6 +2,7 @@ import { fixtureWorkspace, type Workspace } from "../fixtures";
 import type { ApiClient, SystemInfo } from "./client";
 import { ApiError } from "./errors";
 import { createFakeAgents } from "./fake-agents";
+import { createFakeContracts } from "./fake-contract";
 import { createFakeRuns } from "./fake-runs";
 import { createFakeScenarios } from "./fake-scenarios";
 import { createFakeSettings } from "./fake-settings";
@@ -75,6 +76,7 @@ export function createFakeClient(options: FakeOptions = {}): FakeClient {
     ...runs.client,
     ...createFakeSettings(state),
     ...createFakeAgents(state),
+    ...createFakeContracts(),
     state,
     editScenario: scenarios.editOutside,
     requestRun: runs.request,
