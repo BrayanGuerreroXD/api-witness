@@ -26,7 +26,7 @@
         "id": {"type": "string"}, "kind": {"type": "string"}, "operation": {"type": "string"},
         "subject": {"type": "string"}, "value": {"type": "object"}, "origin": {"type": "string"},
         "label": {"enum": ["Declared", "Derived", "Framework rule", "Traced by agent", "Needs review"]},
-        "proposed_by": {"type": "string"}, "accepted": {"type": "boolean"}, "observation": {"type": "object"},
+        "proposed_by": {"type": "string"}, "accepted": {"type": "boolean"}, "observation": {"type": "object"}, "observations": {"type": "array", "items": {"type": "object"}},
         "stale": {"type": "boolean"}, "conflicts": {"type": "array", "items": {"type": "string"}},
         "evidence": {"type": "array", "items": {
           "type": "object", "required": ["id", "type"],

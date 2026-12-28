@@ -53,15 +53,6 @@ func TestAC_CL_1_FullFlowWithTheCompiledBinary(t *testing.T) {
 	binary, home := build(t), t.TempDir()
 	fullFlow(t, compiled(binary, home), home)
 
-	// AC-SC-9: a colleague has the sources, the scenario file and the API.
-	work := t.TempDir()
-	s := session{t: t, command: compiled(binary, t.TempDir()),
-		project: copyFiles(t, fixtureDir, filepath.Join(work, "users-mvc"))}
-	received := filepath.Join(work, "received")
-	copyFiles(t, scenariosDir, received)
-	s.ok(0, "analyze", ".")
-	s.ok(0, "env", "add", "mine", "--url", api(t, testapi.Options{}), "--token", "env:API_TOKEN", "--allow-unattended")
-	s.ok(0, "--scenarios-dir", received, "run", "create-and-fetch", "--env", "mine", "--yes")
 }
 
 // guard refuses every connection that leaves the machine.
@@ -136,4 +127,31 @@ func TestAC_SE_2_FullFlowWithOnlyLoopbackConnections(t *testing.T) {
 	if len(g.refused) == 0 {
 		t.Error("the run did not go through the guard")
 	}
+}
+
+// AC-SC-9: a colleague has the scenario file and a matching API, but not the
+// sources. The run is confirmed on a terminal, so it is driven in this process.
+func TestAC_SC_9_AScenarioFileRunsWithoutTheSources(t *testing.T) {
+	home, work := t.TempDir(), t.TempDir()
+	t.Setenv(config.HomeEnv, home)
+	t.Setenv("API_TOKEN", token)
+	file := filepath.Join(copyFiles(t, scenariosDir, filepath.Join(work, "received")), "create-and-fetch.scenario.yaml")
+	args := []string{"run", "--file", file, "--url", api(t, testapi.Options{}), "--token", "env:API_TOKEN"}
+
+	var out, errOut bytes.Buffer
+	code := cli.Run(t.Context(), cli.Options{
+		Open: open, In: strings.NewReader("y\n"), Out: &out, Err: &errOut,
+		Interactive: true, Getenv: os.Getenv, Dir: work,
+	}, args)
+	if code != cli.ExitOK || !strings.Contains(out.String(), "Note: citations cannot be checked") {
+		t.Fatalf("exit %d\n%s\n%s", code, out.String(), errOut.String())
+	}
+	if entries, err := os.ReadDir(home); err != nil || len(entries) != 0 {
+		t.Errorf("the run wrote %v %v", entries, err)
+	}
+
+	// Without a person nothing is sent, whatever the flags say.
+	s := session{t: t, command: compiled(build(t), home), project: work}
+	s.ok(cli.ExitBlocked, args...)
+	s.ok(cli.ExitBlocked, append(args, "--yes")...)
 }

@@ -45,13 +45,13 @@ apiwitness doctor
 
 | Command | Does |
 |---|---|
-| `analyze [path]` | Analyses and registers a project. An unchanged project is not parsed again |
+| `analyze [path]` | Analyses and registers a project. An unchanged project is not parsed again; `--verbose` prints every file |
 | `ops`, `show <operation>`, `gaps` | Lists operations; shows facts with their evidence; lists what could not be resolved |
 | `scenario new\|list\|validate` | Writes a starting scenario from the facts; lists and checks scenario files |
 | `run <scenario> --env <name>` | Shows the requests and, once you confirm, sends them |
 | `export postman <scenario>` | Writes a collection and an environment file; `--overwrite` replaces files |
 | `env add\|list\|remove` | Manages the APIs that scenarios run against |
-| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout` |
+| `config get\|set\|list` | `scenarios-dir`, `exports-dir`, `history-max-runs`, `history-max-days`, `agent-timeout`; `get` prints the value alone |
 | `doctor` | Checks folders, configuration and database; exits with 1 when a check fails |
 
 Every command that reads takes `--json`; the shapes are in `schemas/cli/`.
@@ -83,6 +83,20 @@ reference. Only this machine is reachable unless an environment has
 `--allow-non-loopback`. `run` asks for confirmation; `--yes` works only with
 `--allow-unattended`. Press Ctrl+C once to stop and still run the cleanup
 steps, twice to stop those too.
+
+### A scenario file without the sources
+
+With the file and a matching API, but no sources:
+
+```sh
+apiwitness run --file create-user.scenario.yaml --url http://localhost:8080 \
+  --token env:API_TOKEN --var tenant=acme
+```
+
+The structure of the file is validated. Its citations cannot be checked, so
+every assertion is labelled "Needs review". Nothing is registered and no history
+is kept. Only this machine is reachable, and a person must confirm the run on a
+terminal.
 
 ### Where files are
 
@@ -135,7 +149,7 @@ Filters and interceptors are not read, and no gap marks them. Kotlin is not read
 - A program running as the same Windows user can read the same files.
 - The Postman collection cannot express everything a run does, such as `always`
   after a cancelled run or the time and size limits. The export lists what is
-  left out. Set secret values in the Postman environment yourself.
+  left out. Mail addresses it generates are under `example.com`, as in a run. Set secret values in the Postman environment yourself.
 
 ## Checks done by hand
 

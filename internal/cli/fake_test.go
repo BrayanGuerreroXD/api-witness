@@ -73,7 +73,9 @@ func (f *fake) projectView() app.ProjectView {
 }
 
 func (f *fake) Analyze(_ context.Context, req app.AnalyzeRequest, progress app.ProgressFunc) (app.ProjectView, error) {
-	progress(app.Progress{Stage: "reading", Message: req.Path, Done: 1, Total: 2})
+	if progress != nil {
+		progress(app.Progress{Stage: "reading", Message: req.Path, Done: 1, Total: 2})
+	}
 	return f.projectView(), f.note("Analyze " + req.Path)
 }
 

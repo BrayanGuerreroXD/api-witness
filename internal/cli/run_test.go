@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"maps"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -72,7 +73,12 @@ func TestRunJSONAndFailures(t *testing.T) {
 	f := newFake()
 	f.run = func(context.Context, app.RunRequest, app.ProgressFunc) (app.RunView, error) {
 		view := finished("failed", "assertion_failed")
-		view.Run.Steps[0].Assertions = []app.AssertionResult{{Label: app.LabelDeclared, Expected: "201", Received: "500"}}
+		view.Run.Steps[0].Assertions = []app.AssertionResult{{
+			Label: app.LabelDeclared, Expected: "201", Received: "500", Message: "The API does not do what its code says.",
+			Assertion: app.Assertion{Status: new(int)},
+			Evidence:  []app.Evidence{{Source: &app.SourceRef{Path: "src/A.java", StartLine: 51, EndLine: 51}}},
+		}}
+		view.Run.Steps[0].Message = "status: expected 201, received 500. src/A.java:51"
 		return view, nil
 	}
 	got := f.do(t, invocation{args: []string{"run", "s", "--env", "local", "--yes", "--json"}})
@@ -80,7 +86,8 @@ func TestRunJSONAndFailures(t *testing.T) {
 		t.Errorf("json: %+v", got)
 	}
 	got = f.do(t, invocation{args: []string{"run", "s", "--env", "local", "--yes"}})
-	if got.code != ExitFailed || !strings.Contains(got.stdout, "[Declared] expected 201, received 500") {
+	if got.code != ExitFailed || !strings.Contains(got.stdout, "[Declared] status: expected 201, received 500\n      The API does not do what its code says.\n"+
+		"      evidence: src/A.java:51\n") || strings.Count(got.stdout, "src/A.java") != 1 {
 		t.Errorf("text: %+v", got)
 	}
 }
@@ -159,6 +166,31 @@ func TestEnvAddTakesVariables(t *testing.T) {
 	for _, bad := range [][]string{{"--var", "hunter2"}, {"--var", "a=1", "--var", "a=2"}} {
 		got := newFake().do(t, invocation{args: append([]string{"env", "add", "local", "--url", "http://x"}, bad...)})
 		if got.code != ExitInvalid || strings.Contains(got.stderr, "hunter2") {
+			t.Errorf("%v: %+v", bad, got)
+		}
+	}
+}
+
+func TestRunOfAFileAsksAPersonAndOpensNoProject(t *testing.T) {
+	args := []string{"run", "--file", "s.yaml", "--url", "http://localhost:1", "--var", "a=1", "--token", "env:T"}
+	f := newFake()
+	f.plan.Note = "citations cannot be checked"
+	got := f.do(t, invocation{args: args, interactive: true, stdin: "y\n"})
+	target := f.runRequest.Standalone
+	if got.code != ExitOK || target == nil || target.Vars["a"] != "1" || target.Token != "env:T" ||
+		!filepath.IsAbs(target.File) || len(f.resolved) != 0 || !strings.Contains(got.stderr, "citations cannot") {
+		t.Errorf("%+v %+v %v", got, target, f.resolved)
+	}
+	for _, refused := range []invocation{{args: append(args, "--yes"), interactive: true}, {args: args}} {
+		if got := newFake().do(t, refused); got.code != ExitBlocked {
+			t.Errorf("%v: %+v", refused.args, got)
+		}
+	}
+	for _, bad := range [][]string{
+		{"run", "--file", "s.yaml"}, {"run", "s", "--file", "s.yaml", "--url", "http://x"},
+		{"run", "--file", "s.yaml", "--url", "http://x", "--env", "local"}, {"run", "s", "--env", "local", "--url", "u"},
+	} {
+		if got := newFake().do(t, invocation{args: bad}); got.code != ExitInvalid {
 			t.Errorf("%v: %+v", bad, got)
 		}
 	}

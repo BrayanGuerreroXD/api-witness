@@ -17,30 +17,45 @@ const stopGrace = 10 * time.Second
 func (s *session) runCommand() *cobra.Command {
 	var environment string
 	var yes bool
+	var alone fileFlags
 	cmd := &cobra.Command{
-		Use:     "run <scenario> --env <name>",
-		Short:   "Run a scenario against an environment",
-		Example: "  apiwitness run create-user --env local\n  apiwitness run create-user --env ci --yes --json",
-		Args:    cobra.ExactArgs(1),
+		Use:   "run <scenario> --env <name> | run --file <path> --url <address>",
+		Short: "Run a scenario against an environment",
+		Long: "Run a scenario of the project against one of its environments, or, with --file,\n" +
+			"a scenario file against an address without the sources: nothing is registered or\n" +
+			"stored, only this machine is reachable and a person must confirm the run.",
+		Example: "  apiwitness run create-user --env local\n  apiwitness run create-user --env ci --yes --json\n" +
+			"  apiwitness run --file create-user.scenario.yaml --url http://localhost:8080 --token env:API_TOKEN",
+		Args: cobra.MaximumNArgs(1),
 		RunE: s.body(func(ctx context.Context, args []string) error {
-			if environment == "" {
-				return invalid("--env is required", "apiwitness env list shows the environments")
-			}
-			service, project, err := s.resolve(ctx)
+			target, err := s.fileTarget(alone, args, environment)
 			if err != nil {
 				return err
 			}
-			plan, err := service.PlanRun(ctx, app.PlanRunRequest{
-				ProjectID: project.ID, ScenarioID: args[0], Environment: environment,
-			})
+			var service app.Service
+			var project app.ProjectSummary
+			var planRequest app.PlanRunRequest
+			if target != nil {
+				if service, err = s.open(); err != nil {
+					return err
+				}
+				planRequest.Standalone = target
+			} else {
+				if service, project, err = s.resolve(ctx); err != nil {
+					return err
+				}
+				planRequest = app.PlanRunRequest{ProjectID: project.ID, ScenarioID: args[0], Environment: environment}
+			}
+			plan, err := service.PlanRun(ctx, planRequest)
 			if err != nil {
 				return err
 			}
-			if err := s.confirm(plan, yes); err != nil {
+			if err := s.confirm(plan, yes, target != nil); err != nil {
 				return err
 			}
 			view, err := s.execute(ctx, service, app.RunRequest{
-				ProjectID: project.ID, ScenarioID: args[0], Environment: environment,
+				ProjectID: planRequest.ProjectID, ScenarioID: planRequest.ScenarioID,
+				Environment: planRequest.Environment, Standalone: planRequest.Standalone,
 				ScenarioHash: plan.ScenarioHash, Unattended: yes,
 			})
 			if view.Run == nil {
@@ -58,17 +73,64 @@ func (s *session) runCommand() *cobra.Command {
 			return status(runExitCode(*view.Run))
 		}),
 	}
-	cmd.Flags().StringVar(&environment, "env", "", "environment to run against (required)")
+	cmd.Flags().StringVar(&environment, "env", "", "environment of the project to run against")
+	cmd.Flags().StringVar(&alone.file, "file", "", "run this scenario file without a project")
+	cmd.Flags().StringVar(&alone.url, "url", "", "with --file, the base address of the API")
+	cmd.Flags().StringVar(&alone.token, "token", "", "with --file, env:NAME of a bearer token")
+	cmd.Flags().StringArrayVar(&alone.vars, "var", nil, "with --file, name=value for {{env.name}} (repeatable)")
+	// A flag error repeats what was typed, which may be a secret.
+	cmd.SetFlagErrorFunc(func(*cobra.Command, error) error {
+		return invalid("invalid flags for run", "see apiwitness run --help; secrets are never flag values")
+	})
 	cmd.Flags().BoolVar(&yes, "yes", false, "run without asking; the environment must allow unattended runs")
 	return cmd
 }
 
+// fileFlags describe a run of a file that belongs to no project.
+type fileFlags struct {
+	file, url, token string
+	vars             []string
+}
+
+// fileTarget checks which of the two forms of run was asked for. It returns nil
+// for a scenario of a project.
+func (s *session) fileTarget(f fileFlags, args []string, environment string) (*app.FileTarget, error) {
+	if f.file == "" {
+		switch {
+		case f.url != "" || f.token != "" || len(f.vars) > 0:
+			return nil, invalid("--url, --token and --var apply only with --file", "see apiwitness run --help")
+		case len(args) != 1:
+			return nil, invalid("name the scenario to run", "apiwitness scenario list shows them")
+		case environment == "":
+			return nil, invalid("--env is required", "apiwitness env list shows the environments")
+		}
+		return nil, nil
+	}
+	switch {
+	case len(args) > 0 || environment != "" || s.project != "":
+		return nil, invalid("--file takes no scenario name, --env or --project", "see apiwitness run --help")
+	case f.url == "":
+		return nil, invalid("--url is required with --file", "for example --url http://localhost:8080")
+	}
+	vars, err := parseVars(f.vars)
+	if err != nil {
+		return nil, err
+	}
+	return &app.FileTarget{File: s.abs(f.file), BaseURL: f.url, Vars: vars, Token: f.token}, nil
+}
+
 // confirm shows the plan and gets the permission to run it (CL-4).
-func (s *session) confirm(plan app.RunPlan, yes bool) error {
+func (s *session) confirm(plan app.RunPlan, yes bool, alone bool) error {
 	if !s.json || (!yes && s.opts.Interactive) {
 		printPlan(s.opts.Err, plan)
 	}
 	switch {
+	case alone && (yes || !s.opts.Interactive):
+		return app.Error{
+			Code:    app.CodeBlockedByPolicy,
+			Message: "a run of a file needs a person to confirm it on a terminal",
+			Hint:    "run without --yes on a terminal",
+		}
 	case yes && !plan.AllowUnattended:
 		return app.Error{
 			Code:    app.CodeBlockedByPolicy,

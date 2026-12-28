@@ -159,8 +159,9 @@ func fullFlow(t *testing.T, run command, home string) {
 	s.ok(0, "env", "add", "wrong", "--url", api(t, testapi.Options{WrongValidationStatus: true}),
 		"--token", "env:API_TOKEN", "--allow-unattended")
 	s.ok(1, "run", "blank-name", "--env", "wrong", "--yes")
-	if show := s.ok(0, "show", "POST /api/users").stdout; !strings.Contains(show, "contradicted on wrong ") {
-		t.Errorf("AC-RN-4: no contradicted outcome:\n%s", show)
+	if show := s.ok(0, "show", "POST /api/users").stdout; !strings.Contains(show, "contradicted on wrong ") ||
+		!strings.Contains(show, "confirmed on local ") {
+		t.Errorf("AC-RN-4: an environment is missing:\n%s", show)
 	}
 
 	out := filepath.Join(work, "out", "users.postman_collection.json")

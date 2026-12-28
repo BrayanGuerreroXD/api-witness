@@ -58,6 +58,9 @@ if (!aw.always && cv.has("aw.failed")) {
         aw.env.forEach(function (name) {
             cv.set("aw.url.env." + name, encodeURIComponent(pm.variables.get("env." + name)));
         });
+        (aw.generate || []).forEach(function (g) {
+            cv.set(g.name, String(generate(g.kind)));
+        });
         cv.set("aw.pending", aw.id);
     }
 }
