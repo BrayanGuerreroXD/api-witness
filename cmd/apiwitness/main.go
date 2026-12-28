@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/app/core"
 	"github.com/brayanguerrero/apiwitness/internal/cli"
 	"golang.org/x/term"
 )
@@ -28,11 +29,11 @@ func main() {
 	}, os.Args[1:]))
 }
 
-// open will return the application service once it exists.
-func open(cli.OpenOptions) (app.Service, func() error, error) {
-	return nil, nil, app.Error{
-		Code:    app.CodeNotImplemented,
-		Message: "the application service is not available yet",
-		Hint:    "use a version of ApiWitness that includes it",
+// open returns the application service over the data of the current user.
+func open(options cli.OpenOptions) (app.Service, func() error, error) {
+	service, err := core.NewDefault(options.ScenariosDir)
+	if err != nil {
+		return nil, nil, err
 	}
+	return service, service.Close, nil
 }
