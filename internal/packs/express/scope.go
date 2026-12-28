@@ -12,6 +12,10 @@ func (a *analysis) lookup(f *file, at node, name string, e env, depth int) value
 	}
 	for p := at.Parent(); !p.IsZero(); p = p.Parent() {
 		switch {
+		case p.Kind() == "for_in_statement":
+			if v, ok := e[name]; ok {
+				return v
+			}
 		case isFunction(p):
 			if v, ok := a.parameter(f, p, name, e, depth); ok {
 				return v
@@ -41,6 +45,9 @@ func (a *analysis) parameter(f *file, fn node, name string, e env, depth int) (v
 		if id.Kind() == "object_pattern" {
 			if binding(id, name) == "" {
 				continue
+			}
+			if v, ok := e[name]; ok {
+				return v, true
 			}
 			return unknown(), true
 		}
