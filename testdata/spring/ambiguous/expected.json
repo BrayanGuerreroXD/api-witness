@@ -1,0 +1,37 @@
+{
+  "operations": [
+    "POST /api/orders",
+    "GET /api/orders/{id}"
+  ],
+  "facts": [
+    {"id":"operation:POST /api/orders","kind":"operation","origin":"declared","path":"src/main/java/shop/OrderController.java","line":28,"anchor":"@PostMapping"},
+    {"id":"operation:GET /api/orders/{id}","kind":"operation","origin":"declared","path":"src/main/java/shop/OrderController.java","line":36,"anchor":"@GetMapping"},
+    {"id":"parameter:POST /api/orders:body","kind":"parameter","origin":"declared","path":"src/main/java/shop/OrderController.java","line":30,"anchor":"CreateOrderRequest"},
+    {"id":"parameter:GET /api/orders/{id}:path.id","kind":"parameter","origin":"declared","path":"src/main/java/shop/OrderController.java","line":38,"anchor":"id"},
+
+    {"id":"outcome:POST /api/orders:success:201","kind":"outcome","origin":"declared","path":"src/main/java/shop/OrderController.java","line":33,"anchor":"HttpStatus.CREATED"},
+    {"id":"outcome:POST /api/orders:invalid_input:400","kind":"outcome","origin":"framework_rule","path":"src/main/java/shop/OrderController.java","line":30,"anchor":"@Validated"},
+    {"id":"outcome:POST /api/orders:exception:OutOfStockException:409","kind":"outcome","origin":"derived","path":"src/main/java/shop/InventoryService.java","line":16,"anchor":"OutOfStockException"},
+    {"id":"outcome:GET /api/orders/{id}:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/shop/OrderController.java","line":36,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /api/orders/{id}:exception:OrderNotFoundException:404","kind":"outcome","origin":"derived","path":"src/main/java/shop/OrderArchive.java","line":16,"anchor":"OrderNotFoundException"},
+
+    {"id":"response_schema:POST /api/orders:success","kind":"response_schema","origin":"declared","path":"src/main/java/shop/OrderController.java","line":29,"anchor":"OrderResponse"},
+    {"id":"response_schema:GET /api/orders/{id}:success","kind":"response_schema","origin":"declared","path":"src/main/java/shop/OrderController.java","line":37,"anchor":"OrderResponse"},
+
+    {"id":"schema_field:CreateOrderRequest.item","kind":"schema_field","origin":"declared","path":"src/main/java/shop/CreateOrderRequest.java","line":9,"anchor":"item"},
+    {"id":"schema_field:CreateOrderRequest.quantity","kind":"schema_field","origin":"declared","path":"src/main/java/shop/CreateOrderRequest.java","line":12,"anchor":"quantity"},
+    {"id":"schema_field:OrderResponse.id","kind":"schema_field","origin":"declared","path":"src/main/java/shop/OrderResponse.java","line":4,"anchor":"id"},
+    {"id":"schema_field:OrderResponse.item","kind":"schema_field","origin":"declared","path":"src/main/java/shop/OrderResponse.java","line":5,"anchor":"item"},
+    {"id":"schema_field:OrderResponse.quantity","kind":"schema_field","origin":"declared","path":"src/main/java/shop/OrderResponse.java","line":6,"anchor":"quantity"},
+    {"id":"constraint:CreateOrderRequest.item:not_blank","kind":"constraint","origin":"declared","path":"src/main/java/shop/CreateOrderRequest.java","line":8,"anchor":"@NotBlank"},
+    {"id":"constraint:CreateOrderRequest.quantity:min","kind":"constraint","origin":"declared","path":"src/main/java/shop/CreateOrderRequest.java","line":10,"anchor":"@Min"},
+    {"id":"constraint:CreateOrderRequest.quantity:max","kind":"constraint","origin":"declared","path":"src/main/java/shop/CreateOrderRequest.java","line":11,"anchor":"@Max"},
+
+    {"id":"call:OrderController.create:InventoryService.reserve","kind":"call","origin":"derived","path":"src/main/java/shop/OrderController.java","line":31,"anchor":"inventoryService.reserve"},
+    {"id":"call:InventoryService.reserve:StockRepository.available","kind":"call","origin":"derived","path":"src/main/java/shop/InventoryService.java","line":15,"anchor":"stockRepository.available"},
+    {"id":"call:OrderController.get:OrderArchive.require","kind":"call","origin":"derived","path":"src/main/java/shop/OrderController.java","line":39,"anchor":"orderArchive.require"}
+  ],
+  "gaps": [
+    {"reason":"multiple_implementations","symbol":"OrderService.create","path":"src/main/java/shop/OrderController.java"}
+  ]
+}
