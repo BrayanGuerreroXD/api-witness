@@ -39,9 +39,12 @@ func (s *session) runCommand() *cobra.Command {
 			if err := s.confirm(plan, yes); err != nil {
 				return err
 			}
-			view, err := s.execute(ctx, service, app.RunRequest{
+			request := app.RunRequest{
 				ProjectID: project.ID, ScenarioID: args[0], Environment: environment,
 				ScenarioHash: plan.ScenarioHash, Unattended: yes,
+			}
+			view, err := s.execute(ctx, service, project.ID, func(ctx context.Context, progress app.ProgressFunc) (app.RunView, error) {
+				return service.Run(ctx, request, progress)
 			})
 			if view.Run == nil {
 				if err == nil {
@@ -91,9 +94,11 @@ func (s *session) confirm(plan app.RunPlan, yes bool) error {
 	return nil
 }
 
-// execute runs the scenario. The first interrupt cancels and lets the cleanup
+// execute runs what start starts. The first interrupt cancels and lets the cleanup
 // steps run; the second stops them too.
-func (s *session) execute(ctx context.Context, service app.Service, request app.RunRequest) (app.RunView, error) {
+func (s *session) execute(ctx context.Context, service app.Service, projectID string,
+	start func(context.Context, app.ProgressFunc) (app.RunView, error),
+) (app.RunView, error) {
 	signals := s.opts.Signals
 	if signals == nil {
 		channel := make(chan os.Signal, 3)
@@ -112,7 +117,7 @@ func (s *session) execute(ctx context.Context, service app.Service, request app.
 	}
 	done := make(chan outcome, 1)
 	go func() {
-		view, err := service.Run(runCtx, request, func(event app.Progress) {
+		view, err := start(runCtx, func(event app.Progress) {
 			mu.Lock()
 			if event.ID != "" {
 				runID = event.ID
@@ -131,7 +136,7 @@ func (s *session) execute(ctx context.Context, service app.Service, request app.
 		if id == "" {
 			return false
 		}
-		return service.CancelRun(context.WithoutCancel(ctx), app.GetRunRequest{ProjectID: request.ProjectID, RunID: id}) == nil
+		return service.CancelRun(context.WithoutCancel(ctx), app.GetRunRequest{ProjectID: projectID, RunID: id}) == nil
 	}
 	interrupts, byContext := 0, false
 	var expired <-chan time.Time
