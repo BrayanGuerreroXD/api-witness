@@ -1,8 +1,9 @@
 import { SearchX } from "lucide-react";
-import type { GapReason, ProjectView } from "../api/types";
+import type { Framework, GapReason, ProjectView } from "../api/types";
 import { Breakable } from "../components/Breakable";
 import { EmptyState } from "../components/EmptyState";
 import { formatTime } from "../components/format";
+import { type FrameworkGroup, groupFrameworks } from "../components/frameworks";
 import { ErrorState, Loading } from "../components/States";
 import { StatusBadge } from "../components/StatusBadge";
 import { messages } from "../messages";
@@ -22,6 +23,36 @@ function Count({ label, value }: { label: string; value: number }) {
       <dt className="text-muted text-sm">{label}</dt>
       <dd className="font-semibold text-lg">{value}</dd>
     </div>
+  );
+}
+
+function place({ evidence }: Framework): string | undefined {
+  if (!evidence?.path) return undefined;
+  const start = evidence.start_line ?? 1;
+  return messages.evidence.lines(evidence.path, start, evidence.end_line ?? start);
+}
+
+/** One framework, where it was first detected, and the other modules on demand. */
+function FrameworkEntry({ group }: { group: FrameworkGroup }) {
+  const [first, ...rest] = group.detections;
+  const at = first && place(first);
+  return (
+    <li>
+      <span className="font-semibold">{group.label}</span>
+      <span className="block break-all font-mono text-muted text-sm">
+        {at ? m.detectedAt(at) : m.detectionUnknown}
+      </span>
+      {rest.length > 0 && (
+        <details className="text-muted text-sm">
+          <summary className="cursor-pointer">{m.moreModules(rest.length)}</summary>
+          <ul className="break-all font-mono">
+            {rest.map((f) => (
+              <li key={f.module}>{`${f.module}: ${place(f) ?? m.detectionUnknown}`}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </li>
   );
 }
 
@@ -63,23 +94,9 @@ export function OverviewScreen({ project, onAnalyze, openApi }: Props) {
         <h2 className="heading pb-1">{m.framework}</h2>
         {view.frameworks?.length ? (
           <ul>
-            {view.frameworks.map((f) => {
-              const at = f.evidence?.path
-                ? messages.evidence.lines(
-                    f.evidence.path,
-                    f.evidence.start_line ?? 1,
-                    f.evidence.end_line ?? f.evidence.start_line ?? 1,
-                  )
-                : undefined;
-              return (
-                <li key={`${f.name}-${f.module}`}>
-                  <span className="font-semibold">{`${f.name} ${f.version || m.noVersion}`}</span>
-                  <span className="block break-all font-mono text-muted text-sm">
-                    {at ? m.detectedAt(at) : m.detectionUnknown}
-                  </span>
-                </li>
-              );
-            })}
+            {groupFrameworks(view.frameworks, m.noVersion).map((group) => (
+              <FrameworkEntry key={group.label} group={group} />
+            ))}
           </ul>
         ) : (
           <p className="text-muted">{m.noFramework}</p>

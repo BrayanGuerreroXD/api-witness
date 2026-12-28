@@ -1,4 +1,5 @@
 import type { ProjectView } from "../api/types";
+import { groupFrameworks } from "../components/frameworks";
 import { messages } from "../messages";
 
 interface Props {
@@ -14,8 +15,9 @@ interface Props {
 /** The project in view, with its operation and gap counts (DK-7). */
 export function TopBar({ project, pending, busy, onSwitch, onAnalyze, onApprovals }: Props) {
   const framework =
-    project?.frameworks?.map((f) => `${f.name} ${f.version ?? ""}`.trim()).join(", ") ||
-    messages.frameworkUnknown;
+    groupFrameworks(project?.frameworks ?? [])
+      .map((g) => g.label)
+      .join(", ") || messages.frameworkUnknown;
 
   return (
     <header className="flex items-center gap-3 border-line border-b bg-raised px-3 py-1.5">

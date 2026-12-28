@@ -110,8 +110,11 @@ export const messages = {
     facts: "Facts",
     stale: "Stale facts",
     analyzedAt: (time: string) => `Analysed ${time}`,
-    partial: (gaps: number, stale: number) =>
-      `Partial results: ${count(gaps, "gap")} and ${count(stale, "stale fact")}. What is shown is not complete.`,
+    partial: (gaps: number, stale: number) => {
+      const found = [gaps && count(gaps, "gap"), stale && count(stale, "stale fact")];
+      return `Partial results: ${found.filter(Boolean).join(" and ")}. What is shown is not complete.`;
+    },
+    moreModules: (n: number) => `Also in ${count(n, "other module")}`,
     gapsByReason: "Gaps by reason",
     lastRuns: "Last runs",
     noRuns: "No runs yet.",
@@ -178,7 +181,7 @@ export const messages = {
     filter: "Filter by method or path",
     noMatch: "No operation matches the filter.",
     total: (shown: number, total: number, gaps: number) =>
-      `${shown} of ${count(total, "operation")} · ${count(gaps, "gap")}`,
+      `${shown} of ${count(total, "operation")} · ${count(gaps, "gap")} on operations`,
     gaps: (n: number) => count(n, "gap"),
   },
   facts: {
