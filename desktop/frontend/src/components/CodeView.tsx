@@ -50,6 +50,23 @@ function cited(first: number, from: number, to: number): Extension {
   });
 }
 
+/** Indents wrapped rows past their line, so that code stays readable when narrow. */
+const hangingIndent = EditorView.decorations.of((view) => {
+  const builder = new RangeSetBuilder<Decoration>();
+  for (let n = 1; n <= view.state.doc.lines; n++) {
+    const line = view.state.doc.line(n);
+    const indent = line.text.length - line.text.trimStart().length + 2;
+    const style = `text-indent: -${indent}ch; padding-left: calc(${indent}ch + 6px)`;
+    builder.add(line.from, line.from, Decoration.line({ attributes: { style } }));
+    // The indentation itself must not wrap, or the first row is left blank.
+    if (indent > 2) {
+      const to = line.from + indent - 2;
+      builder.add(line.from, to, Decoration.mark({ attributes: { style: "white-space: pre" } }));
+    }
+  }
+  return builder.finish();
+});
+
 interface Props {
   /** Shown as text only, never as markup (DK-14). */
   text: string;
@@ -89,6 +106,7 @@ export function CodeView({
             tabindex: "0",
           }),
           EditorView.lineWrapping,
+          hangingIndent,
           numbered ? lineNumbers({ formatNumber: (n) => String(n + firstLine - 1) }) : [],
           from === undefined || to === undefined ? [] : cited(firstLine, from, to),
           languages[language](),
