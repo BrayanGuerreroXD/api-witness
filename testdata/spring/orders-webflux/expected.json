@@ -1,0 +1,60 @@
+{
+  "operations": [
+    "GET /shop/orders",
+    "GET /shop/orders/{id}",
+    "POST /shop/orders",
+    "DELETE /shop/orders/{id}",
+    "GET /shop/stats"
+  ],
+  "facts": [
+    {"id":"operation:GET /shop/orders","kind":"operation","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":30,"anchor":"@GetMapping"},
+    {"id":"operation:GET /shop/orders/{id}","kind":"operation","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":37,"anchor":"@GetMapping"},
+    {"id":"operation:POST /shop/orders","kind":"operation","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":45,"anchor":"@PostMapping"},
+    {"id":"operation:DELETE /shop/orders/{id}","kind":"operation","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":52,"anchor":"@DeleteMapping"},
+    {"id":"operation:GET /shop/stats","kind":"operation","origin":"declared","path":"src/main/java/com/example/shop/api/StatsController.java","line":19,"anchor":"@GetMapping"},
+
+    {"id":"parameter:GET /shop/orders:query.limit","kind":"parameter","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":32,"anchor":"limit"},
+    {"id":"parameter:GET /shop/orders:header.X-Request-Id","kind":"parameter","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":33,"anchor":"X-Request-Id"},
+    {"id":"parameter:GET /shop/orders/{id}:path.id","kind":"parameter","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":39,"anchor":"id"},
+    {"id":"parameter:POST /shop/orders:body","kind":"parameter","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":48,"anchor":"NewOrder"},
+    {"id":"parameter:DELETE /shop/orders/{id}:path.id","kind":"parameter","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":55,"anchor":"id"},
+
+    {"id":"outcome:GET /shop/orders:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/shop/api/OrderController.java","line":30,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /shop/orders/{id}:success:200","kind":"outcome","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":41,"anchor":"ResponseEntity.ok"},
+    {"id":"outcome:GET /shop/orders/{id}:not_found:404","kind":"outcome","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":42,"anchor":"ResponseEntity.notFound"},
+    {"id":"outcome:POST /shop/orders:success:201","kind":"outcome","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":46,"anchor":"HttpStatus.CREATED"},
+    {"id":"outcome:POST /shop/orders:invalid_input:400","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/shop/api/OrderController.java","line":48,"anchor":"@Valid"},
+    {"id":"outcome:DELETE /shop/orders/{id}:success:204","kind":"outcome","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":53,"anchor":"HttpStatus.NO_CONTENT"},
+    {"id":"outcome:DELETE /shop/orders/{id}:exception:OrderLockedException:423","kind":"outcome","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":33,"anchor":"OrderLockedException"},
+    {"id":"outcome:GET /shop/stats:success:200","kind":"outcome","origin":"framework_rule","path":"src/main/java/com/example/shop/api/StatsController.java","line":19,"anchor":"@GetMapping"},
+
+    {"id":"response_schema:GET /shop/orders:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":31,"anchor":"Flux<OrderView>"},
+    {"id":"response_schema:GET /shop/orders/{id}:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":38,"anchor":"OrderView"},
+    {"id":"response_schema:POST /shop/orders:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/shop/api/OrderController.java","line":47,"anchor":"Mono<OrderView>"},
+    {"id":"response_schema:GET /shop/stats:success","kind":"response_schema","origin":"declared","path":"src/main/java/com/example/shop/api/StatsController.java","line":20,"anchor":"OrderStats"},
+
+    {"id":"schema_field:NewOrder.sku","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/shop/api/NewOrder.java","line":8,"anchor":"sku"},
+    {"id":"schema_field:NewOrder.quantity","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/shop/api/NewOrder.java","line":10,"anchor":"quantity"},
+    {"id":"schema_field:OrderView.id","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/shop/api/OrderView.java","line":4,"anchor":"id"},
+    {"id":"schema_field:OrderView.sku","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/shop/api/OrderView.java","line":5,"anchor":"sku"},
+    {"id":"schema_field:OrderView.quantity","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/shop/api/OrderView.java","line":6,"anchor":"quantity"},
+    {"id":"schema_field:OrderStats.open","kind":"schema_field","origin":"declared","path":"src/main/java/com/example/shop/api/OrderStats.java","line":4,"anchor":"open"},
+    {"id":"constraint:NewOrder.sku:not_blank","kind":"constraint","origin":"declared","path":"src/main/java/com/example/shop/api/NewOrder.java","line":7,"anchor":"@NotBlank"},
+    {"id":"constraint:NewOrder.quantity:positive","kind":"constraint","origin":"declared","path":"src/main/java/com/example/shop/api/NewOrder.java","line":9,"anchor":"@Positive"},
+
+    {"id":"call:OrderController.list:OrderService.list","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/api/OrderController.java","line":34,"anchor":"orderService.list"},
+    {"id":"call:OrderController.get:OrderService.find","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/api/OrderController.java","line":40,"anchor":"orderService.find"},
+    {"id":"call:OrderController.create:OrderService.create","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/api/OrderController.java","line":49,"anchor":"orderService.create"},
+    {"id":"call:OrderController.cancel:OrderService.cancel","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/api/OrderController.java","line":56,"anchor":"orderService.cancel"},
+    {"id":"call:StatsController.stats:OrderService.stats","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/api/StatsController.java","line":21,"anchor":"orderService.stats"},
+    {"id":"call:OrderService.list:OrderStore.all","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":20,"anchor":"orderStore.all"},
+    {"id":"call:OrderService.find:OrderStore.byId","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":24,"anchor":"orderStore.byId"},
+    {"id":"call:OrderService.create:OrderStore.insert","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":28,"anchor":"orderStore.insert"},
+    {"id":"call:OrderService.cancel:OrderStore.isShipped","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":32,"anchor":"orderStore.isShipped"},
+    {"id":"call:OrderService.cancel:OrderStore.remove","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":35,"anchor":"orderStore.remove"},
+    {"id":"call:OrderService.stats:OrderStore.all","kind":"call","origin":"derived","path":"src/main/java/com/example/shop/service/OrderService.java","line":39,"anchor":"orderStore.all"}
+  ],
+  "gaps": [
+    {"reason":"dynamic_route","symbol":"StatusRoutes.statusRouter","path":"src/main/java/com/example/shop/api/StatusRoutes.java"}
+  ]
+}

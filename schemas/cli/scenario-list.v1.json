@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["folder", "scenarios", "total"],
+  "additionalProperties": false,
+  "properties": {
+    "folder": {
+      "type": "object",
+      "required": ["dir", "source", "files"],
+      "additionalProperties": false,
+      "properties": {"dir": {"type": "string"}, "source": {"type": "string"}, "files": {"type": "integer"}}
+    },
+    "scenarios": {"type": "array", "items": {
+      "type": "object",
+      "required": ["id", "name", "file", "draft", "approved"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"}, "file": {"type": "string"},
+        "created_by": {"type": "string"}, "draft": {"type": "boolean"}, "approved": {"type": "boolean"},
+        "problem": {"type": "string"}
+      }
+    }},
+    "total": {"type": "integer"}
+  }
+}

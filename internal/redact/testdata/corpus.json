@@ -1,0 +1,21 @@
+[
+  {"name": "jwt", "parts": ["eyJ", "hbGciOiJub25lIn0.", "eyJmYWtlIjoidHJ1ZSJ9.", "c2lnbmF0dXJl"], "template": "session %s ended"},
+  {"name": "github", "parts": ["gh", "p_", "FAKEfakeFAKEfake0000000000"], "template": "use %s here"},
+  {"name": "github fine grained", "parts": ["github_", "pat_", "FAKE0000000000000000000000"], "template": "use %s here"},
+  {"name": "aws key id", "parts": ["AK", "IA", "FAKEFAKEFAKE0000"], "template": "id %s."},
+  {"name": "slack", "parts": ["xo", "xb-", "0000000000-FAKEfake"], "template": "%s"},
+  {"name": "payment key", "parts": ["sk_", "live_", "FAKEfake00000000"], "template": "key %s"},
+  {"name": "google", "parts": ["AI", "za", "FAKEfakeFAKEfakeFAKEfakeFAKEfake000"], "template": "%s"},
+  {"name": "private key", "parts": ["-----BEGIN ", "PRIVATE KEY-----\nZmFrZQ==\n", "-----END PRIVATE KEY-----"], "template": "%s"},
+  {"name": "bearer in text", "parts": ["fake.", "opaque-", "value0001"], "template": "sent Bearer %s to the API"},
+  {"name": "basic in text", "parts": ["ZmFrZTpub3QtYS", "1wYXNzd29yZA=="], "template": "sent Basic %s"},
+  {"name": "url credentials", "parts": ["fake-user:", "fake-pw"], "template": "http://%s@localhost/x"},
+  {"name": "json password", "parts": ["fake-pw-", "0001"], "template": "{\"user\":\"a\",\"password\":\"%s\"}"},
+  {"name": "json nested credentials", "parts": ["fake-value-", "0002"], "template": "{\"credentials\":{\"k\":\"%s\"}}"},
+  {"name": "cut json", "parts": ["fake-value-", "0003"], "template": "{\"access_token\": \"%s"},
+  {"name": "form field", "parts": ["fake-value-", "0004"], "template": "user=a&client_secret=%s&x=1"},
+  {"name": "plain assignment", "parts": ["fake-value-", "0005"], "template": "api_key = %s"},
+  {"name": "markup", "parts": ["fake-value-", "0006"], "template": "<r><password>%s</password></r>"},
+  {"name": "bare value under no name", "parts": ["fake-value-", "0007"], "template": "the code is %s", "miss": true},
+  {"name": "unknown token format", "parts": ["zz_", "fake0000000000000000"], "template": "value %s", "miss": true}
+]

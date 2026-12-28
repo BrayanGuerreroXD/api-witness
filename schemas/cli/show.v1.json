@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "method", "path", "facts", "gaps", "gap_details", "stale_facts"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string"}, "method": {"type": "string"}, "path": {"type": "string"},
+    "handler": {"type": "string"}, "facts": {"type": "integer"}, "stale_facts": {"type": "integer"},
+    "gaps": {"type": "integer"},
+    "gap_details": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+    "declaration": {"$ref": "#/$defs/facts"},
+    "parameters": {"$ref": "#/$defs/facts"},
+    "schema_fields": {"$ref": "#/$defs/facts"},
+    "constraints": {"$ref": "#/$defs/facts"},
+    "outcomes": {"$ref": "#/$defs/facts"},
+    "response_schemas": {"$ref": "#/$defs/facts"},
+    "calls": {"$ref": "#/$defs/facts"},
+    "auth": {"$ref": "#/$defs/facts"}
+  },
+  "$defs": {
+    "facts": {"type": "array", "items": {
+      "type": "object",
+      "required": ["id", "kind", "value", "origin", "label", "stale"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "kind": {"type": "string"}, "operation": {"type": "string"},
+        "subject": {"type": "string"}, "value": {"type": "object"}, "origin": {"type": "string"},
+        "label": {"enum": ["Declared", "Derived", "Framework rule", "Traced by agent", "Needs review"]},
+        "proposed_by": {"type": "string"}, "accepted": {"type": "boolean"}, "observation": {"type": "object"}, "observations": {"type": "array", "items": {"type": "object"}},
+        "stale": {"type": "boolean"}, "conflicts": {"type": "array", "items": {"type": "string"}},
+        "evidence": {"type": "array", "items": {
+          "type": "object", "required": ["id", "type"],
+          "properties": {"id": {"type": "string"}, "type": {"enum": ["source", "rule", "contract", "trace"]}}
+        }}
+      }
+    }},
+    "gap": {
+      "type": "object",
+      "required": ["id", "reason", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "reason": {"type": "string"}, "operation": {"type": "string"},
+        "symbol": {"type": "string"}, "message": {"type": "string"}, "source": {"type": "object"},
+        "candidates": {"type": "array"}, "blocks": {"type": "array"}, "trace_ids": {"type": "array"}
+      }
+    }
+  }
+}

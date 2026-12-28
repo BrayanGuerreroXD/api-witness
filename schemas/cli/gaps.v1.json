@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["gaps", "total", "operations"],
+  "additionalProperties": false,
+  "properties": {
+    "gaps": {"type": "array", "items": {
+      "type": "object",
+      "required": ["id", "reason", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "reason": {"type": "string"}, "operation": {"type": "string"},
+        "symbol": {"type": "string"}, "message": {"type": "string"}, "source": {"type": "object"},
+        "candidates": {"type": "array"}, "blocks": {"type": "array"}, "trace_ids": {"type": "array"}
+      }
+    }},
+    "total": {"type": "integer"},
+    "operations": {"type": "integer"}
+  }
+}

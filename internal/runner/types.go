@@ -40,8 +40,9 @@ func (s StepState) Valid() bool { return slices.Contains(StepStates(), s) }
 // RunState summarises a whole run.
 type RunState string
 
-// The run states. A run fails when any step ended in a state other than passed
-// or skipped.
+// The run states. A run fails when a step ended in a state other than passed or
+// skipped, or when a step that is not marked always was skipped because a value
+// it needs is missing. A skipped always step alone does not fail a run.
 const (
 	RunRunning   RunState = "running"
 	RunPassed    RunState = "passed"

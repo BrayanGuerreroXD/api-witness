@@ -35,7 +35,7 @@ type OperationView struct {
 	ResponseSchemas []FactView `json:"response_schemas,omitempty"`
 	Calls           []FactView `json:"calls,omitempty"`
 	Auth            []FactView `json:"auth,omitempty"`
-	Gaps            []GapView  `json:"gaps,omitempty"`
+	GapDetails      []GapView  `json:"gap_details"` // always present
 }
 
 // FactRequest names a fact.
