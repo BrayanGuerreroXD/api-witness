@@ -167,3 +167,21 @@ func TestAC_CL_2_ShowWithoutGaps(t *testing.T) {
 		t.Errorf("%v\n%s", err, data)
 	}
 }
+
+// validateData checks the data of a --json document against its schema.
+func validateData(t *testing.T, name, stdout string) {
+	t.Helper()
+	var document struct {
+		Data json.RawMessage `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &document); err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(document.Data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := compileSchema(t, name).Validate(value); err != nil {
+		t.Errorf("%s: %v\n%s", name, err, document.Data)
+	}
+}
