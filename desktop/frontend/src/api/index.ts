@@ -27,7 +27,9 @@ export interface Backend {
 export async function createBackend(): Promise<Backend> {
   if (import.meta.env.VITE_FAKE === "1" || !hasWailsRuntime()) {
     const { createFakeClient } = await import("./fake");
-    return { client: createFakeClient({ stepMs: 200 }), demo: true };
+    const { variant } = await import("./fake-variants");
+    const client = variant(createFakeClient({ stepMs: 200 }), window.location.search);
+    return { client, demo: true };
   }
   const { createWailsClient } = await import("./wails");
   return { client: createWailsClient(), demo: false };
