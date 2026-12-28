@@ -28,9 +28,9 @@ export function Navigation({
   return (
     <nav
       aria-label={messages.navigation}
-      className="w-36 shrink-0 border-line border-r bg-sunken p-1.5"
+      className="w-36 shrink-0 border-line border-r bg-sunken p-1.5 @max-3xl:w-full @max-3xl:border-r-0 @max-3xl:border-b"
     >
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-0.5 @max-3xl:flex-row @max-3xl:flex-wrap">
         {sections.map(({ id, icon: Icon }) => (
           <li key={id}>
             <button

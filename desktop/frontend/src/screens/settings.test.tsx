@@ -74,9 +74,4 @@ describe("settings", () => {
     click("Confirm");
     await waitFor(() => expect(client.state.runs).toHaveLength(0));
   });
-
-  it("says that agents come later", async () => {
-    await openSettings();
-    expect(await screen.findByText(/Agent status is available/)).toBeDefined();
-  });
 });

@@ -20,12 +20,15 @@ export function TopBar({ project, pending, busy, onSwitch, onAnalyze, onApproval
       .join(", ") || messages.frameworkUnknown;
 
   return (
-    <header className="flex items-center gap-3 border-line border-b bg-raised px-3 py-1.5">
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-line border-b bg-raised px-3 py-1.5">
       <span className="font-semibold">{messages.appName}</span>
       {project ? (
         <>
           <span className="border-line border-l pl-3 font-mono">{project.name}</span>
-          <span className="truncate text-muted">
+          <span
+            className="truncate text-muted @max-3xl:whitespace-normal"
+            title={messages.projectSummary(framework, project.operations, project.gaps)}
+          >
             {messages.projectSummary(framework, project.operations, project.gaps)}
           </span>
           <button type="button" className="btn" onClick={onSwitch}>

@@ -1,4 +1,5 @@
 import type { FactKind, GapReason, RunState, StepState } from "./api/types";
+import { agentMessages } from "./messages-agents";
 import { workMessages } from "./messages-work";
 
 const gapReasons: Record<GapReason, string> = {
@@ -55,6 +56,7 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 /** Every text the interface shows, in one catalogue so it can be translated. */
 export const messages = {
   ...workMessages,
+  ...agentMessages,
   appName: "ApiWitness",
   noProject: "No project",
   analyze: "Analyze",
@@ -71,7 +73,6 @@ export const messages = {
   versionUnavailable: "Version unavailable",
   version: (version: string) => `Version ${version}`,
   demoData: "Demo data",
-  investigateLater: "available in a later version",
   frameworkUnknown: "Framework not detected",
   switchProject: "Switch project",
   editorOpened: (place: string) => `Opened ${place} in the editor.`,
@@ -151,7 +152,7 @@ export const messages = {
     source: "Source",
     rule: (id: string) => `Framework rule ${id}`,
     trigger: "Triggered by",
-    trace: (id: string, agent: string) => `Trace ${id} by ${agent}`,
+    trace: (id: string, agent: string, model: string) => `Trace ${id} by ${agent} (${model})`,
     assumptions: "Assumptions",
     contract: "API description",
     conflictsWith: "Disagrees with",

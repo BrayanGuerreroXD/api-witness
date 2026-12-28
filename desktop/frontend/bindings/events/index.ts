@@ -19,6 +19,11 @@ export const AnalyzeProgress = "analyze:progress";
 export const CloseRequested = "close:requested";
 
 /**
+ * Name of the custom event "investigation:progress".
+ */
+export const InvestigationProgress = "investigation:progress";
+
+/**
  * Name of the custom event "run:progress".
  */
 export const RunProgress = "run:progress";

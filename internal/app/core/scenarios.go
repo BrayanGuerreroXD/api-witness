@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"slices"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/brayanguerrero/apiwitness/internal/scenario"
@@ -16,20 +17,28 @@ func (s *Service) ListScenarios(ctx context.Context, req app.ListScenariosReques
 	if err != nil {
 		return none, err
 	}
-	files, err := w.store.List(ctx)
+	entries, err := w.store.Entries(ctx)
+	if err != nil {
+		return none, wrap(err)
+	}
+	if req.DraftsOnly {
+		entries = slices.DeleteFunc(entries, func(e scenario.Entry) bool { return !e.Draft })
+	}
+	rows, err := s.rows(ctx, w.store, entries)
+	if err != nil {
+		return none, wrap(err)
+	}
+	hashes, err := w.db.approvedHashes(ctx)
 	if err != nil {
 		return none, wrap(err)
 	}
 	var all []app.ScenarioSummary
-	for _, f := range files {
-		if req.DraftsOnly && !f.Draft {
-			continue
+	for _, r := range rows {
+		if r != nil {
+			row := r.row
+			row.Approved = approved(row, r.hash, hashes[row.ID])
+			all = append(all, row)
 		}
-		summary, err := w.summary(ctx, f)
-		if err != nil {
-			return none, err
-		}
-		all = append(all, summary)
 	}
 	return paginate(all, req.PageRequest)
 }

@@ -68,3 +68,35 @@
     @apply text-sm font-semibold text-muted;
   }
 }
+
+/* The chosen item is marked by a bar as well as by its colour. */
+@layer components {
+  [aria-current]:not([aria-current="false"]),
+  [aria-pressed="true"],
+  [aria-selected="true"] {
+    box-shadow: inset 3px 0 0 var(--aw-accent);
+  }
+
+  .cm-line.cm-cited {
+    box-shadow: inset 3px 0 0 var(--aw-accent);
+  }
+}
+
+/* Nothing moves for a person who asked the system for less motion. */
+/* biome-ignore-start lint/complexity/noImportantStyles: the preference must win over every style. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  progress:indeterminate {
+    appearance: none;
+    background: var(--aw-accent);
+  }
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: the preference must win over every style. */

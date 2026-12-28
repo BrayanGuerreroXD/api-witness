@@ -17,11 +17,14 @@ interface Props extends Evidence {
 export function Columns(props: Props) {
   const { source, onOpen, listTitle, list, detailTitle, children, subject } = props;
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 @max-3xl:flex-col @max-3xl:overflow-auto">
       <Panel title={listTitle} side="left" initialWidth={260} maxWidth={360}>
         {list}
       </Panel>
-      <section aria-label={detailTitle} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <section
+        aria-label={detailTitle}
+        className="flex min-h-0 min-w-0 flex-1 flex-col @max-3xl:flex-none"
+      >
         {children}
       </section>
       <Panel
@@ -34,21 +37,5 @@ export function Columns(props: Props) {
         <EvidencePanel subject={subject} source={source} onOpen={onOpen} />
       </Panel>
     </div>
-  );
-}
-
-/** One row of a scenario or run list. */
-export function ListRow(props: { current: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <li>
-      <button
-        type="button"
-        aria-current={props.current || undefined}
-        onClick={props.onClick}
-        className="flex w-full flex-col items-start gap-0.5 border-line border-b px-3 py-2 text-left hover:bg-hover aria-[current]:bg-selected"
-      >
-        {props.children}
-      </button>
-    </li>
   );
 }

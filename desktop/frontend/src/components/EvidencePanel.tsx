@@ -52,7 +52,8 @@ function useExcerpt(cite: SourceRef, source: Props["source"]): Loaded | undefine
   return loaded?.key === key ? loaded : undefined;
 }
 
-function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "subject">) {
+/** The cited lines of one reference, with a way to the editor. */
+export function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "subject">) {
   const loaded = useExcerpt(cite, source);
   const view = loaded?.view;
   const start = cite.start_line ?? 1;
@@ -95,7 +96,7 @@ function Record({ record, ...rest }: { record: Evidence } & Omit<Props, "subject
   const title = rule
     ? messages.evidence.rule(rule.id)
     : trace
-      ? messages.evidence.trace(trace.id, trace.agent)
+      ? messages.evidence.trace(trace.id, trace.agent, trace.model)
       : contract
         ? messages.evidence.contract
         : messages.evidence.source;

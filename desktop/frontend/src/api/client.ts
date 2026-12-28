@@ -3,9 +3,11 @@ import type {
   AgentStatus,
   ApprovalView,
   ChangeSet,
+  ConsentView,
   EnvironmentView,
   ExportResult,
   GapView,
+  InvestigationView,
   OperationSummary,
   OperationView,
   Progress,
@@ -22,6 +24,7 @@ import type {
   SettingsView,
   SourceRef,
   SourceView,
+  TraceView,
   ValidationReport,
 } from "./types";
 
@@ -109,6 +112,22 @@ export interface SettingsClient {
   listAgents(): Promise<AgentStatus[]>;
 }
 
+export interface InvestigationClient {
+  getConsent(projectId: string, agent: string): Promise<ConsentView>;
+  acceptConsent(projectId: string, agent: string): Promise<ConsentView>;
+  /**
+   * Has an agent follow a gap. Aborting the signal stops the agent; the call
+   * still ends only when the agent is gone.
+   */
+  investigate(
+    projectId: string,
+    gapId: string,
+    agent: string,
+    options: AnalyzeOptions,
+  ): Promise<InvestigationView>;
+  getTrace(projectId: string, traceId: string): Promise<TraceView>;
+}
+
 export interface WindowClient {
   info(): Promise<SystemInfo>;
   /** While true, closing the window asks first. */
@@ -124,4 +143,5 @@ export interface ApiClient
     ScenarioClient,
     RunClient,
     SettingsClient,
+    InvestigationClient,
     WindowClient {}
