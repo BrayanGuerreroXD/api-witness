@@ -1,0 +1,26 @@
+/* The texts of the OpenAPI comparison. */
+export const contractMessages = {
+  open: "Compare with OpenAPI",
+  title: "OpenAPI comparison",
+  back: "Back to the operations",
+  intro: "Compare a contract with what the code says. The contract never overrides the code.",
+  path: "OpenAPI file",
+  pathHint: "A path inside the project, or choose a file.",
+  choose: "Choose file",
+  compare: "Compare",
+  comparing: "Comparing",
+  remove: "Remove contract",
+  file: (path: string, version: string, operations: number) =>
+    `${path} · OpenAPI ${version} · ${operations} ${operations === 1 ? "operation" : "operations"}`,
+  matched: (n: number) => `${n} statements match.`,
+  notRead: "Not read",
+  different: "Different",
+  onlyCode: "Only in code",
+  onlyContract: "Only in the contract",
+  section: (title: string, n: number) => `${title} (${n})`,
+  nothing: "Nothing.",
+  codeSide: "Code",
+  contractSide: "Contract",
+  differs: (fields: string) => `Differs in ${fields}`,
+  mayHide: "Gaps that may hide some of this",
+};
