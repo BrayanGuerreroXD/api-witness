@@ -1,0 +1,8 @@
+{
+  "name": "apiwitness-newman",
+  "private": true,
+  "description": "Runs exported collections in tests. Isolated from the frontend.",
+  "devDependencies": {
+    "newman": "6.2.3"
+  }
+}
