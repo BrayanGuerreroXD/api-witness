@@ -1,0 +1,213 @@
+{
+ "endpoint": "express-register",
+ "arm": "apiwitness",
+ "rep": 1,
+ "ran_first_of_pair": false,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "b905203eba53aa74fb6176bb234c0845117d7522e15a9cf7f5b1bdd88b38c85c",
+ "task_sha256": "35eef6d9eb52f9b656a6d4800873f71317054837dbf5c9e8bdfafa725698b060",
+ "status": "ok",
+ "estimated_usage_usd": 0.0575722,
+ "seconds": 14.432374,
+ "turns": 5,
+ "tool_calls": {
+  "mcp__apiwitness__get_operation": 1,
+  "mcp__apiwitness__get_source": 3
+ },
+ "answer": "{\"request_fields\": [\n{\"in\": \"body\", \"name\": \"user.email\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"unique\"]},\n{\"in\": \"body\", \"name\": \"user.username\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"unique\"]},\n{\"in\": \"body\", \"name\": \"user.password\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\"]},\n{\"in\": \"body\", \"name\": \"user.image\", \"type\": \"string\", \"rules\": []},\n{\"in\": \"body\", \"name\": \"user.bio\", \"type\": \"string\", \"rules\": []}\n],\n\"tests\": [\n{\"name\": \"registers a user with email, username and password\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.id\", \"user.email\", \"user.username\", \"user.bio\", \"user.image\", \"user.token\"]},\n{\"name\": \"registers a user with optional image and bio\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.image\", \"user.bio\", \"user.token\"]},\n{\"name\": \"rejects a missing or blank email\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects a missing or blank username\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.username\"]},\n{\"name\": \"rejects a missing or blank password\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.password\"]},\n{\"name\": \"rejects a body without the user wrapper, reporting email first\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects an email already taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects a username already taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.username\"]},\n{\"name\": \"reports both errors when email and username are taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.email\", \"errors.username\"]},\n{\"name\": \"fails when email is not a string, as trim is called on it\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []},\n{\"name\": \"answers 500 to malformed JSON, as the error handler ignores the parser's status\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []}\n]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [
+    {
+     "name": "apiwitness",
+     "status": "connected"
+    }
+   ],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read",
+    "mcp__apiwitness__get_operation",
+    "mcp__apiwitness__get_project",
+    "mcp__apiwitness__get_scenario",
+    "mcp__apiwitness__get_source",
+    "mcp__apiwitness__list_gaps",
+    "mcp__apiwitness__list_operations",
+    "mcp__apiwitness__list_scenarios",
+    "mcp__apiwitness__search_symbols",
+    "mcp__apiwitness__validate_scenario"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_operation",
+      "id": "toolu_01MvGCbvCzrvxQJBsJcfZXN9",
+      "input": {
+       "operation": "POST /api/users"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01MvGCbvCzrvxQJBsJcfZXN9",
+      "content": "[3380 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01F11Li6niawkTmYiZx9ASqd",
+      "input": {
+       "path": "src/app/routes/auth/auth.service.ts",
+       "end_line": 100
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01F11Li6niawkTmYiZx9ASqd",
+      "content": "[2844 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_015y458vhxRd4oVZFtZy71CP",
+      "input": {
+       "path": "src/app/routes/auth/auth.controller.ts",
+       "end_line": 30
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_015y458vhxRd4oVZFtZy71CP",
+      "content": "[958 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01FsrUU7DeMxV2Qn98uPQcUA",
+      "input": {
+       "path": "src/main.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01FsrUU7DeMxV2Qn98uPQcUA",
+      "content": "[1500 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\": [\n{\"in\": \"body\", \"name\": \"user.email\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"unique\"]},\n{\"in\": \"body\", \"name\": \"user.username\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"unique\"]},\n{\"in\": \"body\", \"name\": \"user.password\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\"]},\n{\"in\": \"body\", \"name\": \"user.image\", \"type\": \"string\", \"rules\": []},\n{\"in\": \"body\", \"name\": \"user.bio\", \"type\": \"string\", \"rules\": []}\n],\n\"tests\": [\n{\"name\": \"registers a user with email, username and password\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.id\", \"user.email\", \"user.username\", \"user.bio\", \"user.image\", \"user.token\"]},\n{\"name\": \"registers a user with optional image and bio\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.image\", \"user.bio\", \"user.token\"]},\n{\"name\": \"rejects a missing or blank email\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects a missing or blank username\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.username\"]},\n{\"name\": \"rejects a missing or blank password\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.password\"]},\n{\"name\": \"rejects a body without the user wrapper, reporting email first\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects an email already taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects a username already taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.username\"]},\n{\"name\": \"reports both errors when email and username are taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.email\", \"errors.username\"]},\n{\"name\": \"fails when email is not a string, as trim is called on it\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []},\n{\"name\": \"answers 500 to malformed JSON, as the error handler ignores the parser's status\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []}\n]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 5,
+   "result": "{\"request_fields\": [\n{\"in\": \"body\", \"name\": \"user.email\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"unique\"]},\n{\"in\": \"body\", \"name\": \"user.username\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"unique\"]},\n{\"in\": \"body\", \"name\": \"user.password\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\"]},\n{\"in\": \"body\", \"name\": \"user.image\", \"type\": \"string\", \"rules\": []},\n{\"in\": \"body\", \"name\": \"user.bio\", \"type\": \"string\", \"rules\": []}\n],\n\"tests\": [\n{\"name\": \"registers a user with email, username and password\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.id\", \"user.email\", \"user.username\", \"user.bio\", \"user.image\", \"user.token\"]},\n{\"name\": \"registers a user with optional image and bio\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.image\", \"user.bio\", \"user.token\"]},\n{\"name\": \"rejects a missing or blank email\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects a missing or blank username\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.username\"]},\n{\"name\": \"rejects a missing or blank password\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.password\"]},\n{\"name\": \"rejects a body without the user wrapper, reporting email first\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects an email already taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.email\"]},\n{\"name\": \"rejects a username already taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.username\"]},\n{\"name\": \"reports both errors when email and username are taken\", \"condition\": \"conflict\", \"status\": 422, \"response_fields\": [\"errors.email\", \"errors.username\"]},\n{\"name\": \"fails when email is not a string, as trim is called on it\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []},\n{\"name\": \"answers 500 to malformed JSON, as the error handler ignores the parser's status\", \"condition\": \"server_error\", \"status\": 500, \"response_fields\": []}\n]}",
+   "subtype": "success",
+   "total_cost_usd": 0.0575722,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 9931,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 9931,
+    "cache_read_input_tokens": 13362,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 6,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 2510,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 2510,
+      "cache_read_input_tokens": 7421,
+      "input_tokens": 2,
+      "output_tokens": 1337,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 1650,
+    "output_tokens_details": {
+     "thinking_tokens": 560
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}
