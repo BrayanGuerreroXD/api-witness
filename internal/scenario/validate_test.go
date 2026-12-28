@@ -219,7 +219,7 @@ func TestStructureAndRequestValues(t *testing.T) {
 		{"missing field", post("{name: A}"), CodeConstraint},
 		{"missing body", "    operation: POST /api/users\n", CodeConstraint},
 		{"blank as invalid input", post(`{name: ""}`) + "    condition: invalid_input\n", ""},
-		{"bad extract", "    operation: GET /api/users/{id}\n    request: {path: {id: 1}}\n    extract: {x: \"status\"}\n", CodeInvalidPath},
+		{"bad extract", "    operation: GET /api/users/{id}\n    request: {path: {id: 1}}\n    extract: {x: \"cookie\"}\n", CodeInvalidPath},
 		{"env and generator", post(`{name: "{{env.who}}", email: "{{$randomEmail}}", age: 18}`), ""},
 	}
 	for _, tt := range tests {

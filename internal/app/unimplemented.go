@@ -107,7 +107,7 @@ func (Unimplemented) SaveScenarioDraft(_ context.Context, _ SaveDraftRequest) (S
 }
 
 // ApproveDraft returns a not_implemented error.
-func (Unimplemented) ApproveDraft(_ context.Context, _ ScenarioRequest) (ScenarioView, error) {
+func (Unimplemented) ApproveDraft(_ context.Context, _ ApproveDraftRequest) (ScenarioView, error) {
 	return ScenarioView{}, notImplemented("ApproveDraft")
 }
 

@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"os"
 	"strings"
 	"testing"
@@ -144,5 +145,21 @@ func TestRunThirdSignalAbandons(t *testing.T) {
 	got := f.do(t, invocation{args: []string{"run", "s", "--env", "local", "--yes"}, signals: signals})
 	if got.code != ExitFailed || !strings.Contains(got.stderr, "stopped before the run ended") {
 		t.Errorf("%+v", got)
+	}
+}
+
+func TestEnvAddTakesVariables(t *testing.T) {
+	f := newFake()
+	got := f.do(t, invocation{args: []string{"env", "add", "local", "--url", "http://localhost:1",
+		"--var", "tenant=a=b", "--var", "key=env:API_KEY"}})
+	want := map[string]string{"tenant": "a=b", "key": "env:API_KEY"}
+	if got.code != ExitOK || !maps.Equal(f.environment.Vars, want) {
+		t.Errorf("%+v %v", got, f.environment.Vars)
+	}
+	for _, bad := range [][]string{{"--var", "hunter2"}, {"--var", "a=1", "--var", "a=2"}} {
+		got := newFake().do(t, invocation{args: append([]string{"env", "add", "local", "--url", "http://x"}, bad...)})
+		if got.code != ExitInvalid || strings.Contains(got.stderr, "hunter2") {
+			t.Errorf("%v: %+v", bad, got)
+		}
 	}
 }

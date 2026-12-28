@@ -1,6 +1,7 @@
 package spring
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/reader"
@@ -123,21 +124,12 @@ func (a *analysis) implementations(c *class) []*class {
 		out = append(out, c)
 	}
 	for _, s := range a.idx.Implementations(c.qualified) {
-		if impl := a.classes[s.Qualified]; impl != nil && impl != c {
+		// Another program may declare the same name.
+		if impl := a.classes[s.Qualified]; impl != nil && impl != c && !slices.Contains(out, impl) {
 			out = append(out, impl)
 		}
 	}
 	return out
-}
-
-// typeName is the simple name of a type, qualified when several share it.
-func (a *analysis) typeName(c *class) string {
-	for _, other := range a.ordered {
-		if other != c && other.short == c.short && other.kind != kindAnnotation {
-			return c.qualified
-		}
-	}
-	return c.short
 }
 
 // stereotyped reports whether a type carries one of the annotations, directly

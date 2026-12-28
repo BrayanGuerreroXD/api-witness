@@ -3,6 +3,7 @@ package spring
 import (
 	"encoding/xml"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/reader"
@@ -52,6 +53,9 @@ func parsePom(file, text string) *pom {
 			if t.Name.Local == "dependency" || t.Name.Local == "plugin" {
 				block = map[string]xmlValue{}
 				out.blocks = append(out.blocks, block)
+				if slices.Contains(stack, "dependencyManagement") || t.Name.Local == "dependency" && slices.Contains(stack, "plugin") {
+					block["managed"] = xmlValue{}
+				}
 			}
 		case xml.EndElement:
 			if len(stack) > 0 {
@@ -67,7 +71,8 @@ func parsePom(file, text string) *pom {
 			}
 			v := xmlValue{value, strings.Count(text[:offset], "\n") + 1}
 			out.values[strings.Join(stack, "/")] = v
-			if block != nil && len(stack) > 1 {
+			// What a dependency excludes is not what it names.
+			if block != nil && len(stack) > 1 && !slices.Contains(stack, "exclusions") {
 				block[stack[len(stack)-1]] = v
 			}
 		}
@@ -127,6 +132,8 @@ func (m *module) readMaven(idx *reader.Index, file string, poms map[string]*pom)
 	if p == nil {
 		return
 	}
+	m.artifact = p.values["project/artifactId"].text
+	m.dependencies = mavenDependencies(poms, m.dir)
 	var web, flux bool
 	for _, b := range p.blocks {
 		m.dependency(idx, file, b["artifactId"].text, b["artifactId"].line, &web, &flux)
@@ -140,5 +147,26 @@ func (m *module) readMaven(idx *reader.Index, file string, poms map[string]*pom)
 				m.spring, m.evidence = true, idx.RefLines(file, v.line, v.line, "")
 			}
 		}
+	}
+}
+
+// mavenDependencies lists what a module and the poms above it declare for the
+// running program.
+func mavenDependencies(poms map[string]*pom, dir string) []string {
+	var out []string
+	for {
+		if p := poms[dir]; p != nil {
+			for _, b := range p.blocks {
+				_, managed := b["managed"]
+				_, isDependency := b["groupId"]
+				if isDependency && !managed && b["scope"].text != "test" {
+					out = append(out, b["artifactId"].text)
+				}
+			}
+		}
+		if dir == "" {
+			return out
+		}
+		dir = dirOf(dir)
 	}
 }

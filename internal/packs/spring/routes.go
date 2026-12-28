@@ -71,14 +71,15 @@ func (a *analysis) hasUnmapped(c *class) bool {
 	})
 }
 
-// silentControllers makes sure that a project whose controllers gave no
-// operation says why for each of them.
-func (a *analysis) silentControllers() {
-	if slices.ContainsFunc(a.facts, func(f knowledge.Fact) bool { return f.Kind == knowledge.KindOperation }) {
+// silentControllers makes sure that a program whose controllers gave no
+// operation says why for each of them. before is how many facts there were.
+func (a *analysis) silentControllers(before int) {
+	if slices.ContainsFunc(a.facts[before:], func(f knowledge.Fact) bool { return f.Kind == knowledge.KindOperation }) {
 		return
 	}
 	for _, c := range a.ordered {
-		if c.abstract || !a.stereotyped(c, controllerNames...) {
+		listedElsewhere := slices.ContainsFunc(a.conflicts, func(x *conflict) bool { return x.module == a.scope.app })
+		if c.abstract || listedElsewhere || !a.stereotyped(c, controllerNames...) {
 			continue
 		}
 		reported := slices.ContainsFunc(a.gapKeys, func(k gapKey) bool { return k.path == c.file })

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 )
 
 // Segment is one step of a body path: a field name or an array index.
@@ -75,4 +77,33 @@ func Lookup(body any, path string) (any, bool) {
 		}
 	}
 	return body, true
+}
+
+// BodySource returns the path of an extraction source that reads the body,
+// such as "body.id" or "body[0].id".
+func BodySource(source string) (path string, ok bool) {
+	if rest, ok := strings.CutPrefix(source, "body."); ok {
+		return rest, true
+	}
+	if rest, ok := strings.CutPrefix(source, "body"); ok && strings.HasPrefix(rest, "[") {
+		return rest, true
+	}
+	return "", false
+}
+
+// validSource reports whether an extraction source is "status",
+// "header.<name>" or a body path.
+func validSource(source string) bool {
+	if path, ok := BodySource(source); ok {
+		_, err := ParsePath(path)
+		return err == nil
+	}
+	name, ok := strings.CutPrefix(source, "header.")
+	return source == "status" || ok && name != ""
+}
+
+// validAssertedType reports whether a type assertion can be judged: a neutral
+// type, or the family "array" or "map" ("object" is a neutral type itself).
+func validAssertedType(t string) bool {
+	return t == knowledge.TypeArray || t == knowledge.TypeMap || knowledge.ValidType(t)
 }

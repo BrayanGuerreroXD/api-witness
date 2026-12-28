@@ -116,7 +116,8 @@ func (a *analysis) param(controller *class, m *method, p param, anns annotations
 	}
 	value := knowledge.Value{Location: location, Name: name, Type: a.neutral(t), Schema: a.schemaOf(t), Required: &required}
 	value.Enum, _ = a.enumOf(t)
-	wrapped := location == "body" && a.module(controller.file).wrapped
+	_, _, wrapped := a.settingsOf(controller.file)
+	wrapped = wrapped && location == "body"
 	if wrapped {
 		// The body holds the schema under a root element, so it is not the schema.
 		value.Type, value.Schema = "object", ""
