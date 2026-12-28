@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
 )
 
 // MaxFileSize is the size above which a file is skipped.
@@ -28,6 +29,8 @@ const sniffSize = 8000
 type Options struct {
 	// Exclude lists globs of paths to skip, besides the built-in folders.
 	Exclude []string
+	// Languages lists the languages whose sources are parsed; empty means all.
+	Languages []syntax.Language
 }
 
 // SkipReason says why an entry was not read.
@@ -42,25 +45,52 @@ const (
 	SkipOutsideRoot SkipReason = "outside_root"
 	SkipLink        SkipReason = "link" // inside the root: the target is read at its own path
 	SkipUnreadable  SkipReason = "unreadable"
-	SkipIrregular   SkipReason = "irregular" // a device, pipe or unusable name
+	SkipIrregular   SkipReason = "irregular"    // a device, pipe or unusable name
+	SkipNotRelevant SkipReason = "not_relevant" // never opened: nothing reads it
 )
 
-// Skipped is an entry that was not read. A skipped folder is listed once.
+// Skipped is an entry that was not read. A skipped folder is listed once. The
+// files that are not relevant are only counted, in one entry without a path.
 type Skipped struct {
 	Path   string     `json:"path"`
 	Reason SkipReason `json:"reason"`
+	Count  int        `json:"count,omitempty"`
 }
 
-// Discover walks the project and returns the files to read and the entries it
-// left out, both sorted, with slash-separated paths relative to the root. Links
-// and junctions are never followed.
+// Discover returns the files the product reads and the entries it left out,
+// both sorted, with slash-separated paths relative to the root. Links and
+// junctions are never followed.
 func Discover(ctx context.Context, root *project.Root, opts Options) ([]string, []Skipped, error) {
+	paths, skipped, err := walk(ctx, root, opts)
+	if err != nil {
+		return nil, nil, err
+	}
+	reasons := make([]SkipReason, len(paths))
+	forEach(ctx, len(paths), func(i int) { _, reasons[i] = readFile(root, paths[i], sniffSize) })
+	if err := ctx.Err(); err != nil {
+		return nil, nil, fmt.Errorf("discover files: %w", err)
+	}
+	var files []string
+	for i, p := range paths {
+		if reasons[i] == "" {
+			files = append(files, p)
+		} else {
+			skipped = append(skipped, Skipped{Path: p, Reason: reasons[i]})
+		}
+	}
+	sortSkipped(skipped)
+	return files, skipped, nil
+}
+
+// walk lists the files to read and the entries left out without opening any.
+func walk(ctx context.Context, root *project.Root, opts Options) ([]string, []Skipped, error) {
 	globs, err := compileGlobs(opts.Exclude)
 	if err != nil {
 		return nil, nil, err
 	}
 	var files []string
 	var skipped []Skipped
+	irrelevant := 0
 	err = filepath.WalkDir(root.Dir(), func(abs string, entry fs.DirEntry, walkErr error) error {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -79,7 +109,11 @@ func Discover(ctx context.Context, root *project.Root, opts Options) ([]string, 
 		}
 		if reason == "" {
 			if !entry.IsDir() {
-				files = append(files, rel)
+				if opts.relevant(rel) {
+					files = append(files, rel)
+				} else {
+					irrelevant++
+				}
 			}
 			return nil
 		}
@@ -91,6 +125,9 @@ func Discover(ctx context.Context, root *project.Root, opts Options) ([]string, 
 	})
 	if err != nil {
 		return nil, nil, fmt.Errorf("discover files: %w", err)
+	}
+	if irrelevant > 0 {
+		skipped = append(skipped, Skipped{Reason: SkipNotRelevant, Count: irrelevant})
 	}
 	slices.Sort(files)
 	sortSkipped(skipped)
@@ -132,8 +169,7 @@ func classify(root *project.Root, rel, abs string, entry fs.DirEntry, globs []*r
 	if !entry.Type().IsRegular() && entry.Type()&fs.ModeIrregular == 0 {
 		return SkipIrregular
 	}
-	_, reason := readFile(root, rel, sniffSize)
-	return reason
+	return ""
 }
 
 // readFile returns up to limit bytes of a file, or why it cannot be read.
