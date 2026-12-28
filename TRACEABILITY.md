@@ -15,7 +15,7 @@ from this table.
 
 A test whose name has spaces is in `desktop/frontend`. "met" for a
 criterion with tests means those tests pass; it does not mean more than they
-check. No run of the GitHub workflows is recorded here.
+check. Nothing is checked on another machine automatically.
 
 ## Summary
 
@@ -30,12 +30,12 @@ check. No run of the GitHub workflows is recorded here.
 
 | Criterion | Meaning | Proof | State |
 |---|---|---|---|
-| AC-AR-1 | A clean Windows checkout builds both binaries | CI job `test` on windows-2025; its steps were run by hand in a clean clone of the development machine. No run of GitHub is recorded | partly met |
+| AC-AR-1 | A clean Windows checkout builds both binaries | By hand with the commands of CONTRIBUTING, in a clean clone on the development machine. Nothing is checked on another machine automatically | partly met |
 | AC-AR-2 | A forbidden import fails a test | `TestAC_AR_2_ForbiddenImportIsReported`<br>`TestAC_AR_2_FrameworkNameInModelIsReported` | met |
 | AC-AR-3 | Analysing changes nothing in the project | `TestAC_RD_5_AC_AR_3_NothingRunsOrChanges` | met |
 | AC-AR-4 | Two writing processes lose nothing and see no lock error | `TestAC_AR_4_TwoProcessesWriteWithoutLoss` | met |
 | AC-AR-5 | A change made by the CLI shows in the open app within two seconds | `TestAC_AR_5_AChangeByAnotherProcessIsSeenInTime`<br>`TestAC_AR_5_reads the project again without losing the selection`<br>By hand in the real window: [MVP record](#mvp-record) | met |
-| AC-AR-6 | Released programs start on Windows without development tools | `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`<br>Run by hand against the packaged programs with a minimal PATH, and by the `package` job; no clean machine was used | partly met |
+| AC-AR-6 | Released programs start on Windows without development tools | `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`<br>Run by hand against the release files with a minimal PATH, on the development machine, not a clean one | partly met |
 | AC-AR-7 | A database of a newer version is refused and left unchanged | `TestAC_AR_7_NewerSchemaIsRefusedAndUnchanged` | met |
 
 ## Knowledge model
@@ -125,7 +125,7 @@ check. No run of the GitHub workflows is recorded here.
 | AC-DK-1 | The MVP path works in the app alone | `TestAC_DK_1_goes from a folder to a run and an export`<br>By hand on two real projects with stand-in APIs: [MVP record](#mvp-record). No agent trace was accepted on a real project | partly met |
 | AC-DK-2 | Selecting a fact shows the right file and lines | `TestAC_DK_2_shows the evidence of a selected fact`<br>`TestAC_DK_2_shows the file and lines of every`<br>`TestAC_DK_2_shows the file and the cited lines of a rule` | met |
 | AC-DK-3 | A run request of an agent appears within two seconds and runs when approved | `TestAC_DK_3_ARequestOfAnAgentAppearsInTimeAndRunsWhenApproved`<br>`TestAC_DK_3_shows a request of an agent within two seconds and runs it`<br>Also by hand: [MVP record](#mvp-record) | met |
-| AC-DK-4 | Playwright covers the main path on fakes; a smoke test starts the packaged app | Playwright suite in desktop/frontend/e2e. The smoke test of the packaged app is `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`, run by hand and by the `package` job | met |
+| AC-DK-4 | Playwright covers the main path on fakes; a smoke test starts the packaged app | Playwright suite in desktop/frontend/e2e and `TestAC_AR_6_ReleasedBinariesStartWithoutDevelopmentTools`, both run by hand | met |
 | AC-DK-5 | No serious accessibility issue; the main path works by keyboard | `TestAC_DK_5_`<br>`TestAC_DK_5_a cut comparison has no serious issue`<br>`TestAC_DK_5_every flow works with the keyboard alone`<br>`TestAC_DK_5_gives each label its own icon and text`<br>`TestAC_DK_5_investigation states have no serious issue in`<br>`TestAC_DK_5_moves the selection with the keyboard`<br>`TestAC_DK_5_the contract comparison has no serious issue in`<br>`TestAC_DK_5_walks every screen in the` | met |
 | AC-DK-6 | 1,000 operations list within a second | `TestAC_DK_6_1000 operations and 5000 scenarios stay responsive`<br>`TestAC_DK_6_a comparison of thousands of statements stays responsive`<br>`TestAC_DK_6_builds only the visible rows of 1000 operations` | met |
 | AC-DK-7 | A script in a response is shown, not run | `TestAC_DK_7_shows a response that holds a script as text`<br>`TestAC_DK_7_shows markup as text and never as elements`<br>Also by hand: [MVP record](#mvp-record) | met |
@@ -157,8 +157,8 @@ check. No run of the GitHub workflows is recorded here.
 | AC-PR-2 | The same path without an agent or network | By hand: [MVP record](#mvp-record) | met |
 | AC-PR-3 | A published comparison of an agent alone and with ApiWitness | `TestAC_PR_3_TheHarnessRunsBothArmsAndResumes`<br>`TestAC_PR_3_WrongClaimsAreCounted`<br>[comparison/README.md](comparison/README.md). It found no difference in accuracy | met |
 | AC-QR-1 | A clean clone passes the checks without docs/ | By hand: a fresh clone ran `go run ./internal/devtools/check` (Go checks; the frontend needs `pnpm install`) | met |
-| AC-QR-2 | CI fails on format, lint, type, test, licence or vulnerability | The steps are in .github/workflows/ci.yml; no failing run is recorded | partly met |
-| AC-QR-3 | A disallowed licence fails CI | `TestAC_QR_3_DisallowedLicenceFails` | met |
+| AC-QR-2 | The checks fail on a format, lint, type, test, licence or vulnerability problem | The commands listed in CONTRIBUTING, run by a person. Nothing runs them automatically on another machine | partly met |
+| AC-QR-3 | A disallowed licence fails the licence check | `TestAC_QR_3_DisallowedLicenceFails`<br>The check is a command a person runs | met |
 | AC-QR-4 | No criterion of a finished milestone is unmapped | `TestAC_QR_4_EveryNamedTestExistsAndEveryCriterionTestIsListed` | met |
 | AC-QR-5 | Someone who did not build it installs it and completes the main path from the README | Nobody outside the authors has tried, and there is no published release | owner |
 
@@ -211,7 +211,7 @@ window by automation, not by a person's mouse and keyboard.
 
 ## One program record
 
-By hand on Windows 11, 2026-12-28, with the packaged `ApiWitness.exe` alone in an
+By hand on Windows 11, 2026-12-28, with the packaged program alone in an
 empty folder, a process without elevation, driven through UI Automation.
 
 - A project analysed beforehand with the command line was opened from the list;
@@ -219,7 +219,7 @@ empty folder, a process without elevation, driven through UI Automation.
 - A gap was investigated with a fake agent standing for Claude Code; the trace
   was accepted.
 - **Connect Claude Code** wrote `.mcp.json` only after the confirmation. The
-  command in that file, the same `ApiWitness.exe`, listed 15 tools.
+  command in that file, the same program, listed 15 tools.
 - Two MCP servers ran at once. Ending one left the window open; closing the
   window left the other answering.
-- After deleting `ApiWitness.exe` the scenario file was still there.
+- After deleting the program the scenario file was still there.
