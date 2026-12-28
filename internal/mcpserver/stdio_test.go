@@ -4,46 +4,34 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
-	"fmt"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/brayanguerrero/apiwitness/internal/mcpserver"
 )
 
-// serveEnv makes the compiled test binary serve a project over stdio.
-const serveEnv = "APIWITNESS_TEST_MCP_PROJECT"
-
-func TestMain(m *testing.M) {
-	project := os.Getenv(serveEnv)
-	if project == "" {
-		os.Exit(m.Run())
+// buildBinary compiles the product as it ships.
+func buildBinary(t *testing.T) string {
+	t.Helper()
+	binary := filepath.Join(t.TempDir(), "apiwitness.exe")
+	build := exec.Command("go", "build", "-o", binary, "github.com/brayanguerrero/apiwitness/cmd/apiwitness")
+	build.Env = append(os.Environ(), "CGO_ENABLED=0")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build: %v %s", err, out)
 	}
-	service, err := newService()
-	if err == nil {
-		server := mcpserver.New(service, mcpserver.Options{ProjectID: project, Log: os.Stderr})
-		err = server.Run(context.Background(), os.Stdin, os.Stdout)
-		if closeErr := service.Close(); err == nil {
-			err = closeErr
-		}
-	}
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	os.Exit(0)
+	return binary
 }
 
 func TestAC_CL_5_StdioSessionSpeaksOnlyTheProtocol(t *testing.T) {
 	f := newFixture(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, os.Args[0])
-	cmd.Env = append(os.Environ(), serveEnv+"="+f.project)
+	binary := buildBinary(t)
+	cmd := exec.CommandContext(ctx, binary, "mcp", "--project", f.project)
 	var logs strings.Builder
 	cmd.Stderr = &logs
 	in, err := cmd.StdinPipe()
@@ -105,5 +93,16 @@ func TestAC_CL_5_StdioSessionSpeaksOnlyTheProtocol(t *testing.T) {
 	}
 	if !strings.Contains(logs.String(), "tool=get_source") || strings.Contains(logs.String(), "<project") {
 		t.Errorf("log: %s", logs.String())
+	}
+}
+
+func TestCL_15_TheBinaryRefusesAPipedApproval(t *testing.T) {
+	f := newFixture(t)
+	cmd := exec.Command(buildBinary(t), "approvals", "approve", "request-x", "--project", f.project)
+	cmd.Stdin = strings.NewReader("ABCDEF\n")
+	out, err := cmd.CombinedOutput()
+	var failed *exec.ExitError
+	if !errors.As(err, &failed) || failed.ExitCode() != 3 || !strings.Contains(string(out), "interactive terminal") {
+		t.Errorf("%v %s", err, out)
 	}
 }
