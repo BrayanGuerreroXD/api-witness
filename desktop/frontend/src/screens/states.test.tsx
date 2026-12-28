@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import type { ApiClient } from "../api/client";
@@ -101,17 +101,21 @@ describe("overview", () => {
 });
 
 describe("the app window", () => {
-  it("never shows prototype data", async () => {
+  it("says when its data is made up, and only then", async () => {
+    render(<App client={createFakeClient()} demo />);
+    expect(await screen.findByText("Demo data")).toBeDefined();
+    cleanup();
     render(<App client={createFakeClient()} />);
-    await clickWhenReady(/^users-mvc/);
-    for (const section of ["Scenarios", "Runs", "Settings"]) {
-      click(section);
-      expect(screen.getByText("Available in a later version")).toBeDefined();
-    }
-    await screen.findByText(summary);
-    click(/^Approvals$/);
-    expect(screen.getByRole("dialog").textContent).toContain("Available in a later version");
-    expect(screen.queryByText("Prototype data")).toBeNull();
+    expect(screen.queryByText("Demo data")).toBeNull();
+  });
+
+  it("opens the lines of a gap, also of one outside any operation", async () => {
+    await openProject();
+    click("API");
+    await clickWhenReady("Gaps without an operation (1)");
+    await clickWhenReady(/UserService\.java:31-33$/);
+    const panel = screen.getByRole("region", { name: "Evidence" });
+    await waitFor(() => expect(panel.querySelector(".cm-cited")).not.toBeNull());
   });
 
   it("opens the cited file in the editor, or says why not", async () => {
