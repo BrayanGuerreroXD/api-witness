@@ -168,3 +168,19 @@ func TestOneInvestigationAtATime(t *testing.T) {
 	}
 	again()
 }
+
+func TestTheLastWordsOfAnAgentAreKept(t *testing.T) {
+	const said = `{"type":"assistant","message":{"content":[{"type":"text","text":"looking"}]}}` + "\n"
+	got := Claude{}.ParseResult([]byte(said))
+	if got.Words != "looking" {
+		t.Errorf("claude without a result: %+v", got)
+	}
+	got = Claude{}.ParseResult([]byte(said + `{"type":"result","subtype":"success","result":"done"}` + "\n"))
+	if got.Words != "done" {
+		t.Errorf("claude: %+v", got)
+	}
+	got = OpenCode{}.ParseResult([]byte(`{"type":"text","part":{"text":"done"}}` + "\n"))
+	if got.Words != "done" {
+		t.Errorf("opencode: %+v", got)
+	}
+}

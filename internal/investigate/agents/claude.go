@@ -153,12 +153,21 @@ func (Claude) Observe(line []byte) Event {
 	return Event{}
 }
 
-// ParseResult reads the final line of the stream.
+// ParseResult reads the final line of the stream, and the last text of the
+// model.
 func (Claude) ParseResult(output []byte) Report {
 	var out Report
 	for line := range bytes.Lines(output) {
 		var in claudeLine
-		if json.Unmarshal(line, &in) != nil || in.Type != "result" {
+		if json.Unmarshal(line, &in) != nil {
+			continue
+		}
+		if in.Type == "assistant" {
+			if text := spoken(in.Message.Content); text != "" {
+				out.Words = text
+			}
+		}
+		if in.Type != "result" {
 			continue
 		}
 		if in.Cost != nil {
@@ -166,7 +175,24 @@ func (Claude) ParseResult(output []byte) Report {
 		}
 		if in.IsError {
 			out.Problem = bounded(in.Subtype + " " + in.Result)
+		} else if strings.TrimSpace(in.Result) != "" {
+			out.Words = in.Result
 		}
 	}
 	return out
+}
+
+// spoken joins the text blocks of a message of the model.
+func spoken(content json.RawMessage) string {
+	var blocks []struct{ Type, Text string }
+	if json.Unmarshal(content, &blocks) != nil {
+		return ""
+	}
+	var out []string
+	for _, b := range blocks {
+		if b.Type == "text" && strings.TrimSpace(b.Text) != "" {
+			out = append(out, b.Text)
+		}
+	}
+	return strings.Join(out, "\n")
 }
