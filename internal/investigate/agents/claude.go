@@ -23,6 +23,8 @@ const claudeTool = "mcp__" + ServerName + "__"
 type Claude struct {
 	// LookPath finds the program; nil means exec.LookPath.
 	LookPath func(string) (string, error)
+	// AuthStatus answers "claude auth status"; nil asks the program.
+	AuthStatus func(ctx context.Context, path string, env []string) ([]byte, error)
 }
 
 // Name returns "claude".
@@ -80,8 +82,7 @@ func (c Claude) Command(_ context.Context, status Status, job Job) (Command, err
 	}
 	return Command{
 		Path: status.Path, Args: args, Dir: job.WorkDir, Stdin: job.Prompt,
-		Env: environment(slices.Clone(claudeSession),
-			"CLAUDE_CODE_DISABLE_CLAUDE_MDS=1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY=1"),
+		Env: claudeEnvironment(job.AllowAPI),
 	}, nil
 }
 

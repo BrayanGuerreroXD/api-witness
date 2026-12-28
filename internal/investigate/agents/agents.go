@@ -43,6 +43,7 @@ type Job struct {
 	System     string   // instructions of the agent
 	Prompt     string
 	Model      string // empty uses the default of the agent
+	AllowAPI   bool   // the user accepts billing by API use
 }
 
 // Command is how to start an agent: an argument list, never a shell string.
@@ -73,6 +74,9 @@ type Adapter interface {
 	// Notice says which program runs and what leaves the machine (IN-16).
 	Notice() string
 	Detect(ctx context.Context) Status
+	// Billing says who pays for a run. allowAPI says whether the run gets the
+	// keys of the environment.
+	Billing(ctx context.Context, status Status, allowAPI bool) Bill
 	// Command prepares a launch. It fails when the restrictions of IN-12
 	// cannot be met.
 	Command(ctx context.Context, status Status, job Job) (Command, error)
