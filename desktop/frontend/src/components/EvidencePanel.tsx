@@ -1,9 +1,11 @@
 import { ExternalLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toApiError } from "../api/errors";
 import type { Evidence, FactView, Label, SourceRef, SourceView } from "../api/types";
 import { messages } from "../messages";
 import { Breakable } from "./Breakable";
-import { CodeView } from "./CodeView";
 import { EvidenceLabel } from "./EvidenceLabel";
+import { CodeView } from "./LazyCodeView";
 import { Marks } from "./Marks";
 
 /** What the panel explains: a fact, or the support of an assertion. */
@@ -17,12 +19,41 @@ export interface Subject {
 
 interface Props {
   subject?: Subject;
-  source: (ref: SourceRef) => SourceView | undefined;
+  /** Reads the cited lines; a new function reads them again. */
+  source: (ref: SourceRef) => SourceView | undefined | Promise<SourceView | undefined>;
   onOpen: (ref: SourceRef) => void;
 }
 
+type Loaded = { view?: SourceView; problem?: string };
+
+/** The excerpt of a citation; a reload keeps the old one until the new arrives. */
+function useExcerpt(cite: SourceRef, source: Props["source"]): Loaded | undefined {
+  const [loaded, setLoaded] = useState<Loaded & { key: string }>();
+  const { path, start_line, end_line } = cite;
+  const key = `${path}:${start_line}-${end_line}`;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: key names the cited lines.
+  useEffect(() => {
+    let current = true;
+    const set = (next: Loaded) => current && setLoaded({ key, ...next });
+    const answer = source({ path, start_line, end_line });
+    if (answer instanceof Promise) {
+      answer.then(
+        (view) => set({ view }),
+        (error) => set({ problem: toApiError(error).message }),
+      );
+    } else set({ view: answer });
+    return () => {
+      current = false;
+    };
+  }, [key, source]);
+
+  return loaded?.key === key ? loaded : undefined;
+}
+
 function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "subject">) {
-  const view = source(cite);
+  const loaded = useExcerpt(cite, source);
+  const view = loaded?.view;
   const start = cite.start_line ?? 1;
   const end = cite.end_line ?? start;
   const place = messages.evidence.lines(cite.path ?? "", start, end);
@@ -39,8 +70,10 @@ function Excerpt({ cite, source, onOpen }: { cite: SourceRef } & Omit<Props, "su
           firstLine={view.start_line}
           highlight={{ from: start, to: end }}
         />
+      ) : loaded ? (
+        <p>{loaded.problem ?? messages.evidence.missing}</p>
       ) : (
-        <p>{messages.evidence.missing}</p>
+        <p className="text-muted text-sm">{messages.states.loading}</p>
       )}
       <button type="button" className="btn self-start" onClick={() => onOpen(cite)}>
         <ExternalLink aria-hidden="true" size={13} />

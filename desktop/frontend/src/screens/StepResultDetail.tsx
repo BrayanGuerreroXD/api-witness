@@ -1,8 +1,8 @@
 import { CircleCheck, CircleX } from "lucide-react";
 import type { RecordedResponse, StepResult } from "../api/types-scenarios";
 import { assertionText } from "../components/assertion";
-import { CodeView } from "../components/CodeView";
 import { EvidenceLabel } from "../components/EvidenceLabel";
+import { CodeView } from "../components/LazyCodeView";
 import { messages } from "../messages";
 
 const m = messages.runs;

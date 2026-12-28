@@ -2,7 +2,7 @@ import { Check, Play, X } from "lucide-react";
 import { useState } from "react";
 import type { ScenarioView } from "../api/types-scenarios";
 import { Breakable } from "../components/Breakable";
-import { CodeView } from "../components/CodeView";
+import { CodeView } from "../components/LazyCodeView";
 import { StatusBadge } from "../components/StatusBadge";
 import { StepCard } from "../components/StepCard";
 import { messages } from "../messages";

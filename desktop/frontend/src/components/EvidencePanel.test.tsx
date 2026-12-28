@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fixtureWorkspace } from "../fixtures";
+import "./CodeView";
 import { EvidencePanel, type Subject } from "./EvidencePanel";
 
 afterEach(cleanup);
@@ -23,7 +24,7 @@ describe("EvidencePanel", () => {
     expect(screen.getByText(/Select a fact/)).toBeDefined();
   });
 
-  it("TestAC_DK_2_shows the file and the cited lines of a rule", () => {
+  it("TestAC_DK_2_shows the file and the cited lines of a rule", async () => {
     const onOpen = vi.fn();
     const { container } = render(
       <EvidencePanel
@@ -34,7 +35,9 @@ describe("EvidencePanel", () => {
     );
     expect(screen.getByText("Framework rule spring.valid-body.400")).toBeDefined();
     expect(screen.getByText(/UserController\.java:51$/)).toBeDefined();
-    expect(container.querySelector(".cm-cited")?.textContent).toContain("@Valid @RequestBody");
+    await waitFor(() =>
+      expect(container.querySelector(".cm-cited")?.textContent).toContain("@Valid @RequestBody"),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Open in editor" }));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ start_line: 51 }));
   });
