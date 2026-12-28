@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // One worker per core leaves some without an answer on a busy machine.
+    maxWorkers: 4,
     include: ["src/**/*.test.{ts,tsx}"],
   },
 });
