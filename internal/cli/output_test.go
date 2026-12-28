@@ -124,7 +124,7 @@ func TestEscapeSequencesAreNeutralised(t *testing.T) {
 			t.Errorf("%v: %q", args, got.stdout)
 		}
 	}
-	if got := cleanBlock("a\x1b\n\tb"); got != "a\n\tb" {
+	if got := cleanBlock("a\x1b\n\tb"); got != "a<U+001B>\n\tb" {
 		t.Errorf("cleanBlock = %q", got)
 	}
 }

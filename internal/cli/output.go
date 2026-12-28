@@ -15,32 +15,35 @@ import (
 // jsonVersion is the version of the JSON output shapes.
 const jsonVersion = 1
 
-// unsafe reports characters that can drive a terminal or reorder its text.
+// unsafe reports characters that can drive a terminal, reorder its text or
+// hide in it (Trojan Source).
 func unsafe(r rune) bool {
-	return unicode.IsControl(r) || (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069)
+	return unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) ||
+		(r >= 0x200B && r <= 0x200D) || (r >= 0x2028 && r <= 0x2029) || r == 0xFEFF
+}
+
+// visibly writes the unsafe characters of text, except those of keep, so that
+// a person sees them instead of obeying them.
+func visibly(text, keep string) string {
+	var out strings.Builder
+	for _, r := range text {
+		if unsafe(r) && !strings.ContainsRune(keep, r) {
+			fmt.Fprintf(&out, "<U+%04X>", r)
+		} else {
+			out.WriteRune(r)
+		}
+	}
+	return out.String()
 }
 
 // clean makes one line of untrusted text safe to print.
 func clean(text string) string {
-	return strings.Map(func(r rune) rune {
-		switch {
-		case r == '\n' || r == '\t' || r == '\r':
-			return ' '
-		case unsafe(r):
-			return -1
-		}
-		return r
-	}, text)
+	return visibly(strings.NewReplacer("\r", " ", "\n", " ", "\t", " ").Replace(text), "")
 }
 
 // cleanBlock is clean for text of several lines.
 func cleanBlock(text string) string {
-	return strings.Map(func(r rune) rune {
-		if unsafe(r) && r != '\n' && r != '\t' {
-			return -1
-		}
-		return r
-	}, text)
+	return visibly(strings.ReplaceAll(text, "\r\n", "\n"), "\n\t")
 }
 
 // writeJSON writes one document, escaping the characters that encoding/json
