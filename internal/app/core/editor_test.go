@@ -32,6 +32,10 @@ func TestEditorCommand(t *testing.T) {
 	exe := filepath.Join("vs", "Code.exe")
 	code := host(map[string]string{"code": shim}, exe)
 	spaced := filepath.Join("Program Files", "ed.exe")
+	// The script of VS Code on Linux takes Linux paths, also in WSL, where the
+	// Windows program lies beside it.
+	script := filepath.Join("vs", "bin", "code")
+	wsl := host(map[string]string{"code": script}, exe)
 	installed := host(nil, exe)
 	installed.vsCode = exe
 	other := host(map[string]string{"ed": "ed.exe", "npp": "npp.exe", spaced: spaced, "run": "run.bat"}, spaced)
@@ -43,6 +47,7 @@ func TestEditorCommand(t *testing.T) {
 		code          string
 	}{
 		{"code on path", "", code, []string{exe, "-g", file + ":7"}, ""},
+		{"code script is run as it is", "", wsl, []string{script, "-g", file + ":7"}, ""},
 		{"code not on path", "", installed, []string{exe, "-g", file + ":7"}, ""},
 		{"no code", "", other, []string{"notepad.exe", file}, ""},
 		{"configured code", "code --reuse-window", code, []string{exe, "--reuse-window", "-g", file + ":7"}, ""},

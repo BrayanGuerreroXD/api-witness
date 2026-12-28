@@ -104,7 +104,7 @@ func (h editorHost) program(name string) (string, error) {
 			"set the editor to the full path of its program")
 	}
 	ext := strings.ToLower(filepath.Ext(path))
-	launcher := ext == ".cmd" || ext == ".bat" || ext == ""
+	launcher := ext == ".cmd" || ext == ".bat"
 	if isVSCode(path) && launcher {
 		for _, exe := range []string{"Code.exe", "Code - Insiders.exe"} {
 			beside := filepath.Join(filepath.Dir(filepath.Dir(path)), exe)
