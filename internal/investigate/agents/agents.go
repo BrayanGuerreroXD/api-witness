@@ -71,8 +71,9 @@ type Report struct {
 // Adapter drives one agent (IN-11).
 type Adapter interface {
 	Name() string
-	// Notice says which program runs and what leaves the machine (IN-16).
-	Notice() string
+	// Notice says which program runs, what leaves the machine and who pays
+	// (IN-16).
+	Notice(bill Bill) string
 	Detect(ctx context.Context) Status
 	// Billing says who pays for a run. allowAPI says whether the run gets the
 	// keys of the environment.

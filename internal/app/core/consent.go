@@ -63,7 +63,7 @@ func (s *Service) GetConsent(ctx context.Context, req app.ConsentRequest) (app.C
 	if err != nil {
 		return none, wrap(err)
 	}
-	return app.ConsentView{Agent: a.Name(), Accepted: at != "", Notice: a.Notice() + consentNotice}, nil
+	return app.ConsentView{Agent: a.Name(), Accepted: at != "", Notice: a.Notice(agents.Bill{}) + consentNotice}, nil
 }
 
 // AcceptConsent records that the user accepted the notice (IN-16). Only a
