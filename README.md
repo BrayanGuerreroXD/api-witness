@@ -202,8 +202,12 @@ investigated, and no agent is started for it.
 
 A checker accepts the answer only when the cited code exists and the steps
 connect. An agent does not always pass it; the gap then stays open. **On the two
-real repositories tried, no answer was accepted yet.** An accepted answer from a
-real agent exists only for a small example in `testdata/`.
+real repositories tried, no answer was accepted yet.** The gaps of 14 cloned
+projects were then listed and none was one a trace could settle, so no accepted
+trace on a real repository exists. An accepted answer from a real agent exists
+only for a small example in `testdata/`: [the record](evidence/m3-claude-investigation.txt).
+A [scenario drafted by Claude Code](evidence/m2-claude-code-draft.scenario.yaml)
+over MCP is kept beside it.
 
 **Who pays.** By default an agent is started only on a subscription
 (`agents.billing` is `subscription`), so that nothing spends API money by

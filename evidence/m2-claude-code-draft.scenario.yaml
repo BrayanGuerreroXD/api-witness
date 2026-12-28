@@ -1,0 +1,34 @@
+schema: apiwitness.scenario/v1
+id: duplicate-email-rejected
+name: Creating a user with an already registered email is rejected with 409
+created_by: agent:claude-code
+vars:
+  email: "{{$randomEmail}}"
+steps:
+  - id: create-first
+    operation: POST /api/users
+    condition: success
+    request:
+      body: {name: Ann Original, email: "{{email}}", role: MEMBER}
+    assert:
+      - status: 201
+        evidence: "outcome:POST /api/users:success:201"
+    extract:
+      user_id: body.id
+  - id: create-duplicate
+    operation: POST /api/users
+    condition: exception:DuplicateEmailError
+    request:
+      body: {name: Ann Duplicate, email: "{{email}}", role: MEMBER}
+    assert:
+      - status: 409
+        evidence: "outcome:POST /api/users:exception:DuplicateEmailError:409"
+  - id: cleanup-first
+    operation: DELETE /api/users/{id}
+    condition: success
+    always: true
+    request:
+      path: {id: "{{user_id}}"}
+    assert:
+      - status: 204
+        evidence: "outcome:DELETE /api/users/{id}:success:204"
