@@ -9,6 +9,7 @@ import (
 	"github.com/goccy/go-yaml/parser"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/brayanguerrero/apiwitness/internal/yamlguard"
 )
 
 // setting is one configuration value.
@@ -93,6 +94,10 @@ func readProperties(text string) []map[string]setting {
 
 // readYAML flattens each document. A file that cannot be parsed yields nothing.
 func readYAML(text string) []map[string]setting {
+	// The file is part of the analysed repository and may be hostile.
+	if yamlguard.Check(text) != nil {
+		return nil
+	}
 	file, err := parser.ParseBytes([]byte(text), 0)
 	if err != nil {
 		return nil

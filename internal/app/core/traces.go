@@ -104,7 +104,20 @@ func (s *Service) storeTrace(ctx context.Context, db *projectDB, gap knowledge.G
 	if err != nil {
 		return none, wrap(err)
 	}
-	document, err := json.Marshal(traceDocument{Agent: agent, Model: model, Trace: req.Trace})
+	// What is kept is masked: the checker has seen the real lines, and a quote
+	// of a line with a secret must not be stored or shown (AC-SE-3).
+	for _, e := range fact.Evidence {
+		if e.Trace != nil {
+			for i, assumption := range e.Trace.Assumptions {
+				e.Trace.Assumptions[i] = s.opts.Mask(assumption)
+			}
+		}
+	}
+	kept, err := maskDocument(req.Trace, s.opts.Mask)
+	if err != nil {
+		return none, wrap(err)
+	}
+	document, err := json.Marshal(traceDocument{Agent: agent, Model: model, Trace: kept})
 	if err != nil {
 		return none, wrap(err)
 	}

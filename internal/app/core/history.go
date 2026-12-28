@@ -135,5 +135,9 @@ func (s *Service) DeleteHistory(ctx context.Context, req app.ProjectRequest) err
 	if err != nil {
 		return err
 	}
-	return wrap(runner.NewHistory(db.DB, config.History{}).Delete(ctx))
+	if err := runner.NewHistory(db.DB, config.History{}).Delete(ctx); err != nil {
+		return wrap(err)
+	}
+	// Deleted means gone: also from free pages, the log and backups.
+	return wrap(db.Purge(ctx))
 }
