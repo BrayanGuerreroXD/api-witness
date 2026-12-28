@@ -213,7 +213,7 @@ var providedAnnotations = []string{
 // implementation, such as a data repository, a mapper or an HTTP client.
 func (a *analysis) generatedByLibrary(c *class) bool {
 	for _, t := range a.lineage(c) {
-		if t.anns.has(providedAnnotations...) {
+		if t.anns.has(providedAnnotations...) || a.mapperInterface(t) {
 			return true
 		}
 		for _, m := range t.methods {
