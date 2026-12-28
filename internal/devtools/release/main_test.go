@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// fakeSteps stands for git, pnpm, go and makensis: it records the commands and
+// fakeSteps stands for git, pnpm and go: it records the commands and
 // writes the files that the real ones would.
 type fakeSteps struct {
 	root   string
@@ -49,11 +49,6 @@ func (f *fakeSteps) run(_ context.Context, c command) ([]byte, error) {
 	case strings.Contains(line, "licenses"):
 		return nil, os.WriteFile(after("-notices"), []byte("notices"), 0o600)
 	}
-	for _, arg := range c.args {
-		if out, ok := strings.CutPrefix(arg, "-DOUTFILE="); ok {
-			return nil, os.WriteFile(out, []byte("setup"), 0o600)
-		}
-	}
 	return nil, nil
 }
 
@@ -78,35 +73,46 @@ func newFake(t *testing.T) *fakeSteps {
 
 func (f *fakeSteps) file(name string) string { return filepath.Join(f.root, "dist", name) }
 
-func TestReleaseBuildsZipInstallerAndSums(t *testing.T) {
+func TestReleaseBuildsTheZipsAndSums(t *testing.T) {
 	f := newFake(t)
-	if err := run(context.Background(), []string{"-version", "1.2.3-rc.1", "-nsis", "makensis"}, io.Discard, f.run); err != nil {
+	if err := run(context.Background(), []string{"-version", "1.2.3-rc.1"}, io.Discard, f.run); err != nil {
 		t.Fatal(err)
 	}
 
-	archive, err := zip.OpenReader(f.file("apiwitness-1.2.3-rc.1-windows-amd64.zip"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = archive.Close() }()
-	var names []string
-	for _, entry := range archive.File {
-		names = append(names, entry.Name)
-		if entry.Modified.Unix() != 1700000000 {
-			t.Errorf("%s has time %v, want the commit time", entry.Name, entry.Modified)
+	for name, program := range map[string]string{
+		"ApiWitness-1.2.3-rc.1-windows-amd64.zip":     "ApiWitness.exe",
+		"apiwitness-cli-1.2.3-rc.1-windows-amd64.zip": "apiwitness.exe",
+	} {
+		archive, err := zip.OpenReader(f.file(name))
+		if err != nil {
+			t.Fatal(err)
 		}
-	}
-	want := []string{"LICENSE", "README.txt", noticesName, "apiwitness-desktop.exe", "apiwitness.exe"}
-	if !slices.Equal(names, want) {
-		t.Errorf("zip holds %v, want %v", names, want)
+		var names []string
+		for _, entry := range archive.File {
+			names = append(names, entry.Name)
+			if entry.Modified.Unix() != 1700000000 {
+				t.Errorf("%s has time %v, want the commit time", entry.Name, entry.Modified)
+			}
+		}
+		if err := archive.Close(); err != nil {
+			t.Fatal(err)
+		}
+		want := []string{"LICENSE", "README.txt", noticesName, program}
+		slices.Sort(want)
+		if !slices.Equal(names, want) {
+			t.Errorf("%s holds %v, want %v", name, names, want)
+		}
 	}
 
 	sums, err := os.ReadFile(f.file("SHA256SUMS"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"windows-amd64.zip\n", "windows-amd64-setup.exe\n"} {
-		if !strings.Contains(string(sums), name) {
+	for _, name := range []string{
+		"ApiWitness-1.2.3-rc.1-windows-amd64.zip", "apiwitness-cli-1.2.3-rc.1-windows-amd64.zip",
+		"apiwitness-cli-1.2.3-rc.1-linux-amd64.tar.gz",
+	} {
+		if !strings.Contains(string(sums), "  "+name+"\n") {
 			t.Errorf("SHA256SUMS lacks %q:\n%s", name, sums)
 		}
 	}
@@ -116,7 +122,6 @@ func TestReleaseBuildsZipInstallerAndSums(t *testing.T) {
 		"pnpm install --frozen-lockfile", "pnpm run build",
 		"-trimpath -buildvcs=false -tags production",
 		"version.Version=1.2.3-rc.1", "version.Commit=0123456789ab -H windowsgui",
-		"-DVERSION_QUAD=1.2.3.0",
 	} {
 		if !strings.Contains(all, part) {
 			t.Errorf("no command contains %q:\n%s", part, all)
