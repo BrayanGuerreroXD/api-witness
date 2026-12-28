@@ -45,7 +45,7 @@ func (s *Service) project(id string) (registered, error) {
 	p, ok := cfg.Projects[id]
 	if !ok {
 		return registered{}, failure(app.CodeProjectNotFound, "no project has the id "+strconv.Quote(id),
-			"run apiwitness analyze in the project folder")
+			analyzeHint)
 	}
 	return registered{id: id, cfg: p}, nil
 }
@@ -165,7 +165,7 @@ func (s *Service) ResolveProject(ctx context.Context, req app.ResolveProjectRequ
 		}
 		if filepath.Dir(dir) == dir {
 			return app.ProjectSummary{}, failure(app.CodeProjectNotFound, "no project contains "+folder.Dir(),
-				"run apiwitness analyze in the project folder")
+				analyzeHint)
 		}
 	}
 }
