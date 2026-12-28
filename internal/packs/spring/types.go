@@ -196,10 +196,6 @@ func (a *analysis) schemaOf(t *rtype) string {
 
 // externalGap reports a type whose content is not in the project.
 func (a *analysis) externalGap(t *rtype, operation string) {
-	reason, message := knowledge.GapExternalType, "The type belongs to a library; its fields are not known."
-	from := a.importOf(t.scope.file, t.external)
-	if parts := strings.Split(from, "."); len(parts) > 1 && a.packages[parts[0]+"."+parts[1]] {
-		reason, message = knowledge.GapGeneratedCode, "The type is not among the sources; it may be generated."
-	}
+	reason, message := a.missing(a.importOf(t.scope.file, t.external))
 	a.gap(reason, t.external, message, operation, a.ref(t.scope.file, t.raw, t.external))
 }

@@ -1,6 +1,7 @@
 package spring
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
@@ -20,33 +21,70 @@ func (a *analysis) routes(c *class) {
 	}
 }
 
-var frameworkPackages = []string{"java.", "javax.", "jakarta.", "org.springframework.", "lombok."}
+var platformPackages = []string{"java.", "javax.", "jakarta.", "org.springframework.", "lombok."}
 
-// libraryMappings reports a controller that overrides methods of a library
-// interface or class, whose mappings cannot be read.
+var platformTypes = []string{"Object", "Runnable", "AutoCloseable", "Comparable", "Cloneable", "Iterable"}
+
+// unresolvedSuper returns the package of a supertype whose content is not
+// known; ok is false for project types and for those of the platform.
+func (a *analysis) unresolvedSuper(c *class, name string) (string, bool) {
+	if i := strings.IndexByte(name, '<'); i >= 0 {
+		name = name[:i]
+	}
+	if a.resolve(c.file, name) != nil || slices.Contains(platformTypes, simpleName(name)) {
+		return "", false
+	}
+	from := a.importOf(c.file, name)
+	if i := strings.LastIndex(name, "."); i >= 0 {
+		from = name[:i]
+	}
+	if from == "" { // the same package or a wildcard import
+		return "", true
+	}
+	platform := slices.ContainsFunc(platformPackages, func(p string) bool { return strings.HasPrefix(from+".", p) })
+	return from, !platform || a.ownPackage(from)
+}
+
+// libraryMappings reports a controller with public methods without a mapping
+// that may take theirs from a supertype that cannot be read.
 func (a *analysis) libraryMappings(c *class) {
-	for _, super := range c.supers {
-		name := super.Text()
-		if i := strings.IndexByte(name, '<'); i >= 0 {
-			name = name[:i]
-		}
-		if a.resolve(c.file, name) != nil {
-			continue
-		}
-		from := a.importOf(c.file, name)
-		known := from == ""
-		for _, p := range frameworkPackages {
-			known = known || strings.HasPrefix(from+".", p)
-		}
-		if known {
-			continue
-		}
-		for _, m := range c.methods {
-			if m.anns.has("Override") && !a.mapped(m) {
-				a.gap(knowledge.GapExternalType, c.short, "Mappings may be inherited from a library type.", "",
-					a.ref(c.file, super, c.short))
-				return
+	for _, t := range a.lineage(c) {
+		for _, super := range t.supers {
+			pkg, unresolved := a.unresolvedSuper(t, super.Text())
+			if !unresolved || !a.hasUnmapped(c) {
+				continue
 			}
+			reason, message := a.missing(pkg)
+			a.gap(reason, c.short, message+" Mappings may be inherited from "+simpleName(super.Text())+".", "",
+				a.ref(t.file, super, c.short))
+			return
+		}
+	}
+}
+
+func (a *analysis) hasUnmapped(c *class) bool {
+	lineage := a.lineage(c)
+	return slices.ContainsFunc(c.methods, func(m *method) bool {
+		modifiers := strings.Fields(child(m.node, "modifiers").Text())
+		return !m.ret.IsZero() && slices.Contains(modifiers, "public") && !slices.Contains(modifiers, "static") &&
+			!m.anns.has("ExceptionHandler", "InitBinder", "ModelAttribute") && a.declaring(lineage, m) == nil
+	})
+}
+
+// silentControllers makes sure that a project whose controllers gave no
+// operation says why for each of them.
+func (a *analysis) silentControllers() {
+	if slices.ContainsFunc(a.facts, func(f knowledge.Fact) bool { return f.Kind == knowledge.KindOperation }) {
+		return
+	}
+	for _, c := range a.ordered {
+		if c.abstract || !a.stereotyped(c, controllerNames...) {
+			continue
+		}
+		reported := slices.ContainsFunc(a.gapKeys, func(k gapKey) bool { return k.path == c.file })
+		if !reported {
+			a.unsupported(c.short, "No operation was read from this controller.", "",
+				a.ref(c.file, c.node.Field("name"), c.short))
 		}
 	}
 }

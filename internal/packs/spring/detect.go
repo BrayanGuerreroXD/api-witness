@@ -14,14 +14,19 @@ import (
 
 // module is a folder with its own build file.
 type module struct {
-	dir        string // "" for the root
-	spring     bool
-	webflux    bool
-	version    string // Spring Boot version, "" when unknown
-	evidence   knowledge.SourceRef
-	security   knowledge.SourceRef
-	basePath   string
-	baseSource knowledge.SourceRef
+	dir      string // "" for the root
+	spring   bool
+	webflux  bool
+	version  string // Spring Boot version, "" when unknown
+	evidence knowledge.SourceRef
+	security knowledge.SourceRef
+	basePath string
+
+	// wrapped is set when request bodies are nested under a root element.
+	wrapped          bool
+	generators       []generator
+	generatedSources bool
+	baseSource       knowledge.SourceRef
 }
 
 var buildFiles = []string{"pom.xml", "build.gradle", "build.gradle.kts"}
@@ -45,8 +50,10 @@ func findModules(idx *reader.Index) []*module {
 		}
 		if name == "pom.xml" {
 			m.readMaven(idx, p, poms)
+			m.readGenerators(idx, p, poms[dir])
 		} else {
 			m.readGradle(idx, p)
+			m.readGenerators(idx, p, nil)
 		}
 	}
 	return out

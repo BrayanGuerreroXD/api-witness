@@ -68,9 +68,7 @@ func (a *analysis) loadClasses() {
 		if !ok || f.Language != syntax.Java || isTestPath(path) {
 			continue
 		}
-		if parts := strings.Split(f.Package, "."); len(parts) > 1 {
-			a.packages[parts[0]+"."+parts[1]] = true
-		}
+		a.packages[f.Package] = true
 		for _, n := range f.Tree.Root().NamedChildren() {
 			a.addClass(f, n, "")
 		}
