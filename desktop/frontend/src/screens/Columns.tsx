@@ -1,14 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { EvidencePanel, type Subject } from "../components/EvidencePanel";
 import { Panel } from "../components/Panel";
-import type { Workspace } from "../fixtures";
 import { messages } from "../messages";
-
-/** What every screen needs: the data and a way to report a fake action. */
-export interface ScreenProps {
-  workspace: Workspace;
-  act: (action: string) => void;
-}
 
 type Evidence = Pick<ComponentProps<typeof EvidencePanel>, "source" | "onOpen">;
 
@@ -18,18 +11,6 @@ interface Props extends Evidence {
   detailTitle: string;
   children: ReactNode;
   subject?: Subject;
-}
-
-/** The evidence of the prototype screens: fixture sources, no editor. */
-export function demoEvidence({ workspace, act }: ScreenProps): Evidence {
-  return {
-    source: workspace.source,
-    onOpen: (ref) => {
-      const line = ref.start_line ?? 1;
-      const place = messages.evidence.lines(ref.path ?? "", line, line);
-      act(`${messages.evidence.openInEditor} ${place}`);
-    },
-  };
 }
 
 /** The layout of the working screens: list, detail and evidence. */

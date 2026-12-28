@@ -8,8 +8,8 @@ import { ErrorState, Loading } from "../components/States";
 import { messages } from "../messages";
 import { useResource } from "../state/useResource";
 import { Columns } from "./Columns";
-import { OperationDetail } from "./OperationDetail";
-import { factSubject, operationFacts } from "./subject";
+import { Gap, OperationDetail } from "./OperationDetail";
+import { factSubject, gapSubject, operationFacts } from "./subject";
 
 interface Props {
   client: ApiClient;
@@ -25,6 +25,11 @@ export function ApiScreen(props: Props) {
   const { client, projectId, revision, onOpenSource, onInvestigate, openOverview } = props;
   const [chosen, setChosen] = useState<string>();
   const [factId, setFactId] = useState<string>();
+  const [gap, setGap] = useState<GapView>();
+  /** True while the gaps that belong to no operation are shown. */
+  const [outside, setOutside] = useState(false);
+  const gaps = useResource(projectId, () => client.listGaps(projectId), revision);
+  const loose = (gaps.data ?? []).filter((g) => !g.operation);
 
   const list = useResource(projectId, () => client.listOperations(projectId), revision);
   const rows = list.data ?? [];
@@ -59,27 +64,61 @@ export function ApiScreen(props: Props) {
       source={source}
       onOpen={(ref) => onOpenSource(ref.path ?? "", ref.start_line ?? 1)}
       listTitle={messages.operations.list}
-      detailTitle={id ?? messages.sections.api}
-      subject={fact && factSubject(fact)}
+      detailTitle={outside ? messages.gaps.outsideTitle : (id ?? messages.sections.api)}
+      subject={gap ? gapSubject(gap) : fact && factSubject(fact)}
       list={
-        <OperationList
-          operations={rows}
-          selected={id}
-          onSelect={(next) => {
-            setChosen(next);
-            setFactId(undefined);
-          }}
-        />
+        <>
+          {loose.length > 0 && (
+            <button
+              type="button"
+              aria-pressed={outside}
+              className="btn m-2 aria-pressed:bg-selected"
+              onClick={() => {
+                setOutside(true);
+                setGap(undefined);
+              }}
+            >
+              {messages.gaps.outside(loose.length)}
+            </button>
+          )}
+          <OperationList
+            operations={rows}
+            selected={outside ? undefined : id}
+            onSelect={(next) => {
+              setOutside(false);
+              setChosen(next);
+              setFactId(undefined);
+              setGap(undefined);
+            }}
+          />
+        </>
       }
     >
       {list.error && <ErrorState error={list.error} retry={list.reload} inline />}
       {detail.error && <ErrorState error={detail.error} retry={detail.reload} inline />}
-      {operation ? (
+      {outside ? (
+        <div
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the scrolling area must take the keyboard.
+          tabIndex={0}
+          className="relative flex min-h-0 flex-col gap-2 overflow-auto p-3"
+        >
+          <h1 className="font-semibold text-lg">{messages.gaps.outsideTitle}</h1>
+          <ul className="flex flex-col gap-2">
+            {loose.map((g) => (
+              <Gap key={g.id} gap={g} onInvestigate={onInvestigate} onShowGap={setGap} />
+            ))}
+          </ul>
+        </div>
+      ) : operation ? (
         <OperationDetail
           operation={operation}
-          selected={fact?.id}
-          onSelect={(next) => setFactId(next.id)}
+          selected={gap ? undefined : fact?.id}
+          onSelect={(next) => {
+            setGap(undefined);
+            setFactId(next.id);
+          }}
           onInvestigate={onInvestigate}
+          onShowGap={setGap}
         />
       ) : (
         !detail.error && <Loading />
