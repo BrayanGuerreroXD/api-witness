@@ -79,7 +79,8 @@ export function Panel({
       <section
         aria-label={title}
         style={{ width }}
-        className="flex min-h-0 min-w-0 max-w-[40%] shrink-0 flex-col"
+        data-side={side}
+        className="flex min-h-0 min-w-0 shrink-0 flex-col data-[side=left]:max-w-[30%] data-[side=right]:max-w-[max(260px,100%-580px)]"
       >
         {children}
       </section>
