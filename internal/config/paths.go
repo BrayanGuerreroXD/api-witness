@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"unicode/utf8"
 )
@@ -16,6 +17,7 @@ const HomeEnv = "APIWITNESS_HOME"
 
 const (
 	appFolder    = "ApiWitness"
+	xdgFolder    = "apiwitness"
 	configName   = "config.yaml"
 	databaseName = "apiwitness.db"
 	maxNameRunes = 100
@@ -34,7 +36,12 @@ type Paths struct {
 // DefaultPaths returns the locations for the current user. APIWITNESS_HOME,
 // when set, replaces all of them.
 func DefaultPaths() (Paths, error) {
-	if home := os.Getenv(HomeEnv); home != "" {
+	return defaultPaths(runtime.GOOS, os.Getenv, os.UserHomeDir)
+}
+
+// defaultPaths follows the convention of the system named by goos.
+func defaultPaths(goos string, getenv func(string) string, userHome func() (string, error)) (Paths, error) {
+	if home := getenv(HomeEnv); home != "" {
 		abs, err := filepath.Abs(home)
 		if err != nil {
 			return Paths{}, fmt.Errorf("resolve %s: %w", HomeEnv, err)
@@ -46,19 +53,39 @@ func DefaultPaths() (Paths, error) {
 		}, nil
 	}
 
-	roaming, local := os.Getenv("APPDATA"), os.Getenv("LOCALAPPDATA")
-	home, err := os.UserHomeDir()
+	home, err := userHome()
 	if err != nil {
 		return Paths{}, fmt.Errorf("find the home folder: %w", err)
 	}
-	if roaming == "" || local == "" {
-		return Paths{}, errors.New("APPDATA and LOCALAPPDATA must be set, or set " + HomeEnv)
+	var configDir, dataDir string
+	switch goos {
+	case "windows":
+		roaming, local := getenv("APPDATA"), getenv("LOCALAPPDATA")
+		if roaming == "" || local == "" {
+			return Paths{}, errors.New("APPDATA and LOCALAPPDATA must be set, or set " + HomeEnv)
+		}
+		configDir, dataDir = filepath.Join(roaming, appFolder), filepath.Join(local, appFolder)
+	case "darwin":
+		configDir = filepath.Join(home, "Library", "Application Support", appFolder)
+		dataDir = configDir
+	default:
+		configDir = xdgDir(getenv("XDG_CONFIG_HOME"), home, ".config")
+		dataDir = xdgDir(getenv("XDG_DATA_HOME"), home, ".local", "share")
 	}
 	return Paths{
-		ConfigFile: filepath.Join(roaming, appFolder, configName),
-		DataDir:    filepath.Join(local, appFolder),
+		ConfigFile: filepath.Join(configDir, configName),
+		DataDir:    dataDir,
 		UserRoot:   filepath.Join(home, appFolder),
 	}, nil
+}
+
+// xdgDir returns the ApiWitness folder under an XDG base directory. The XDG
+// specification says to ignore a value that is not an absolute path.
+func xdgDir(value, home string, fallback ...string) string {
+	if !filepath.IsAbs(value) {
+		value = filepath.Join(append([]string{home}, fallback...)...)
+	}
+	return filepath.Join(value, xdgFolder)
 }
 
 // ProjectDatabase returns the database file of a project. The id must already
