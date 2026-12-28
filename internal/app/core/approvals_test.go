@@ -14,6 +14,7 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/brayanguerrero/apiwitness/internal/config"
 	"github.com/brayanguerrero/apiwitness/internal/packs"
+	"github.com/brayanguerrero/apiwitness/internal/runner"
 )
 
 func (f *runFixture) ask() app.ApprovalView {
@@ -241,4 +242,36 @@ func TestTwoProcessesApprovingAtOnceRunOnce(t *testing.T) {
 	if strings.Count(all, ": approved") != 1 || strings.Count(all, "too late") != 1 || f.calls.Load() != 2 {
 		t.Errorf("%d requests sent\n%s", f.calls.Load(), all)
 	}
+}
+
+func TestARunningRequestOfADeadProcessEndsWithoutAResult(t *testing.T) {
+	f := newRunFixture(t, app.AuthView{})
+	ctx := context.Background()
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	f.opts.Now = func() time.Time { return now }
+	request := f.ask()
+	// The approver claimed the request and then died.
+	_, db, err := f.open(ctx, f.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if won, err := db.decide(ctx, request.ID, app.StatusRunning, now); err != nil || !won {
+		t.Fatal(won, err)
+	}
+	longest := 2*runner.DefaultTimeout + runMargin // the scenario has two steps
+	now = now.Add(longest - time.Second)
+	if got := f.state(request.ID); got.Status != app.StatusRunning || got.Note != "" {
+		t.Errorf("too early: %+v", got)
+	}
+	now = now.Add(time.Second)
+	got := f.state(request.ID)
+	if got.Status != app.StatusFinished || got.Run != nil || got.Note != lostRunNote {
+		t.Errorf("status: %+v", got)
+	}
+	list, err := f.ListApprovals(ctx, app.ListApprovalsRequest{ProjectID: f.id, State: app.StatusFinished})
+	if err != nil || list.Total != 1 {
+		t.Errorf("list: %+v %v", list, err)
+	}
+	_, err = f.ApproveRun(ctx, f.decision(request), nil)
+	wantCode(t, err, app.CodeConflict)
 }

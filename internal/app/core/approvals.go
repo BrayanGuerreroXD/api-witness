@@ -274,6 +274,10 @@ func (s *Service) RejectRun(ctx context.Context, req app.DecisionRequest) error 
 	return nil
 }
 
+// lostRunNote explains a finished request that has no result.
+const lostRunNote = "the process running it ended without recording a result; some requests may have " +
+	"been sent, and it cannot run again: ask for a new run"
+
 // requestedRun answers GetRun for the id of a run request.
 func (s *Service) requestedRun(ctx context.Context, projectID, id string) (app.RunView, error) {
 	var none app.RunView
@@ -287,6 +291,10 @@ func (s *Service) requestedRun(ctx context.Context, projectID, id string) (app.R
 	}
 	out := app.RunView{Status: a.at(s.opts.Now()), ApprovalID: a.id}
 	if out.Status != app.StatusFinished {
+		return out, nil
+	}
+	if a.body.RunID == "" {
+		out.Note = lostRunNote
 		return out, nil
 	}
 	history, err := s.history(ctx, projectID)

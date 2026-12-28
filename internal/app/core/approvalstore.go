@@ -9,8 +9,12 @@ import (
 	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/runner"
 	"github.com/brayanguerrero/apiwitness/internal/store"
 )
+
+// runMargin is added to the step timeouts before a running request is given up.
+const runMargin = 2 * time.Minute
 
 // runKind marks the approvals table rows that are run requests.
 const runKind = "run"
@@ -30,15 +34,27 @@ type approvalBody struct {
 type approval struct {
 	id, state, code    string
 	createdAt, expires time.Time
+	decided            time.Time // zero while pending
 	body               approvalBody
 }
 
-// at gives the state at a moment: a pending request past its time is expired.
+// at gives the state at a moment: a pending request past its time is expired,
+// and one running for longer than a run can take has finished, because the
+// process that ran it ended without recording it.
 func (a approval) at(now time.Time) string {
-	if a.state == app.StatusPending && !now.Before(a.expires) {
+	switch {
+	case a.state == app.StatusPending && !now.Before(a.expires):
 		return app.StatusExpired
+	case a.state == app.StatusRunning && !now.Before(a.decided.Add(a.longestRun())):
+		return app.StatusFinished
 	}
 	return a.state
+}
+
+// longestRun is the most a run of the request can take: every step waiting for
+// its whole timeout, plus a margin for what happens around the requests.
+func (a approval) longestRun() time.Duration {
+	return time.Duration(len(a.body.Plan.Requests))*runner.DefaultTimeout + runMargin
 }
 
 func (a approval) view(now time.Time) app.ApprovalView {
@@ -51,19 +67,23 @@ func (a approval) view(now time.Time) app.ApprovalView {
 // stamp writes a time as the database keeps it; such texts sort by time.
 func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339) }
 
-const selectApprovals = `SELECT id, state, code, body, created_at, expires_at FROM approvals WHERE kind = '` +
+const selectApprovals = `SELECT id, state, code, body, created_at, expires_at, decided_at FROM approvals WHERE kind = '` +
 	runKind + `'`
 
 func scanApproval(row interface{ Scan(...any) error }) (approval, error) {
 	var a approval
 	var body, created, expires string
-	if err := row.Scan(&a.id, &a.state, &a.code, &body, &created, &expires); err != nil {
+	var decided sql.NullString
+	if err := row.Scan(&a.id, &a.state, &a.code, &body, &created, &expires, &decided); err != nil {
 		return a, err
 	}
-	var errCreated, errExpires error
+	var errCreated, errExpires, errDecided error
 	a.createdAt, errCreated = time.Parse(time.RFC3339, created)
 	a.expires, errExpires = time.Parse(time.RFC3339, expires)
-	if err := errors.Join(errCreated, errExpires, json.Unmarshal([]byte(body), &a.body)); err != nil {
+	if decided.Valid {
+		a.decided, errDecided = time.Parse(time.RFC3339, decided.String)
+	}
+	if err := errors.Join(errCreated, errExpires, errDecided, json.Unmarshal([]byte(body), &a.body)); err != nil {
 		return a, fmt.Errorf("read run request %s: %w", a.id, err)
 	}
 	return a, nil

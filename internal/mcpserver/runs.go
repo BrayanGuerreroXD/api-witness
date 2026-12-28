@@ -61,6 +61,9 @@ func (s *Server) addRunTools() {
 				return app.RunView{}, "", err
 			}
 			summary := "Status: " + view.Status + "."
+			if view.Note != "" {
+				summary += " " + view.Note + "."
+			}
 			if view.Run != nil {
 				summary += " Run " + view.Run.ID + " " + string(view.Run.State) + "."
 				run, cut := bounded(*view.Run)
