@@ -34,7 +34,7 @@ func addTool[In, Out any](s *Server, name, description string, readOnly bool, h 
 // toolError turns a failure into a tool result with code, message and hint.
 // Errors that are not an app.Error are not described to the agent.
 func toolError(err error) *mcp.CallToolResult {
-	failure := app.Error{Code: app.CodeInternal, Message: "the tool failed", Hint: "ask the user to run apiwitness doctor"}
+	failure := app.Error{Code: app.CodeInternal, Message: "the tool failed", Hint: "ask the user to start ApiWitness again; apiwitness doctor checks the setup"}
 	var known app.Error
 	switch {
 	case errors.As(err, &known):

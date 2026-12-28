@@ -44,7 +44,7 @@ func (s *Server) addDraftTools() {
 			view, err := s.service.SaveScenarioDraft(ctx, app.SaveDraftRequest{
 				ProjectID: s.project, ScenarioContent: app.ScenarioContent{YAML: in.YAML}, CreatedBy: agentName(req),
 			})
-			return view, fmt.Sprintf("Draft %s saved, valid %t. Ask the user to review it with "+
-				"apiwitness drafts approve %s.", view.ID, view.Report.Valid, view.ID), err
+			return view, fmt.Sprintf("Draft %s saved, valid %t. Ask the user to approve it "+
+				"under Scenarios in the ApiWitness window, or with apiwitness drafts approve %s.", view.ID, view.Report.Valid, view.ID), err
 		})
 }
