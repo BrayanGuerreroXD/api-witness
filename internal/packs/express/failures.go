@@ -78,7 +78,7 @@ func (w *walker) try(f frame, n node) {
 	clause := n.Field("handler")
 	w.visit(f, n.Field("finalizer"))
 	if clause.IsZero() {
-		*f.sink = append(*f.sink, inside...)
+		w.r.raise(f.sink, inside...)
 		return
 	}
 	name := clause.Field("parameter").Text()
@@ -102,7 +102,7 @@ func (w *walker) try(f frame, n node) {
 		case passed:
 			t = out.err
 			t.forwarded = t.forwarded || strings.Contains(clause.Text(), "next(")
-			*f.sink = append(*f.sink, t)
+			w.r.raise(f.sink, t)
 		case answered:
 			if condition, ok := t.condition(out.status); ok && out.status != 0 && (t.project || t.schema) {
 				w.r.outcome(condition, out.status, chain(t.ref, out.ref))

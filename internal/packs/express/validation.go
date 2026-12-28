@@ -77,7 +77,7 @@ func (w *walker) schemaCall(f frame, n node) bool {
 			name = "ValidationError"
 		}
 		ref := a.line(f.f, n, f.symbol)
-		*f.sink = append(*f.sink, thrown{name: name, classes: []string{name, "Error"}, schema: true, known: true, ref: ref, statusRef: ref})
+		w.r.raise(f.sink, thrown{name: name, classes: []string{name, "Error"}, schema: true, known: true, ref: ref, statusRef: ref})
 	}
 	return true
 }

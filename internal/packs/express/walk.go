@@ -1,6 +1,7 @@
 package express
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -238,6 +239,10 @@ func (w *walker) follow(f frame, n node) {
 	a := w.r.a
 	fn, args := n.Field("function"), arguments(n)
 	callee := a.eval(f.f, fn, f.env, 0)
+	if callee.kind == vLib && strings.HasPrefix(callee.text, injected+".") {
+		a.gap(knowledge.GapDynamicDispatch, "Container.get", "Services that a container hands out are not followed; their errors are not known.",
+			w.r.op.id, a.line(f.f, n, f.symbol))
+	}
 	if callee.kind != vFunc || callee.node.IsZero() {
 		return
 	}
@@ -251,8 +256,9 @@ func (w *walker) follow(f frame, n node) {
 		a.fact(knowledge.KindCall, "", f.symbol, value,
 			chain(a.line(f.f, n, f.symbol), a.line(callee.file, callee.node, callee.text)))
 	}
-	key := callee.file.path + " " + callee.text + " " + body.Text()
-	if f.depth >= maxCallDepth || slices.Contains(f.stack, key) {
+	at := spotOf(callee.file, callee.node)
+	key := fmt.Sprint(at.path, at.start)
+	if slices.Contains(f.stack, key) {
 		return
 	}
 	inner := frame{
@@ -280,7 +286,7 @@ func (w *walker) follow(f frame, n node) {
 			inner.env[id.Text()] = v
 		}
 	}
-	w.visit(inner, body)
+	w.enter(f, n, inner, body)
 }
 
 // abstract reports a call on an interface that several classes implement.
@@ -323,4 +329,52 @@ func (w *walker) never(f frame, condition node) bool {
 		}
 	}
 	return false
+}
+
+// enter reads a called function once per operation, within the budget. Its
+// errors are raised again wherever it is called.
+func (w *walker) enter(f frame, call node, inner frame, body node) {
+	r := w.r
+	bindings := make([]string, 0, len(inner.roles)+len(inner.env))
+	for name, role := range inner.roles {
+		bindings = append(bindings, name+"="+role)
+	}
+	for name, v := range inner.env {
+		bindings = append(bindings, fmt.Sprint(name, ":", v.kind, v.text, v.node.Range().StartByte))
+	}
+	slices.Sort(bindings)
+	key := fmt.Sprint(inner.f.path, body.Range().StartByte, bindings, len(f.caught) > 0)
+	if raised, ok := r.walked[key]; ok {
+		r.raise(f.sink, raised...)
+		return
+	}
+	if r.followed >= maxFollowed || inner.depth > maxCallDepth {
+		r.a.gap(knowledge.GapLimitReached, inner.symbol, "This call was not followed: the limit of calls was reached.",
+			r.op.id, r.a.line(f.f, call, f.symbol))
+		return
+	}
+	r.followed++
+	var raised []thrown
+	sink := inner.sink
+	inner.sink = &raised
+	w.visit(inner, body)
+	r.walked[key] = raised
+	r.raise(sink, raised...)
+}
+
+// raise adds errors to those that leave a function, without repeating one.
+func (r *run) raise(sink *[]thrown, errors ...thrown) {
+	for _, t := range errors {
+		same := func(have thrown) bool {
+			return have.name == t.name && have.status == t.status && have.ref == t.ref && have.forwarded == t.forwarded
+		}
+		if slices.ContainsFunc(*sink, same) {
+			continue
+		}
+		if len(*sink) >= maxErrors {
+			r.a.gap(knowledge.GapLimitReached, t.name, "Errors were not followed: the limit of errors was reached.", r.op.id, t.ref)
+			return
+		}
+		*sink = append(*sink, t)
+	}
 }

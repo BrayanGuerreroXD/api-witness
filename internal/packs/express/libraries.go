@@ -73,7 +73,10 @@ func (r *run) celebrate(s step) bool {
 // celebrateErrors reports whether the application installs errors() of
 // celebrate.
 func (r *run) celebrateErrors() bool {
-	return slices.ContainsFunc(r.a.ordered, func(app *router) bool {
+	if r.a.answers != nil {
+		return *r.a.answers
+	}
+	found := slices.ContainsFunc(r.a.ordered, func(app *router) bool {
 		return slices.ContainsFunc(app.regs, func(reg registration) bool {
 			return reg.method == "use" && slices.ContainsFunc(reg.handlers, func(n node) bool {
 				v := r.a.eval(reg.file, n, reg.env, 0)
@@ -81,6 +84,8 @@ func (r *run) celebrateErrors() bool {
 			})
 		})
 	})
+	r.a.answers = &found
+	return found
 }
 
 // compiled finds the object handed to "Joi.compile" below a chain such as

@@ -71,7 +71,7 @@ func (w *walker) throw(f frame, expr, at node, forwarded bool) {
 	if forwarded && w.validated && !w.final {
 		t.project, t.schema = false, true
 	}
-	*f.sink = append(*f.sink, t)
+	w.r.raise(f.sink, t)
 }
 
 // errorOf describes the error an expression builds. A rethrown catch parameter
