@@ -91,9 +91,8 @@ func (ix *Index) ParseGaps() []knowledge.Gap {
 			parts = append(parts, ix.RefLines(p, r.StartLine, max(r.StartLine, r.EndLine), p))
 		}
 		gap := knowledge.Gap{
-			ID:      knowledge.GapID(knowledge.GapParseError, "", p, p),
+			ID:      knowledge.GapID(knowledge.GapParseError, "", "", p),
 			Reason:  knowledge.GapParseError,
-			Symbol:  p,
 			Message: "Some of this file could not be parsed; declarations in it may be missing or misread.",
 			Source:  ix.RefLines(p, start, end, p),
 		}

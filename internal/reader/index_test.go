@@ -85,7 +85,7 @@ func TestAC_RD_6_UnchangedFilesAreNotParsedAgain(t *testing.T) {
 	if got := cache.Stats(); got.Parsed != parsed || got.Reused != parsed || first.Digest() != second.Digest() {
 		t.Errorf("stats = %+v", got)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "web", "x.ts"), []byte("export const y = 2;\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "web", "x.ts"), []byte("export const y = 2;\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	third := run()
@@ -162,7 +162,8 @@ func TestParseGaps(t *testing.T) {
 		"fine.py":     "x = 1\n",
 	})
 	gaps := ix.ParseGaps()
-	if len(gaps) != 2 || gaps[0].Symbol != "Broken.java" || gaps[1].Symbol != "broken.js" {
+	if len(gaps) != 2 || gaps[0].Source.Path != "Broken.java" || gaps[1].Source.Path != "broken.js" ||
+		gaps[0].Symbol != "" || gaps[1].Symbol != "" {
 		t.Fatalf("gaps = %+v", gaps)
 	}
 	if got := gaps[1].Source; got.StartLine != 1 || got.EndLine < 3 {
