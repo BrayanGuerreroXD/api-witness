@@ -2,6 +2,7 @@ package spring
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
@@ -135,6 +136,7 @@ func (w *walk) follow(t target, name string, args int, ref knowledge.SourceRef, 
 		w.callFact(t, to, name, ref, f)
 	}
 	for _, m := range found {
+		w.a.methodValidation(to, m, w.operation)
 		w.method(to, m, f.depth+1, f.caught)
 	}
 }
@@ -192,18 +194,49 @@ func (a *analysis) staticImport(c *class, name string, args int) (*class, []*met
 	return nil, nil
 }
 
-// generatedByLibrary reports an interface that a library implements at run
-// time, such as a data repository.
+// providedAnnotations mark interfaces that a library implements at run time or
+// while compiling.
+var providedAnnotations = []string{
+	"Repository", "RepositoryDefinition", "Mapper", "FeignClient", "HttpExchange", "RegisterRestClient",
+}
+
+// generatedByLibrary reports an interface with a known provider of its
+// implementation, such as a data repository, a mapper or an HTTP client.
 func (a *analysis) generatedByLibrary(c *class) bool {
 	for _, t := range a.lineage(c) {
-		if t.anns.has("Repository") {
+		if t.anns.has(providedAnnotations...) {
 			return true
 		}
+		for _, m := range t.methods {
+			if m.anns.has("GetExchange", "PostExchange", "PutExchange", "DeleteExchange", "HttpExchange") {
+				return true
+			}
+		}
 		for _, s := range t.supers {
-			if a.resolve(t.file, s.Text()) == nil {
+			name := simpleName(s.Text())
+			if a.resolve(t.file, s.Text()) == nil && (strings.HasSuffix(name, "Repository") || strings.HasSuffix(name, "Mapper")) {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// methodValidation reports arguments that are checked when a method of a
+// validated component is called, which adds a failure the outcomes do not show.
+func (a *analysis) methodValidation(c *class, m *method, operation string) {
+	if !c.anns.has("Validated") {
+		return
+	}
+	checked := slices.ContainsFunc(m.params, func(p param) bool {
+		return slices.ContainsFunc(p.anns, func(an annotation) bool {
+			_, known := knownConstraints[an.name]
+			custom := a.resolve(m.owner.file, an.full)
+			return an.name == "Valid" || known || custom != nil && custom.anns.has("Constraint")
+		})
+	})
+	if checked && operation != "" {
+		a.unsupported(m.symbol(), "Arguments are validated when this is called; the failure is not recorded.",
+			operation, a.ref(m.owner.file, m.node.Field("name"), m.symbol()))
+	}
 }

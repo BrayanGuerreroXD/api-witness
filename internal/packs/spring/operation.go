@@ -17,6 +17,7 @@ func (a *analysis) operation(e endpoint, id string, mapping knowledge.SourceRef,
 		}
 	}
 	request := a.params(e, id)
+	a.methodValidation(e.controller, m, id)
 	w := a.newWalk(id)
 	w.method(e.controller, m, 0, nil)
 
@@ -44,7 +45,8 @@ func (a *analysis) response(e endpoint, id string) {
 	symbol := m.symbol()
 	ref := a.ref(m.owner.file, m.ret, symbol)
 	if t.kind == "unknown" {
-		a.unsupported(symbol, "The type of the response is not stated.", id, ref)
+		a.addGap(gapKey{reason: knowledge.GapUnsupportedSyntax, symbol: symbol, path: ref.Path, operation: id},
+			"The type of the response is not stated.", id, ref)
 		return
 	}
 	value := knowledge.Value{Condition: knowledge.ConditionSuccess, Type: a.neutral(t), Schema: a.schemaOf(t)}
