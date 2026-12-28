@@ -1,0 +1,100 @@
+/* The contract of the fake: made-up differences from the fixture. */
+import type { ContractClient, ContractReport } from "./contract";
+import { ApiError } from "./errors";
+import type { FactView } from "./types";
+
+const source = (id: string, required: boolean): FactView => ({
+  id,
+  kind: "schema_field",
+  subject: "CreateUserRequest.email",
+  value: { name: "email", type: "string", required },
+  origin: "declared",
+  label: "Declared",
+  stale: false,
+  accepted: false,
+  evidence: [
+    {
+      id: `${id}#1`,
+      type: "source",
+      source: {
+        path: "src/main/java/com/example/users/web/dto/CreateUserRequest.java",
+        start_line: 16,
+        end_line: 16,
+        symbol: "CreateUserRequest.email",
+        hash: "sha256:fake",
+      },
+    },
+  ],
+});
+
+const declared = (id: string, fact: Partial<FactView>, pointer: string): FactView => ({
+  id,
+  kind: "schema_field",
+  value: {},
+  origin: "declared",
+  label: "Declared",
+  stale: false,
+  accepted: false,
+  ...fact,
+  evidence: [
+    {
+      id: `${id}#1`,
+      type: "contract",
+      contract: { path: "openapi.yaml", pointer, hash: "sha256:fake" },
+    },
+  ],
+});
+
+export const fakeReport: ContractReport = {
+  path: "openapi.yaml",
+  version: "3.0.3",
+  operations: 6,
+  imported: true,
+  matched: 41,
+  notes: [{ file: "openapi.yaml", message: "The reference is remote and is not fetched." }],
+  only_in_code: [{ fact: source("schema_field:CreateUserRequest.address", false) }],
+  only_in_contract: [
+    {
+      fact: declared(
+        "operation:GET /api/roles@contract",
+        { kind: "operation", value: { method: "GET", path: "/api/roles" } },
+        "/paths/~1roles/get",
+      ),
+    },
+  ],
+  different: [
+    {
+      code: source("schema_field:CreateUserRequest.email", true),
+      contract: declared(
+        "schema_field:CreateUserRequest.email@contract",
+        {
+          subject: "CreateUserRequest.email",
+          value: { name: "email", type: "string", required: false },
+        },
+        "/components/schemas/NewUser/properties/email",
+      ),
+      fields: ["required"],
+    },
+  ],
+};
+
+export function createFakeContracts(): ContractClient {
+  const imported = new Map<string, string>();
+  return {
+    chooseContract: async () => "openapi.yaml",
+    importContract: async (project, path) => {
+      if (!/\.(ya?ml|json)$/.test(path)) {
+        throw new ApiError("invalid_input", "not an OpenAPI 3.0 or 3.1 document");
+      }
+      imported.set(project, path);
+    },
+    compareContract: async (project) => {
+      const path = imported.get(project);
+      if (!path) throw new ApiError("not_found", "no contract was imported");
+      return { ...fakeReport, path };
+    },
+    removeContract: async (project) => {
+      imported.delete(project);
+    },
+  };
+}
