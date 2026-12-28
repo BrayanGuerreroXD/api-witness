@@ -18,7 +18,8 @@ describe("App", () => {
   });
 
   it("says so when the version cannot be read", async () => {
-    render(<App client={{ info: () => Promise.reject(new Error("offline")) }} />);
+    const client = { ...createFakeClient(), info: () => Promise.reject(new Error("offline")) };
+    render(<App client={client} />);
 
     expect(await screen.findByText("Version unavailable")).toBeDefined();
   });

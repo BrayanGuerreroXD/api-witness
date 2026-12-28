@@ -1,134 +1,119 @@
-import {
-  Braces,
-  History,
-  LayoutDashboard,
-  ListChecks,
-  type LucideIcon,
-  Settings,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ApiClient } from "./api/client";
-import { EmptyState } from "./components/EmptyState";
+import { toApiError } from "./api/errors";
+import type { ProjectView } from "./api/types";
+import { AnalysisBar } from "./components/AnalysisBar";
 import type { Workspace } from "./fixtures";
 import { messages } from "./messages";
 import { ApiScreen } from "./screens/ApiScreen";
 import { ApprovalsPanel } from "./screens/ApprovalsPanel";
-import { RunsScreen } from "./screens/RunsScreen";
-import { ScenariosScreen } from "./screens/ScenariosScreen";
-
-type Section = keyof typeof messages.sections;
-
-const sections: { id: Section; icon: LucideIcon }[] = [
-  { id: "overview", icon: LayoutDashboard },
-  { id: "api", icon: Braces },
-  { id: "scenarios", icon: ListChecks },
-  { id: "runs", icon: History },
-  { id: "settings", icon: Settings },
-];
+import { OverviewScreen } from "./screens/OverviewScreen";
+import { ProjectPicker } from "./screens/ProjectPicker";
+import { Navigation, type Section } from "./shell/Navigation";
+import { LaterSections } from "./shell/Sections";
+import { TopBar } from "./shell/TopBar";
+import { recentIds, remember } from "./state/recent";
+import { useAnalysis } from "./state/useAnalysis";
+import { useResource } from "./state/useResource";
+import { useRevision } from "./state/useRevision";
 
 interface Props {
   client: ApiClient;
-  /** The data to show; without it there is no project. */
+  /** Prototype data of the screens not served yet; only with the fake. */
   workspace?: Workspace;
 }
 
 /** The window shell: top bar, navigation, main area and status bar. */
 export function App({ client, workspace }: Props) {
   const [section, setSection] = useState<Section>("overview");
+  const [projectId, setProjectId] = useState<string>();
   const [approving, setApproving] = useState(false);
   const [decided, setDecided] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const status = useVersionStatus(client);
   const act = (action: string) => setNotice(messages.prototypeAction(action));
   const pending = workspace?.approvals.filter((a) => !decided.includes(a.id)) ?? [];
-  const project = workspace?.project;
-  const framework = project?.frameworks?.map((f) => `${f.name} ${f.version ?? ""}`).join(", ");
+
+  const { revision, bump } = useRevision(client, projectId);
+  const loaded = useResource<ProjectView | undefined>(
+    projectId ?? "",
+    async () => (projectId ? await client.getProject(projectId) : undefined),
+    revision,
+  );
+  const project = loaded.data;
+
+  const open = useCallback((id: string) => {
+    remember(id);
+    setProjectId(id);
+    setSection("overview");
+    setNotice("");
+  }, []);
+  const analysis = useAnalysis(
+    client,
+    useCallback(
+      (view: ProjectView) => {
+        open(view.id);
+        bump();
+      },
+      [open, bump],
+    ),
+  );
+  useReopenLast(client, open);
+
+  const openSource = (path: string, line: number) => {
+    if (!projectId) return;
+    client.openInEditor(projectId, path, line).then(
+      () => setNotice(messages.editorOpened(messages.evidence.lines(path, line, line))),
+      (failure) => {
+        const { message, hint } = toApiError(failure);
+        setNotice(hint ? `${message}. ${messages.states.hint(hint)}` : message);
+      },
+    );
+  };
 
   return (
     <div className="flex h-screen flex-col bg-surface text-ink">
-      <header className="flex items-center gap-3 border-line border-b bg-raised px-3 py-1.5">
-        <span className="font-semibold">{messages.appName}</span>
-        {project ? (
-          <>
-            <span className="border-line border-l pl-3 font-mono">{project.name}</span>
-            <span className="truncate text-muted">
-              {messages.projectSummary(framework ?? "", project.operations, project.gaps)}
-            </span>
-          </>
-        ) : (
-          <span className="text-muted">{messages.noProject}</span>
-        )}
-        {/* Disabled until there is a project to act on. */}
-        <button
-          type="button"
-          disabled={!project}
-          className="btn ml-auto"
-          onClick={() => act(messages.analyze)}
-        >
-          {messages.analyze}
-        </button>
-        <button
-          type="button"
-          disabled={!project}
-          className="btn"
-          onClick={() => setApproving(true)}
-        >
-          {messages.approvals}
-          {pending.length > 0 && (
-            <span className="rounded-full bg-accent px-1.5 font-semibold text-on-accent text-xs">
-              {pending.length}
-            </span>
-          )}
-        </button>
-      </header>
+      <TopBar
+        project={project}
+        pending={pending.length}
+        busy={Boolean(analysis.running)}
+        onSwitch={() => setProjectId(undefined)}
+        onAnalyze={() => project && analysis.start(project.root)}
+        onApprovals={() => setApproving(true)}
+      />
+      <AnalysisBar analysis={analysis} />
       <div className="flex min-h-0 flex-1">
-        <nav
-          aria-label={messages.navigation}
-          className="w-36 shrink-0 border-line border-r bg-sunken p-1.5"
-        >
-          <ul className="flex flex-col gap-0.5">
-            {sections.map(({ id, icon: Icon }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  aria-current={id === section ? "page" : undefined}
-                  onClick={() => setSection(id)}
-                  className="flex w-full items-center gap-2 rounded px-2 py-1 hover:bg-hover aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-accent"
-                >
-                  <Icon aria-hidden="true" size={15} />
-                  {messages.sections[id]}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <Navigation current={section} onSelect={setSection} />
         <main aria-label={messages.sections[section]} className="min-w-0 flex-1 overflow-hidden">
-          {workspace && section === "api" && <ApiScreen workspace={workspace} act={act} />}
-          {workspace && section === "scenarios" && (
-            <ScenariosScreen workspace={workspace} act={act} openApi={() => setSection("api")} />
-          )}
-          {workspace && section === "runs" && (
-            <RunsScreen
-              workspace={workspace}
-              act={act}
-              openScenarios={() => setSection("scenarios")}
+          {!projectId ? (
+            <ProjectPicker
+              client={client}
+              busy={Boolean(analysis.running)}
+              onOpen={(p) => open(p.id)}
+              onAnalyze={analysis.start}
             />
-          )}
-          {section === "overview" && (
-            <EmptyState
-              icon={LayoutDashboard}
-              title={messages.empty.overviewTitle}
-              text={messages.empty.overviewText}
-              action={{ label: messages.empty.overviewAction, run: () => setSection("api") }}
+          ) : section === "overview" ? (
+            <OverviewScreen
+              project={loaded}
+              onAnalyze={analysis.start}
+              openApi={() => setSection("api")}
             />
-          )}
-          {section === "settings" && (
-            <EmptyState
-              icon={Settings}
-              title={messages.empty.settingsTitle}
-              text={messages.empty.settingsText}
-              action={{ label: messages.empty.settingsAction, run: () => setSection("scenarios") }}
+          ) : section === "api" ? (
+            <ApiScreen
+              key={projectId}
+              client={client}
+              projectId={projectId}
+              revision={revision}
+              onOpenSource={openSource}
+              onInvestigate={(gap) => {
+                const name = `${messages.detail.investigate} ${gap.symbol ?? gap.id}`;
+                if (workspace) act(name);
+                else setNotice(`${name}: ${messages.later.title}`);
+              }}
+              openOverview={() => setSection("overview")}
             />
+          ) : (
+            <LaterSections section={section} workspace={workspace} act={act} go={setSection} />
           )}
         </main>
       </div>
@@ -142,6 +127,7 @@ export function App({ client, workspace }: Props) {
       {approving && (
         <ApprovalsPanel
           approvals={pending}
+          later={!workspace}
           onDecide={(id, state) => {
             setDecided((ids) => [...ids, id]);
             act(state === "finished" ? messages.approval.approve : messages.approval.reject);
@@ -151,6 +137,21 @@ export function App({ client, workspace }: Props) {
       )}
     </div>
   );
+}
+
+/** Opens the project of the last session, if the core still knows it. */
+function useReopenLast(client: ApiClient, open: (id: string) => void): void {
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    done.current = true;
+    const [last] = recentIds();
+    if (!last) return;
+    client.listProjects().then(
+      (projects) => projects.some((p) => p.id === last) && open(last),
+      () => {}, // the picker reports what is wrong
+    );
+  }, [client, open]);
 }
 
 /** Asks the core for its build and returns the text for the status bar. */
