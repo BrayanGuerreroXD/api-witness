@@ -1,0 +1,29 @@
+{
+  "operations": [
+    "POST /orders",
+    "GET /account",
+    "GET /legacy/items/{item_id}"
+  ],
+  "facts": [
+    {"id":"operation:POST /orders","kind":"operation","origin":"declared","path":"app/orders.py","line":14,"anchor":"@router.post"},
+    {"id":"operation:GET /legacy/items/{item_id}","kind":"operation","origin":"declared","path":"app/legacy.py","line":24,"anchor":"@legacy_app.get"},
+    {"id":"operation:GET /account","kind":"operation","origin":"declared","path":"app/orders.py","line":23,"anchor":"@router.get"},
+    {"id":"auth:GET /account:bearer","kind":"auth","origin":"declared","path":"app/orders.py","line":24,"anchor":"Depends(bearer)"},
+    {"id":"outcome:GET /account:success:200","kind":"outcome","origin":"framework_rule","path":"app/orders.py","line":23,"anchor":"@router.get"},
+    {"id":"outcome:GET /account:unauthenticated:403","kind":"outcome","origin":"framework_rule","path":"app/orders.py","line":24,"anchor":"Depends(bearer)"},
+
+    {"id":"parameter:POST /orders:body","kind":"parameter","origin":"declared","path":"app/orders.py","line":15,"anchor":"NewOrder"},
+    {"id":"parameter:GET /legacy/items/{item_id}:path.item_id","kind":"parameter","origin":"declared","path":"app/legacy.py","line":25,"anchor":"item_id"},
+
+    {"id":"outcome:POST /orders:success:201","kind":"outcome","origin":"declared","path":"app/orders.py","line":14,"anchor":"status_code=201"},
+    {"id":"outcome:POST /orders:invalid_input:400","kind":"outcome","origin":"derived","path":"app/orders.py","line":15,"anchor":"NewOrder"},
+    {"id":"outcome:POST /orders:exception:OutOfStockError:409","kind":"outcome","origin":"derived","path":"app/orders.py","line":17,"anchor":"OutOfStockError"},
+    {"id":"outcome:GET /legacy/items/{item_id}:success:200","kind":"outcome","origin":"framework_rule","path":"app/legacy.py","line":24,"anchor":"@legacy_app.get"},
+    {"id":"outcome:GET /legacy/items/{item_id}:not_found:404","kind":"outcome","origin":"declared","path":"app/legacy.py","line":27,"anchor":"status_code=404"},
+
+    {"id":"schema_field:NewOrder.quantity","kind":"schema_field","origin":"declared","path":"app/orders.py","line":11,"anchor":"quantity"}
+  ],
+  "gaps": [
+    {"reason":"unsupported_syntax","symbol":"RequestValidationError","path":"app/legacy.py"}
+  ]
+}

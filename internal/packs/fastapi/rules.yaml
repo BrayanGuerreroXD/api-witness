@@ -1,0 +1,33 @@
+# Behaviour FastAPI documents. The ranges stop before a major version that has
+# not been checked.
+- id: fastapi.default.200
+  version_range: ">=0.1 <1.0"
+  condition: success
+  status: 200
+  description: A path operation without status_code answers 200.
+  doc_url: https://fastapi.tiangolo.com/tutorial/response-status-code/
+- id: fastapi.validation.422
+  version_range: ">=0.1 <1.0"
+  condition: invalid_input
+  status: 422
+  description: A request that fails validation is answered with 422 by default.
+  doc_url: https://fastapi.tiangolo.com/tutorial/handling-errors/#override-request-validation-exceptions
+# What the security classes answer when a request brings no credentials.
+- id: fastapi.security.missing.401
+  version_range: ">=0.122 <1.0"
+  condition: unauthenticated
+  status: 401
+  description: Since 0.122.0 every security class answers 401 when credentials are missing.
+  doc_url: https://fastapi.tiangolo.com/how-to/authentication-error-status-code/
+- id: fastapi.security.missing.403
+  version_range: ">=0.1 <0.122"
+  condition: unauthenticated
+  status: 403
+  description: Before 0.122.0 bearer, digest, API key, OpenID and plain OAuth2 classes answer 403.
+  doc_url: https://fastapi.tiangolo.com/how-to/authentication-error-status-code/
+- id: fastapi.security.password.401
+  version_range: ">=0.1 <1.0"
+  condition: unauthenticated
+  status: 401
+  description: HTTPBasic and the OAuth2 bearer flows answer 401 when credentials are missing.
+  doc_url: https://fastapi.tiangolo.com/tutorial/security/first-steps/

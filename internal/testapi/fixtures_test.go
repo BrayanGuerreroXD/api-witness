@@ -13,10 +13,30 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
 )
 
-var (
-	springDir   = filepath.Join("..", "..", "testdata", "spring")
-	scenarioDir = filepath.Join("..", "..", "testdata", "scenarios", "users-mvc")
-)
+var testdataDir = filepath.Join("..", "..", "testdata")
+
+// fixtureDirs returns every fixture that has an expected.json, as
+// "framework/name".
+func fixtureDirs(t *testing.T) []string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join(testdataDir, "*", "*", "expected.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dirs := make([]string, 0, len(files))
+	for _, file := range files {
+		relative, err := filepath.Rel(testdataDir, filepath.Dir(file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		dirs = append(dirs, filepath.ToSlash(relative))
+	}
+	return dirs
+}
+
+func fixturePath(fixture, path string) string {
+	return filepath.Join(testdataDir, filepath.FromSlash(fixture), filepath.FromSlash(path))
+}
 
 type expectedFact struct {
 	ID     string             `json:"id"`
@@ -39,7 +59,7 @@ type expectation struct {
 
 func loadExpectation(t *testing.T, fixture string) expectation {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(springDir, fixture, "expected.json"))
+	data, err := os.ReadFile(fixturePath(fixture, "expected.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +74,7 @@ func loadExpectation(t *testing.T, fixture string) expectation {
 
 func fileLines(t *testing.T, fixture, path string) []string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(springDir, fixture, filepath.FromSlash(path)))
+	data, err := os.ReadFile(fixturePath(fixture, path))
 	if err != nil {
 		t.Fatalf("%s: cited file: %v", fixture, err)
 	}
@@ -66,7 +86,17 @@ func TestAC_RD_1_ExpectationsCiteTheFixtures(t *testing.T) {
 		knowledge.OriginDeclared, knowledge.OriginDerived,
 		knowledge.OriginFrameworkRule, knowledge.OriginHypothesis,
 	}
-	for _, fixture := range []string{"users-mvc", "orders-webflux", "ambiguous", "edge-cases"} {
+	fixtures := fixtureDirs(t)
+	// A moved or renamed fixture must not silently drop out of the check.
+	for _, known := range []string{
+		"fastapi/edge-cases", "fastapi/orders-api", "fastapi/users-api",
+		"spring/ambiguous", "spring/edge-cases", "spring/orders-webflux", "spring/users-mvc",
+	} {
+		if !slices.Contains(fixtures, known) {
+			t.Errorf("fixture %s has no expected.json", known)
+		}
+	}
+	for _, fixture := range fixtures {
 		t.Run(fixture, func(t *testing.T) {
 			e := loadExpectation(t, fixture)
 			seen := map[string]bool{}
