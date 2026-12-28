@@ -34,6 +34,8 @@ type walker struct {
 	final     bool
 	responses []response
 	forwarded bool // calls next
+	// validated is set after a schema check that does not throw.
+	validated bool
 }
 
 // frame is the function being read.
@@ -182,6 +184,11 @@ func (w *walker) visit(f frame, n node) {
 	case "try_statement":
 		w.try(f, n)
 		return
+	case "if_statement":
+		if w.never(f, n.Field("condition")) {
+			w.visit(f, n.Field("alternative"))
+			return
+		}
 	}
 	for _, c := range n.NamedChildren() {
 		w.visit(f, c)
@@ -201,6 +208,9 @@ func (w *walker) invocation(f frame, n node) bool {
 		}
 		return false
 	}
+	if fn.Kind() == "identifier" && fn.Text() == "reject" && len(args) == 1 && args[0].Kind() == "new_expression" {
+		w.throw(f, args[0], n, true)
+	}
 	if fn.Kind() == "member_expression" {
 		property := fn.Field("property").Text()
 		if w.path(f, fn.Field("object")) == "req" && (property == "get" || property == "header") && len(args) == 1 {
@@ -212,6 +222,9 @@ func (w *walker) invocation(f frame, n node) bool {
 		if property == "catch" && len(args) == 1 && f.roles[args[0].Text()] == "next" {
 			w.forwarded = true
 		}
+	}
+	if logs(fn) {
+		return true
 	}
 	if w.schemaCall(f, n) {
 		return false
@@ -299,4 +312,15 @@ func (w *walker) abstract(f frame, n node, callee value) {
 			}
 		}
 	}
+}
+
+// never reports the length of an empty rest parameter, which is never true.
+func (w *walker) never(f frame, condition node) bool {
+	for _, c := range condition.NamedChildren() {
+		if c.Kind() == "member_expression" && c.Field("property").Text() == "length" {
+			v := f.env[c.Field("object").Text()]
+			return v.kind == vArray && v.node.IsZero()
+		}
+	}
+	return false
 }

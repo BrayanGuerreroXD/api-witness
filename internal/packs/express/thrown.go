@@ -20,6 +20,8 @@ type thrown struct {
 	ref       knowledge.SourceRef
 	statusRef knowledge.SourceRef
 	forwarded bool // passed to next, so async errors arrive too
+	// numbers are the numeric properties the constructor of its class sets.
+	numbers map[string]int
 }
 
 var statusNames = map[string]int{
@@ -33,7 +35,12 @@ func statusConstant(n node) (int, bool) {
 	if n.Kind() != "member_expression" || !strings.Contains(strings.ToLower(n.Field("object").Text()), "status") {
 		return 0, false
 	}
-	name := strings.ToUpper(strings.ReplaceAll(n.Field("property").Text(), "_", ""))
+	return statusByName(n.Field("property").Text())
+}
+
+// statusByName reads a constant such as NOT_FOUND or Created.
+func statusByName(constant string) (int, bool) {
+	name := strings.ToUpper(strings.ReplaceAll(constant, "_", ""))
 	for known, status := range statusNames {
 		if strings.ToUpper(known) == name {
 			return status, true
@@ -59,6 +66,10 @@ func (w *walker) throw(f frame, expr, at node, forwarded bool) {
 	t.ref = w.r.a.line(f.f, at, f.symbol)
 	if t.statusRef == (knowledge.SourceRef{}) {
 		t.statusRef = t.ref
+	}
+	// What a middleware passes on after validating is invalid input.
+	if forwarded && w.validated && !w.final {
+		t.project, t.schema = false, true
 	}
 	*f.sink = append(*f.sink, t)
 }
@@ -116,13 +127,20 @@ func (a *analysis) errorOf(f *file, n node, e env) (thrown, bool) {
 		return out, true
 	case "identifier":
 		for p := n.Parent(); !p.IsZero(); p = p.Parent() {
-			if p.Kind() == "catch_clause" && p.Field("parameter").Text() == n.Text() || isFunction(p) && len(parameters(p)) == 4 {
+			if p.Kind() == "catch_clause" && p.Field("parameter").Text() == n.Text() || isFunction(p) && (isParameter(p, n.Text()) || len(parameters(p)) == 4) {
 				return thrown{}, false
 			}
 		}
 		return thrown{name: "Error", classes: []string{"Error"}}, true
 	}
 	return thrown{}, false
+}
+
+func isParameter(fn node, name string) bool {
+	return slices.ContainsFunc(parameters(fn), func(p node) bool {
+		id, _, _ := pattern(p)
+		return id.Text() == name
+	})
 }
 
 // classStatus reads the status a project error class carries, following its
@@ -138,6 +156,17 @@ func (a *analysis) classStatus(class value, args []value, out *thrown, depth int
 	bound := env{}
 	var constructor node
 	set := func(name string, v value, at node) {
+		if n, ok := v.number(); ok && n >= 100 && n < 600 {
+			if out.numbers == nil {
+				out.numbers = map[string]int{}
+			}
+			if _, set := out.numbers[name]; !set {
+				out.numbers[name] = n
+				if out.statusRef == (knowledge.SourceRef{}) {
+					out.statusRef = a.line(class.file, at, class.text)
+				}
+			}
+		}
 		if (name != "status" && name != "statusCode") || out.status != 0 {
 			return
 		}

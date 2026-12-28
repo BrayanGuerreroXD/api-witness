@@ -33,10 +33,13 @@ type handler struct {
 	next     string
 	t        thrown
 	numbers  map[string]result
+	aliases  map[string]bool // other names of the error
 }
 
 func (h *handler) run(n node) result {
 	switch n.Kind() {
+	case "call_expression": // the body of an arrow without braces
+		return h.expression(n)
 	case "statement_block", "else_clause":
 		for _, s := range n.NamedChildren() {
 			if out := h.run(s); out.ending != fell {
@@ -78,7 +81,7 @@ func (h *handler) run(n node) result {
 	case "lexical_declaration", "variable_declaration":
 		for _, d := range n.NamedChildren() {
 			if d.Kind() == "variable_declarator" {
-				h.numbers[d.Field("name").Text()] = h.number(d.Field("value"))
+				h.declare(d.Field("name"), d.Field("value"))
 			}
 		}
 	case "switch_statement":
@@ -102,7 +105,7 @@ func (h *handler) expression(n node) result {
 	fn, args := n.Field("function"), arguments(n)
 	if fn.Text() == h.next && h.next != "" {
 		out := result{ending: passed, err: h.t}
-		if len(args) == 1 && args[0].Text() != h.err {
+		if len(args) == 1 && !h.isError(args[0]) {
 			if t, ok := h.a.errorOf(h.f, args[0], h.env); ok {
 				t.ref, t.statusRef = h.t.ref, h.a.line(h.f, n, h.symbol)
 				out.err = t
@@ -158,6 +161,9 @@ func (h *handler) number(n node) result {
 		if h.isError(n.Field("object")) && (property == "status" || property == "statusCode") && h.t.status != 0 {
 			return result{ending: answered, status: h.t.status}
 		}
+		if status, ok := h.t.numbers[property]; ok && h.isError(n.Field("object")) {
+			return result{ending: answered, status: status}
+		}
 	case "parenthesized_expression", "as_expression", "non_null_expression":
 		for _, c := range n.NamedChildren() {
 			return h.number(c)
@@ -190,7 +196,26 @@ func (h *handler) isError(n node) bool {
 		}
 		n = parts[0]
 	}
-	return n.Text() == h.err
+	return n.Text() == h.err || h.aliases[n.Text()]
+}
+
+// declare records what a variable of an error handler holds.
+func (h *handler) declare(name, value node) {
+	switch {
+	case name.Kind() == "identifier" && h.isError(value):
+		h.aliases[name.Text()] = true
+	case name.Kind() == "object_pattern" && h.isError(value):
+		each(name, func(n node) bool {
+			if k := n.Kind(); k == "shorthand_property_identifier_pattern" && (n.Text() == "status" || n.Text() == "statusCode") {
+				if h.t.status != 0 {
+					h.numbers[n.Text()] = result{ending: answered, status: h.t.status}
+				}
+			}
+			return true
+		})
+	default:
+		h.numbers[name.Text()] = h.number(value)
+	}
 }
 
 type truth int
@@ -215,6 +240,10 @@ func (h *handler) test(n node) truth {
 		for _, c := range n.NamedChildren() {
 			return h.test(c)
 		}
+	case "identifier":
+		if h.isError(n) {
+			return yes
+		}
 	case "unary_expression":
 		if n.Field("operator").Text() == "!" {
 			switch h.test(n.Field("argument")) {
@@ -231,6 +260,9 @@ func (h *handler) test(n node) truth {
 		}
 		if h.isError(n.Field("object")) && (property == "status" || property == "statusCode") && h.t.known {
 			return asTruth(h.t.status != 0)
+		}
+		if _, set := h.t.numbers[property]; h.isError(n.Field("object")) && h.t.project {
+			return asTruth(set)
 		}
 	case "binary_expression":
 		return h.binary(n)

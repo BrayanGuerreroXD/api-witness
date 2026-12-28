@@ -1,6 +1,9 @@
 package express
 
-import "slices"
+import (
+	"regexp"
+	"slices"
+)
 
 // link is one method of a chain such as "res.status(201).json(user)".
 type link struct {
@@ -62,3 +65,8 @@ func (w *walker) status(f frame, n node, at node, pending bool) {
 		ref: w.r.a.line(f.f, at, f.symbol),
 	})
 }
+
+var logger = regexp.MustCompile(`(?i)(^|\.)(console|log|logger)\.\w+$`)
+
+// logs reports a call that only writes a log: what it is given is not used.
+func logs(function node) bool { return logger.MatchString(function.Text()) }

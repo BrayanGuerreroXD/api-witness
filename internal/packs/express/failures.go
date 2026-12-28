@@ -59,7 +59,7 @@ func (r *run) failure(t thrown) {
 }
 
 func (a *analysis) errorHandler(f *file, e env, symbol string, t thrown, params []node) *handler {
-	h := &handler{a: a, f: f, env: e, symbol: symbol, t: t, numbers: map[string]result{}}
+	h := &handler{a: a, f: f, env: e, symbol: symbol, t: t, numbers: map[string]result{}, aliases: map[string]bool{}}
 	names := []*string{&h.err, nil, &h.res, &h.next}
 	for i, p := range params {
 		if id, _, _ := pattern(p); i < len(names) && names[i] != nil {
@@ -96,12 +96,12 @@ func (w *walker) try(f frame, n node) {
 	}
 	for _, t := range inside {
 		h := &handler{a: w.r.a, f: f.f, env: f.env, symbol: f.symbol, t: t, err: name, res: res, next: next,
-			numbers: map[string]result{}}
+			numbers: map[string]result{}, aliases: map[string]bool{}}
 		out := h.run(clause.Field("body"))
 		switch out.ending {
 		case passed:
 			t = out.err
-			t.forwarded = true
+			t.forwarded = t.forwarded || strings.Contains(clause.Text(), "next(")
 			*f.sink = append(*f.sink, t)
 		case answered:
 			if condition, ok := t.condition(out.status); ok && out.status != 0 && (t.project || t.schema) {
