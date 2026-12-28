@@ -119,7 +119,10 @@ func places(e app.EvidenceView) []string {
 		out = append(out, e.Contract.Path+" "+e.Contract.Pointer)
 	}
 	if e.Trace != nil {
-		out = append(out, "trace by "+e.Trace.Agent)
+		out = append(out, "trace "+e.Trace.ID+" by "+e.Trace.Agent+", model "+e.Trace.Model)
+		for _, assumption := range e.Trace.Assumptions {
+			out = append(out, "assumed: "+assumption)
+		}
 		add(e.Trace.Citations...)
 	}
 	return out

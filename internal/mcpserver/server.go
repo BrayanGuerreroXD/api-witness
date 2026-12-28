@@ -30,6 +30,9 @@ type Options struct {
 	// Log receives one line per tool call, with the tool name, duration and
 	// error code only; nil discards them. It must not be the protocol output.
 	Log io.Writer
+	// Investigation, when set, serves only the tools that read the project and
+	// submit_trace (IN-12).
+	Investigation *Investigation
 }
 
 // Server is the MCP server of one project.
@@ -38,6 +41,8 @@ type Server struct {
 	project string
 	log     *slog.Logger
 	mcp     *mcp.Server
+
+	investigation *Investigation
 }
 
 // New returns a server over service, bound to one project.
@@ -48,7 +53,9 @@ func New(service app.Service, opts Options) *Server {
 	s := &Server{
 		service: service,
 		project: opts.ProjectID,
-		log:     slog.New(slog.NewTextHandler(opts.Log, nil)),
+
+		investigation: opts.Investigation,
+		log:           slog.New(slog.NewTextHandler(opts.Log, nil)),
 		mcp: mcp.NewServer(
 			&mcp.Implementation{Name: "apiwitness", Version: version.Version},
 			&mcp.ServerOptions{Instructions: instructions, Capabilities: &mcp.ServerCapabilities{}},
@@ -58,11 +65,13 @@ func New(service app.Service, opts Options) *Server {
 	s.addProjectTools()
 	s.addSearchTools()
 	s.addSourceTool()
-	s.addScenarioTools()
 	s.addTraceTool()
-	s.addDraftTools()
-	s.addRunTools()
-	s.addExportTool()
+	if opts.Investigation == nil {
+		s.addScenarioTools()
+		s.addDraftTools()
+		s.addRunTools()
+		s.addExportTool()
+	}
 	return s
 }
 

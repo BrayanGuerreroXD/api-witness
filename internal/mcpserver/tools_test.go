@@ -38,7 +38,7 @@ func TestAC_CL_4_EveryToolAnswersAndFails(t *testing.T) {
 			app.CodeOutsideProject, `"untrusted_text":"package`},
 		{"list_scenarios", args{}, args{"limit": "many"}, app.CodeInvalidInput, "blank-name"},
 		{"get_scenario", args{"scenario_id": "blank-name"}, args{"scenario_id": "none"}, app.CodeNotFound, `"yaml":`},
-		{"submit_trace", nil, args{"trace": args{}}, app.CodeNotImplemented, ""},
+		{"submit_trace", nil, args{"trace": args{}}, app.CodeInvalidInput, ""},
 		{"validate_scenario", args{"scenario_id": "blank-name"}, args{}, app.CodeInvalidInput, `"valid":true`},
 		{"save_scenario_draft", args{"yaml": draft}, args{"yaml": draft}, app.CodeAlreadyExists, "agent:test-agent"},
 		{"request_run", args{"scenario_id": "blank-name", "environment": "local"},
