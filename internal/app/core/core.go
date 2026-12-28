@@ -12,6 +12,7 @@ import (
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/brayanguerrero/apiwitness/internal/config"
+	"github.com/brayanguerrero/apiwitness/internal/investigate"
 	"github.com/brayanguerrero/apiwitness/internal/packs"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
 	"github.com/brayanguerrero/apiwitness/internal/runner"
@@ -53,6 +54,8 @@ type Service struct {
 	// used by one goroutine at a time.
 	indexMu sync.Mutex
 	caches  map[string]*reader.MemoryCache
+
+	attempts investigate.Attempts // rejected traces of this process (IN-9)
 
 	runsMu sync.Mutex // guards active
 	active map[string]*activeRun
