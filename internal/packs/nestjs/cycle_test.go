@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // Two methods that call each other: whatever is entered first, both

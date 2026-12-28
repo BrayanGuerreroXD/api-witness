@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // step runs one step and fills its result. A defect of ApiWitness ends the step

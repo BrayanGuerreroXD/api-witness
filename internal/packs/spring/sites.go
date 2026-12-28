@@ -4,8 +4,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // thrown is a place that creates an exception.

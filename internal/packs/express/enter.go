@@ -6,7 +6,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // enter reads a called function once per operation, within the budget. Its

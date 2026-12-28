@@ -3,7 +3,7 @@ package fastapi
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // exprKind is the shape of a Python expression.

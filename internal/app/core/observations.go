@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // observations returns the latest observation of a fact in each environment,

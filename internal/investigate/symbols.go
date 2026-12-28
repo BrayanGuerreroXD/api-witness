@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 // target is what a name of a trace stands for: the declarations that share one

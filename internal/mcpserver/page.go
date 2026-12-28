@@ -3,7 +3,7 @@ package mcpserver
 import (
 	"fmt"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // pageInput is the paging of every list tool (CL-7).

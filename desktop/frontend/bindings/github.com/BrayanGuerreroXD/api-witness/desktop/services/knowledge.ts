@@ -18,7 +18,7 @@ import * as app$0 from "../../internal/app/models.js";
  * AcceptHypothesis records that the user accepted a hypothesis.
  */
 export function AcceptHypothesis(req: app$0.FactRequest): $CancellablePromise<app$0.FactView> {
-    return $Call.ByID(2286305130, req).then(($result: any) => {
+    return $Call.ByID(1494384897, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -27,7 +27,7 @@ export function AcceptHypothesis(req: app$0.FactRequest): $CancellablePromise<ap
  * GetOperation returns everything known about one operation.
  */
 export function GetOperation(req: app$0.OperationRequest): $CancellablePromise<app$0.OperationView> {
-    return $Call.ByID(3984853181, req).then(($result: any) => {
+    return $Call.ByID(4033765414, req).then(($result: any) => {
         return $$createType1($result);
     });
 }
@@ -36,7 +36,7 @@ export function GetOperation(req: app$0.OperationRequest): $CancellablePromise<a
  * GetSource returns a bounded, masked excerpt of a project file.
  */
 export function GetSource(req: app$0.SourceRequest): $CancellablePromise<app$0.SourceView> {
-    return $Call.ByID(3965382241, req).then(($result: any) => {
+    return $Call.ByID(1535888504, req).then(($result: any) => {
         return $$createType2($result);
     });
 }
@@ -45,7 +45,7 @@ export function GetSource(req: app$0.SourceRequest): $CancellablePromise<app$0.S
  * ListGaps lists what the analysis could not resolve.
  */
 export function ListGaps(req: app$0.ListGapsRequest): $CancellablePromise<app$0.Page<app$0.GapView>> {
-    return $Call.ByID(3579284101, req).then(($result: any) => {
+    return $Call.ByID(2904906162, req).then(($result: any) => {
         return $$createType4($result);
     });
 }
@@ -54,7 +54,7 @@ export function ListGaps(req: app$0.ListGapsRequest): $CancellablePromise<app$0.
  * ListOperations lists the operations of a project.
  */
 export function ListOperations(req: app$0.ListOperationsRequest): $CancellablePromise<app$0.Page<app$0.OperationSummary>> {
-    return $Call.ByID(3644703390, req).then(($result: any) => {
+    return $Call.ByID(3572135353, req).then(($result: any) => {
         return $$createType6($result);
     });
 }
@@ -63,14 +63,14 @@ export function ListOperations(req: app$0.ListOperationsRequest): $CancellablePr
  * OpenInEditor opens a project file in the user's editor.
  */
 export function OpenInEditor(req: app$0.OpenInEditorRequest): $CancellablePromise<void> {
-    return $Call.ByID(1884625394, req);
+    return $Call.ByID(995954197, req);
 }
 
 /**
  * SearchSymbols finds declarations by name.
  */
 export function SearchSymbols(req: app$0.SearchSymbolsRequest): $CancellablePromise<app$0.Page<app$0.SymbolView>> {
-    return $Call.ByID(3938460969, req).then(($result: any) => {
+    return $Call.ByID(547656144, req).then(($result: any) => {
         return $$createType8($result);
     });
 }

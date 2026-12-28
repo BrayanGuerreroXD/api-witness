@@ -14,12 +14,12 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
  * Quit closes the application without asking again.
  */
 export function Quit(): $CancellablePromise<void> {
-    return $Call.ByID(4212136175);
+    return $Call.ByID(189158070);
 }
 
 /**
  * SetDirty says whether there are unsaved changes.
  */
 export function SetDirty(dirty: boolean): $CancellablePromise<void> {
-    return $Call.ByID(2216544832, dirty);
+    return $Call.ByID(3338646881, dirty);
 }

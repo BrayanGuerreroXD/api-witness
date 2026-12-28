@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 func TestAC_KM_3_AcceptedTraceSurvivesReanalysisAndBecomesStale(t *testing.T) {

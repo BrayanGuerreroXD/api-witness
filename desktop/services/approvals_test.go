@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/testapi"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/testapi"
 )
 
 // TestAC_DK_3_ARequestOfAnAgentAppearsInTimeAndRunsWhenApproved asks for a run

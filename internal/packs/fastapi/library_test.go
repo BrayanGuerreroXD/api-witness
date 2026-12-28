@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 const libraryAuth = `from fastapi import APIRouter, HTTPException, Security

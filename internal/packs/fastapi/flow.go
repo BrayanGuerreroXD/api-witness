@@ -4,7 +4,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // guard is the except clauses around a statement that stop an exception there.

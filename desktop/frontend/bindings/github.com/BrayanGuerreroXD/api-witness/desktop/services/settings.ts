@@ -18,7 +18,7 @@ import * as app$0 from "../../internal/app/models.js";
  * GetSettings returns the settings of a project.
  */
 export function GetSettings(req: app$0.ProjectRequest): $CancellablePromise<app$0.SettingsView> {
-    return $Call.ByID(1152346520, req).then(($result: any) => {
+    return $Call.ByID(3453592239, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -27,7 +27,7 @@ export function GetSettings(req: app$0.ProjectRequest): $CancellablePromise<app$
  * ListAgents says which agents can be launched.
  */
 export function ListAgents(): $CancellablePromise<app$0.AgentStatus[]> {
-    return $Call.ByID(3853190873).then(($result: any) => {
+    return $Call.ByID(4222004548).then(($result: any) => {
         return $$createType2($result);
     });
 }
@@ -36,7 +36,7 @@ export function ListAgents(): $CancellablePromise<app$0.AgentStatus[]> {
  * ListEnvironments returns the environments.
  */
 export function ListEnvironments(req: app$0.ProjectRequest): $CancellablePromise<app$0.EnvironmentView[]> {
-    return $Call.ByID(2622162109, req).then(($result: any) => {
+    return $Call.ByID(3622149100, req).then(($result: any) => {
         return $$createType4($result);
     });
 }
@@ -45,14 +45,14 @@ export function ListEnvironments(req: app$0.ProjectRequest): $CancellablePromise
  * RemoveEnvironment removes an environment.
  */
 export function RemoveEnvironment(req: app$0.EnvironmentRequest): $CancellablePromise<void> {
-    return $Call.ByID(974564960, req);
+    return $Call.ByID(129693287, req);
 }
 
 /**
  * SaveEnvironment adds or replaces an environment.
  */
 export function SaveEnvironment(req: app$0.SaveEnvironmentRequest): $CancellablePromise<app$0.EnvironmentView> {
-    return $Call.ByID(3849504435, req).then(($result: any) => {
+    return $Call.ByID(1076999492, req).then(($result: any) => {
         return $$createType3($result);
     });
 }
@@ -61,14 +61,14 @@ export function SaveEnvironment(req: app$0.SaveEnvironmentRequest): $Cancellable
  * SetSecret stores a secret. Nothing reads it back.
  */
 export function SetSecret(req: app$0.SetSecretRequest): $CancellablePromise<void> {
-    return $Call.ByID(3097370861, req);
+    return $Call.ByID(236057246, req);
 }
 
 /**
  * UpdateSettings changes the fields that are set.
  */
 export function UpdateSettings(req: app$0.UpdateSettingsRequest): $CancellablePromise<app$0.SettingsView> {
-    return $Call.ByID(512237119, req).then(($result: any) => {
+    return $Call.ByID(1504233754, req).then(($result: any) => {
         return $$createType0($result);
     });
 }

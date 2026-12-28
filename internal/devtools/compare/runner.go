@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
 )
 
 const runTimeout = 8 * time.Minute

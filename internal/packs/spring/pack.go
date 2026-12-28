@@ -5,9 +5,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/packs"
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 // Pack is the Spring framework pack. The zero value is ready to use.

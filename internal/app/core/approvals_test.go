@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/packs"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/packs"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
 )
 
 func (f *runFixture) ask() app.ApprovalView {

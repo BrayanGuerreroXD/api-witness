@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // AnalyzeProgressEvent is the event that carries the progress of Analyze.

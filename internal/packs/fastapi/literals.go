@@ -3,7 +3,7 @@ package fastapi
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // literal reads "Literal[...]".

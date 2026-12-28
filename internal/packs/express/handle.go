@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 var authName = regexp.MustCompile(`(?i)^((require|ensure|verify|check|is)_?)?(auth([A-Z_]\w*)?|authenticat\w*|authoriz\w*|jwt\w*|token|logged_?in|login|signed_?in|admin|role\w*|permission\w*)$|(?i)auth(enticate|orize|middleware|guard|required)?$|^protect$`)

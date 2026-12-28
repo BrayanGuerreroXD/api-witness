@@ -3,8 +3,8 @@ package postman
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // Input is what one export needs.

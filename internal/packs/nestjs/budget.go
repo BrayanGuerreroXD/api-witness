@@ -1,6 +1,6 @@
 package nestjs
 
-import "github.com/brayanguerrero/apiwitness/internal/knowledge"
+import "github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 
 // The limits keep the work on a densely connected project bounded. They count
 // steps, not time, so that the same project always gives the same result.

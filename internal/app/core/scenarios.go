@@ -6,8 +6,8 @@ import (
 	"os"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // ListScenarios lists the approved files and then the drafts.

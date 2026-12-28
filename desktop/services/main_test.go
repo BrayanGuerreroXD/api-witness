@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
 
 // The test binary stands for the fake agent.

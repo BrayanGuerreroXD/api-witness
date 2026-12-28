@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
 
 func TestMain(m *testing.M) {

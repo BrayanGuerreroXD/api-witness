@@ -16,7 +16,7 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@backend/*": ["./bindings/github.com/brayanguerrero/apiwitness/*"]
+      "@backend/*": ["./bindings/github.com/BrayanGuerreroXD/api-witness/*"]
     }
   },
   "include": ["src", "e2e", "vite.config.ts", "contentPolicy.ts", "playwright.config.ts"]

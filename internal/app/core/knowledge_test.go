@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 func TestAC_KM_4_FourMarksAreReadableTogether(t *testing.T) {

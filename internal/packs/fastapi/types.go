@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // typeKind is how FastAPI treats a type.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // InvestigationProgressEvent is the event that carries the progress of an

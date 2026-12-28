@@ -7,8 +7,8 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // Progress reports one file that has been indexed.

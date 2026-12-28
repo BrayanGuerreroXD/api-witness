@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
 )
 
 // The settings the configuration file has no place for are kept with the

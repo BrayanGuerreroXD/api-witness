@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // cycleApp calls two functions that call each other: the first call is caught,

@@ -1,9 +1,9 @@
 package app
 
 import (
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // The types below are the domain types that appear in requests

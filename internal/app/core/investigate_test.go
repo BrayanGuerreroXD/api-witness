@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/fakeagent"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/fakeagent"
 )
 
 // hostile writes agent configuration into a project: a hook that would leave a

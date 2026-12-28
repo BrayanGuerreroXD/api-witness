@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // Build converts a scenario. It fails only when the scenario or environment

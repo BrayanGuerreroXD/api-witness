@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/config"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
 )
 
 const (

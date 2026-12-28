@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // depth is deep enough to break a recursive or quadratic reader, and small

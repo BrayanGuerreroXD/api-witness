@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 func TestAssertions(t *testing.T) {

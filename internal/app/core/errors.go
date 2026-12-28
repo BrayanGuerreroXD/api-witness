@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"io/fs"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/export/postman"
-	"github.com/brayanguerrero/apiwitness/internal/project"
-	"github.com/brayanguerrero/apiwitness/internal/runner"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
-	"github.com/brayanguerrero/apiwitness/internal/store"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/export/postman"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/runner"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/store"
 )
 
 func failure(code, message, hint string) error {

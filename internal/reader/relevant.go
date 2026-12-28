@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader/syntax"
 )
 
 // textNames and textExtensions are the build, configuration and description

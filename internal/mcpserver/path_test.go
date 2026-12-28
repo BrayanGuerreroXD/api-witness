@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 func TestAC_CL_6_NoToolReadsOutsideTheProject(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // StepState is how a step ended. Each step ends in exactly one.

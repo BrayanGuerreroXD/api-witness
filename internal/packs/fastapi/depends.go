@@ -3,7 +3,7 @@ package fastapi
 import (
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // reached is a project function that runs for an operation before or as the

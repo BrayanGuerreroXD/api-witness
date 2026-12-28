@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate/agents"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate/agents"
 )
 
 // consentKey is the meta key of the consent for one agent.

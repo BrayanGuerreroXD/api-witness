@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/BrayanGuerreroXD/api-witness/internal/reader"
 )
 
 // xmlValue is the text of one element and the line it starts on.

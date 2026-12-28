@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 func TestGapsOfAnOperationIncludeThoseThatBlockIt(t *testing.T) {

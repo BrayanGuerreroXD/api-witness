@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 func TestConfigChangesAreSeenByAnotherService(t *testing.T) {

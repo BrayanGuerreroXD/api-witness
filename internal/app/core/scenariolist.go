@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // listSettle is how old a file must be before what was read of it is kept: a

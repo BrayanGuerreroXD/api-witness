@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // ruleSet is the constraints both sides put on one value, with the facts that

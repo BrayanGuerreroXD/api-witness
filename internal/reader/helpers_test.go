@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
 )
 
 // writeProject writes files, keyed by slash path, to a temporary folder.

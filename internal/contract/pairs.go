@@ -4,7 +4,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // pair files two facts about one subject as matched or different, and links

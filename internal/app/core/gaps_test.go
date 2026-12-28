@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // A gap that blocks several operations names none; each of them still has it.

@@ -18,7 +18,7 @@ import * as app$0 from "../../internal/app/models.js";
  * ApproveDraft approves the content the person read.
  */
 export function ApproveDraft(req: app$0.ApproveDraftRequest): $CancellablePromise<app$0.ScenarioView> {
-    return $Call.ByID(1989876345, req).then(($result: any) => {
+    return $Call.ByID(3288160374, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -27,7 +27,7 @@ export function ApproveDraft(req: app$0.ApproveDraftRequest): $CancellablePromis
  * GetScenario returns a file with its validation.
  */
 export function GetScenario(req: app$0.ScenarioRequest): $CancellablePromise<app$0.ScenarioView> {
-    return $Call.ByID(2462505477, req).then(($result: any) => {
+    return $Call.ByID(1779907156, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -36,7 +36,7 @@ export function GetScenario(req: app$0.ScenarioRequest): $CancellablePromise<app
  * GetScenarioFolder returns the folder in use and why.
  */
 export function GetScenarioFolder(req: app$0.ProjectRequest): $CancellablePromise<app$0.ScenarioFolder> {
-    return $Call.ByID(1863149629, req).then(($result: any) => {
+    return $Call.ByID(1259759712, req).then(($result: any) => {
         return $$createType1($result);
     });
 }
@@ -45,7 +45,7 @@ export function GetScenarioFolder(req: app$0.ProjectRequest): $CancellablePromis
  * ListScenarios lists scenarios and drafts.
  */
 export function ListScenarios(req: app$0.ListScenariosRequest): $CancellablePromise<app$0.Page<app$0.ScenarioSummary>> {
-    return $Call.ByID(2180913024, req).then(($result: any) => {
+    return $Call.ByID(2448919733, req).then(($result: any) => {
         return $$createType3($result);
     });
 }
@@ -54,7 +54,7 @@ export function ListScenarios(req: app$0.ListScenariosRequest): $CancellableProm
  * NewScenario returns an unsaved starting point.
  */
 export function NewScenario(req: app$0.NewScenarioRequest): $CancellablePromise<app$0.ScenarioView> {
-    return $Call.ByID(2972450051, req).then(($result: any) => {
+    return $Call.ByID(3129529726, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -63,14 +63,14 @@ export function NewScenario(req: app$0.NewScenarioRequest): $CancellablePromise<
  * RejectDraft removes a draft.
  */
 export function RejectDraft(req: app$0.ScenarioRequest): $CancellablePromise<void> {
-    return $Call.ByID(1100378997, req);
+    return $Call.ByID(3030164064, req);
 }
 
 /**
  * SaveScenario writes a scenario file.
  */
 export function SaveScenario(req: app$0.SaveScenarioRequest): $CancellablePromise<app$0.ScenarioView> {
-    return $Call.ByID(2703555794, req).then(($result: any) => {
+    return $Call.ByID(3273931981, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -79,7 +79,7 @@ export function SaveScenario(req: app$0.SaveScenarioRequest): $CancellablePromis
  * SetScenarioFolder changes the scenario folder.
  */
 export function SetScenarioFolder(req: app$0.SetScenarioFolderRequest): $CancellablePromise<app$0.ScenarioFolder> {
-    return $Call.ByID(2426220009, req).then(($result: any) => {
+    return $Call.ByID(1640583780, req).then(($result: any) => {
         return $$createType1($result);
     });
 }
@@ -88,7 +88,7 @@ export function SetScenarioFolder(req: app$0.SetScenarioFolderRequest): $Cancell
  * ValidateScenario validates content or a stored scenario.
  */
 export function ValidateScenario(req: app$0.ValidateScenarioRequest): $CancellablePromise<app$0.ValidationReport> {
-    return $Call.ByID(2058978241, req).then(($result: any) => {
+    return $Call.ByID(907773198, req).then(($result: any) => {
         return $$createType4($result);
     });
 }

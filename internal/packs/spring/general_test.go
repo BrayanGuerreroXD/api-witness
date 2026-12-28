@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 // shop uses patterns that no fixture has.

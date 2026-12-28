@@ -18,14 +18,14 @@ import * as app$0 from "../../internal/app/models.js";
  * ChooseContract opens the native file picker.
  */
 export function ChooseContract(): $CancellablePromise<string> {
-    return $Call.ByID(2852098194);
+    return $Call.ByID(1712732377);
 }
 
 /**
  * CompareContract compares a contract with what the code says.
  */
 export function CompareContract(req: app$0.ContractRequest): $CancellablePromise<app$0.ContractReport> {
-    return $Call.ByID(193383430, req).then(($result: any) => {
+    return $Call.ByID(2513571867, req).then(($result: any) => {
         return $$createType0($result);
     });
 }
@@ -34,7 +34,7 @@ export function CompareContract(req: app$0.ContractRequest): $CancellablePromise
  * ImportContract checks a contract and keeps it with the project.
  */
 export function ImportContract(req: app$0.ContractRequest): $CancellablePromise<app$0.ContractInfo> {
-    return $Call.ByID(3400953190, req).then(($result: any) => {
+    return $Call.ByID(2523054293, req).then(($result: any) => {
         return $$createType1($result);
     });
 }
@@ -43,7 +43,7 @@ export function ImportContract(req: app$0.ContractRequest): $CancellablePromise<
  * RemoveContract forgets the imported contract.
  */
 export function RemoveContract(req: app$0.ProjectRequest): $CancellablePromise<void> {
-    return $Call.ByID(1023424507, req);
+    return $Call.ByID(2795101584, req);
 }
 
 // Private type creation functions

@@ -3,7 +3,7 @@ package core
 import (
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 )
 
 // maxWords is the most of an agent's own text that is kept.

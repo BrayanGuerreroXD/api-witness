@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/BrayanGuerreroXD/api-witness/internal/project"
 )
 
 func TestStampFollowsSizeTimeAndNames(t *testing.T) {

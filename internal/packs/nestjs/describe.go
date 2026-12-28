@@ -1,6 +1,6 @@
 package nestjs
 
-import "github.com/brayanguerrero/apiwitness/internal/knowledge"
+import "github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 
 // applied lists what a decorator such as @UseGuards adds to a route: first on
 // the controller, then on the handler.

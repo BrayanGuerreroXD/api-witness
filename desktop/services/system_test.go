@@ -4,7 +4,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/version"
+	"github.com/BrayanGuerreroXD/api-witness/internal/version"
 )
 
 func TestSystemInfo(t *testing.T) {

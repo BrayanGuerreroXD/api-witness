@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
 	"github.com/spf13/cobra"
 )
 

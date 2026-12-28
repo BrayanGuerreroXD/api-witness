@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/brayanguerrero/apiwitness/internal/app"
-	"github.com/brayanguerrero/apiwitness/internal/investigate"
-	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/BrayanGuerreroXD/api-witness/internal/app"
+	"github.com/BrayanGuerreroXD/api-witness/internal/investigate"
+	"github.com/BrayanGuerreroXD/api-witness/internal/scenario"
 )
 
 // bomb returns mappings or sequences of ten levels of ten aliases each: ten

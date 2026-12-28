@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/BrayanGuerreroXD/api-witness/internal/knowledge"
 )
 
 var implicitHeaders = []string{"authorization", "cookie", "content-type", "content-length", "host", "user-agent", "accept"}
