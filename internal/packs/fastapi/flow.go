@@ -1,6 +1,7 @@
 package fastapi
 
 import (
+	"math"
 	"slices"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
@@ -104,20 +105,53 @@ type outcome struct {
 	raised []exception
 }
 
+// pending is a function whose calls are not all resolved yet: it calls, or is
+// called by, one that is still being read.
+type pending struct {
+	raised     []exception
+	calls      []edge
+	index, low int
+}
+
+// edge is a call with what stops an exception there.
+type edge struct {
+	to     key
+	guards []guard
+	at     knowledge.SourceRef
+}
+
+// reach is the functions being read for one operation, in the order they were
+// entered.
+type reach struct {
+	open  map[key]*pending
+	order []key
+}
+
 // follow emits the calls reachable from a function and returns what can reach
-// its caller.
-func (a *analysis) follow(fn *def, stack map[key]bool, depth int) outcome {
+// its caller. Only complete results are kept: functions that call each other
+// are completed together, so that none misses what another raises.
+func (a *analysis) follow(fn *def, depth int) outcome {
+	out, _ := a.visit(fn, &reach{open: map[key]*pending{}}, depth)
+	return out
+}
+
+// visit returns what a function raises as far as it is known, and the position
+// of the earliest function still open that the result depends on.
+func (a *analysis) visit(fn *def, r *reach, depth int) (outcome, int) {
 	if done, ok := a.memo[fn.key()]; ok {
-		return done
+		return done, math.MaxInt
+	}
+	if p, ok := r.open[fn.key()]; ok {
+		return outcome{p.raised}, p.index
 	}
 	f := a.flowOf(fn)
-	var out outcome
-	stack[fn.key()] = true
-	defer delete(stack, fn.key())
+	p := &pending{index: len(r.order), low: math.MaxInt}
+	r.open[fn.key()] = p
+	r.order = append(r.order, fn.key())
 	for _, ev := range f.events {
 		if ev.raise {
-			if r, ok := a.raisedBy(fn, f.s, ev.node); ok && !a.caught(r, ev.guards) {
-				out.raised = append(out.raised, r)
+			if x, ok := a.raisedBy(fn, f.s, ev.node); ok && !a.caught(x, ev.guards) {
+				p.raised = append(p.raised, x)
 			}
 			continue
 		}
@@ -126,7 +160,6 @@ func (a *analysis) follow(fn *def, stack map[key]bool, depth int) outcome {
 		if target == nil || a.isRaiser(ev.node) {
 			continue
 		}
-		targets := []*def{target}
 		if found, abstract := a.code.implementations(target); abstract {
 			if len(found) != 1 {
 				if len(found) > 1 {
@@ -134,31 +167,69 @@ func (a *analysis) follow(fn *def, stack map[key]bool, depth int) outcome {
 				}
 				continue
 			}
-			targets = found
+			target = found[0]
 		}
-		target = targets[0]
 		at := a.ix.Ref(fn.file, ev.node, fn.symbol())
 		if site := (callKey{fn.key(), ev.node.Range().StartByte, target.key()}); !a.calls[site] {
 			a.calls[site] = true
 			a.fact(knowledge.KindCall, "", fn.symbol(), knowledge.Value{From: fn.symbol(), To: target.symbol()},
 				sources(at, a.ix.Ref(target.file, target.node.Field("name"), target.symbol()))...)
 		}
-		if stack[target.key()] {
-			continue
-		}
-		if depth >= maxDepth {
+		if _, open := r.open[target.key()]; !open && depth >= maxDepth {
 			a.gap(knowledge.GapLimitReached, target.symbol(), fn.file, ev.node, "Calls are nested too deeply to follow.")
 			continue
 		}
-		for _, r := range a.follow(target, stack, depth+1).raised {
-			if !a.caught(r, ev.guards) {
-				r.calls = append(slices.Clip(r.calls), at)
-				out.raised = append(out.raised, r)
+		called, low := a.visit(target, r, depth+1)
+		p.low = min(p.low, low)
+		p.calls = append(p.calls, edge{target.key(), ev.guards, at})
+		for _, x := range called.raised {
+			if !a.caught(x, ev.guards) {
+				p.raised = append(p.raised, through(x, at))
 			}
 		}
 	}
-	a.memo[fn.key()] = out
-	return out
+	if p.low < p.index {
+		return outcome{p.raised}, p.low
+	}
+	a.complete(r, p.index)
+	return a.memo[fn.key()], math.MaxInt
+}
+
+// through adds the call site an exception passes on its way up.
+func through(x exception, at knowledge.SourceRef) exception {
+	x.calls = append(slices.Clip(x.calls), at)
+	return x
+}
+
+// complete passes exceptions around the functions entered since a position,
+// which call each other, until none gains one, and keeps their results.
+func (a *analysis) complete(r *reach, from int) {
+	members := r.order[from:]
+	same := func(x exception) func(exception) bool {
+		return func(y exception) bool { return x.at == y.at && x.status == y.status && x.name == y.name }
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, member := range members {
+			p := r.open[member]
+			for _, call := range p.calls {
+				var raised []exception
+				if other, open := r.open[call.to]; open {
+					raised = other.raised
+				}
+				for _, x := range raised {
+					if !a.caught(x, call.guards) && !slices.ContainsFunc(p.raised, same(x)) {
+						p.raised, changed = append(p.raised, through(x, call.at)), true
+					}
+				}
+			}
+		}
+	}
+	for _, member := range members {
+		a.memo[member] = outcome{r.open[member].raised}
+		delete(r.open, member)
+	}
+	r.order = r.order[:from]
 }
 
 func (a *analysis) severalImplementations(method *def, found []*def, from *def, node nodeT) {

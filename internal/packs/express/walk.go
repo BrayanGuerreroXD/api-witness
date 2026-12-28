@@ -3,6 +3,7 @@ package express
 import (
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strings"
 
@@ -258,7 +259,8 @@ func (w *walker) follow(f frame, n node) {
 	}
 	at := spotOf(callee.file, callee.node)
 	key := fmt.Sprint(at.path, at.start)
-	if slices.Contains(f.stack, key) {
+	if i := slices.Index(f.stack, key); i >= 0 {
+		w.r.cut = min(w.r.cut, i)
 		return
 	}
 	inner := frame{
@@ -357,8 +359,17 @@ func (w *walker) enter(f frame, call node, inner frame, body node) {
 	var raised []thrown
 	sink := inner.sink
 	inner.sink = &raised
+	outer := r.cut
+	r.cut = math.MaxInt
 	w.visit(inner, body)
-	r.walked[key] = raised
+	// What was cut short by a recursion into a caller is not the whole answer
+	// of this function: it is read again where it is called from elsewhere.
+	if own := len(inner.stack) - 1; r.cut >= own {
+		r.walked[key] = raised
+		r.cut = outer
+	} else {
+		r.cut = min(outer, r.cut)
+	}
 	r.raise(sink, raised...)
 }
 
