@@ -117,8 +117,9 @@ export function App({ client, demo }: Props) {
     );
   };
 
+  // Narrow in rem, as with large text, the columns are stacked (DK-15).
   return (
-    <div className="relative flex h-screen flex-col overflow-hidden bg-surface text-ink">
+    <div className="@container relative flex h-screen flex-col overflow-hidden bg-surface text-ink">
       <TopBar
         project={project}
         pending={approvals.pending.length}
@@ -130,7 +131,7 @@ export function App({ client, demo }: Props) {
       <AnalysisBar analysis={analysis} />
       <RunBar runner={runner} />
       <InvestigationBar investigation={investigation} />
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 @max-3xl:flex-col">
         <Navigation current={section} onSelect={go} />
         <main aria-label={messages.sections[section]} className="min-w-0 flex-1 overflow-hidden">
           {!projectId ? (
