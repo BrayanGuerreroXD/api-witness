@@ -28,9 +28,10 @@ func buildBinary(t *testing.T) string {
 
 func TestAC_CL_5_StdioSessionSpeaksOnlyTheProtocol(t *testing.T) {
 	f := newFixture(t)
+	// Compiling is not part of the time the session is given.
+	binary := buildBinary(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	binary := buildBinary(t)
 	cmd := exec.CommandContext(ctx, binary, "mcp", "--project", f.project)
 	var logs strings.Builder
 	cmd.Stderr = &logs
