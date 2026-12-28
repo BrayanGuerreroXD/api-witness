@@ -23,4 +23,11 @@ for (const period of periods) {
   });
 }
 
+// The names come from the environment: these routes cannot be listed.
+for (const name of (process.env.REPORTS || '').split(',').filter(Boolean)) {
+  router.get(`/reports/custom/${name}`, (req, res) => {
+    res.json({ name });
+  });
+}
+
 module.exports = router;

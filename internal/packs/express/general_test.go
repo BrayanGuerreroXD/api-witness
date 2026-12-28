@@ -93,7 +93,7 @@ app.get('/passed', async (req, res, next) => {
 				"index.js": `const express = require('express');
 const app = express();
 app.post('/a', (req, res, next) => next(new Error('x')));
-['b'].forEach((p) => app.get('/' + p, (req, res) => res.end()));
+load().forEach((p) => app.get('/' + p, (req, res) => res.end()));
 app.get('/files/*', (req, res) => res.end());
 app.use((err, req, res, next) => res.status(err.status).end());
 `,

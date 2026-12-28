@@ -83,14 +83,17 @@ func (a *analysis) unroll(f *file, l loop) []env {
 	return out
 }
 
-// taken reports whether a path is read from the loop variable, not composed
-// from it: only such routes are listed.
-func taken(path node, bound env) bool {
-	for path.Kind() == "member_expression" || path.Kind() == "subscript_expression" {
-		path = path.Field("object")
+// readable reports whether a path can be computed for one item.
+func (a *analysis) readable(reg registration) bool {
+	if reg.path.IsZero() {
+		return false
 	}
-	_, ok := bound[path.Text()]
-	return ok
+	for _, v := range a.elements(a.eval(reg.file, reg.path, reg.env, 0), 0) {
+		if v.kind != vString {
+			return false
+		}
+	}
+	return true
 }
 
 // conditional reports whether a node runs only under a condition.
