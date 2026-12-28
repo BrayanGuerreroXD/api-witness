@@ -1,0 +1,54 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  # govet, staticcheck, errcheck, ineffassign and unused are the standard set.
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - revive
+  settings:
+    errcheck:
+      # Printing to a terminal or an in-memory writer: there is nothing useful
+      # to do when it fails.
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+    gosec:
+      excludes:
+        # Flags every file opened from a variable path. Reading the paths the
+        # user points at is the product's purpose.
+        - G304
+        # Flags every process started with a variable argument. Developer tools
+        # and the test runner build their arguments in code, without a shell.
+        - G204
+        # The taint version of G304: paths that come from the environment or the
+        # command line are exactly the ones the user asked to be used.
+        - G703
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+  exclusions:
+    presets: []
+    paths:
+      - desktop/frontend/node_modules
+    rules:
+      # Tests write and run only their own temporary files.
+      - path: _test\.go
+        linters:
+          - gosec
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gofmt
