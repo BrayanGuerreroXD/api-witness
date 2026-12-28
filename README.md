@@ -193,6 +193,13 @@ apiwitness investigate gap-280ae9ae --agent claude
 
 ![A gap, and outcomes with their labels](guides/images/gap-and-labels.png)
 
+The agent can also do this from your own session through `submit_trace`. An
+accepted answer is labelled **Traced by agent** and is reused until a cited line
+changes. A rejected one may be corrected twice. When the agent submits nothing,
+you see that there was no answer, with its last words, masked and marked as the
+agent's and not as a fact. A gap that depends on the code of a library cannot be
+investigated, and no agent is started for it.
+
 A checker accepts the answer only when the cited code exists and the steps
 connect. An agent does not always pass it; the gap then stays open. **On the two
 real repositories tried, no answer was accepted yet.** An accepted answer from a

@@ -1390,6 +1390,23 @@ export class InvestigationView {
      */
     "usage"?: string;
 
+    /**
+     * NoAnswer says the agent submitted no trace, so nothing was rejected.
+     */
+    "no_answer"?: boolean;
+
+    /**
+     * AgentWords is the last text of an agent whose trace was not accepted,
+     * masked and at most 500 characters. It is untrusted and never a fact.
+     */
+    "agent_words"?: string;
+
+    /**
+     * CannotShow is the reason the agent gave why the repository cannot show
+     * what the gap asks. It is its word, like AgentWords.
+     */
+    "cannot_show"?: string;
+
     /** Creates a new InvestigationView instance. */
     constructor($$source: Partial<InvestigationView> = {}) {
         if (!("id" in $$source)) {

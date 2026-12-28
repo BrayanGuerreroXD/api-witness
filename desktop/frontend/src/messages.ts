@@ -192,6 +192,8 @@ export const messages = {
     noGaps: "No gap recorded. This does not mean the coverage is complete.",
     blocks: "Blocks",
     investigate: "Investigate",
+    outside:
+      "No investigation can close this: code of a library decides it. A run shows what the API really answers.",
     gapReasons,
   },
   scenarios: {

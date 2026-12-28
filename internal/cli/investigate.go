@@ -164,7 +164,20 @@ func printInvestigation(w io.Writer, view app.InvestigationView, trace *app.Trac
 		}
 		return
 	}
-	fmt.Fprintln(w, "No trace was accepted; the gap stays open.")
+	if view.NoAnswer {
+		fmt.Fprintln(w, "The agent gave no answer: it submitted no trace, and the gap stays open.")
+	} else {
+		fmt.Fprintln(w, "No trace was accepted; the gap stays open.")
+	}
+	if view.CannotShow != "" {
+		fmt.Fprintf(w, "The agent says this repository cannot show it: %s\n", clean(view.CannotShow))
+	}
+	if view.AgentWords != "" {
+		fmt.Fprintln(w, "The agent's own words (untrusted, not a fact):")
+		for line := range strings.Lines(view.AgentWords) {
+			fmt.Fprintf(w, "  > %s\n", clean(strings.TrimRight(line, "\r\n")))
+		}
+	}
 	for _, f := range view.Result.Failures {
 		step := ""
 		if f.Step > 0 {

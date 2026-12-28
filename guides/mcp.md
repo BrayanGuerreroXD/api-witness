@@ -93,6 +93,10 @@ allows billing by API use, and you are asked to accept again.
 Settings and hooks managed by an organisation, the parts built into an agent and
 future versions of it cannot be excluded. The agent runs as your user.
 
+A gap that depends on the code of a library cannot be investigated. When the
+agent submits nothing, you see that there was no answer and its last words, cut
+at 500 characters; they are the agent's, not a fact.
+
 ## What an accepted trace proves
 
 The cited code exists and the steps connect. Not that the path runs, which

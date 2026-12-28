@@ -81,7 +81,8 @@ func Check(trace Trace, gap knowledge.Gap, index SourceIndex) Result {
 			c.fail(CheckSymbols, n, "to: %v", errTo)
 		}
 		if errFrom == nil && i > 0 && previous.qualified != "" && !l.from.same(previous) {
-			c.fail(CheckChain, n, "the step starts at %q, but the one before ended at %q; add the missing step",
+			c.fail(CheckChain, n, "the step starts at %q, but the one before ended at %q; set from to that, or "+
+				"add the missing step between them",
 				short(step.From), short(trace.Steps[i-1].To))
 		}
 		previous = l.to
@@ -106,16 +107,16 @@ func Check(trace Trace, gap knowledge.Gap, index SourceIndex) Result {
 // belongs checks that the trace is about this gap and starts at its symbol.
 func (c *checker) belongs(trace Trace, gap knowledge.Gap) {
 	if trace.GapID != gap.ID {
-		c.fail(CheckChain, 0, "the trace names gap %q, not %q", short(trace.GapID), gap.ID)
+		c.fail(CheckChain, 0, "the trace names gap %q; set gap_id to %q", short(trace.GapID), gap.ID)
 	}
 	c.operation(trace.Conclusion, gap)
 	want, err := c.p.lookup(gap.Symbol)
 	if err != nil {
-		c.fail(CheckChain, 1, "the symbol of the gap cannot be found: %v", err)
+		c.fail(CheckChain, 1, "the symbol of the gap cannot be found, so this gap cannot be traced: %v", err)
 		return
 	}
 	if got, err := c.p.lookup(trace.Steps[0].From); err == nil && !got.same(want) {
-		c.fail(CheckChain, 1, "the first step must start at the symbol of the gap, %q", gap.Symbol)
+		c.fail(CheckChain, 1, "set from of step 1 to the symbol of the gap, %q", gap.Symbol)
 	}
 }
 
@@ -128,8 +129,12 @@ func (c *checker) operation(k Conclusion, gap knowledge.Gap) {
 	}
 	named := k.Operation != "" && (k.Operation == gap.Operation || slices.Contains(gap.Blocks, k.Operation))
 	if !named {
-		c.fail(CheckChain, 0, "the conclusion must be about an operation of the gap: %s",
-			strings.Join(append([]string{gap.Operation}, gap.Blocks...), ", "))
+		operations := slices.Clone(gap.Blocks)
+		if gap.Operation != "" && !slices.Contains(operations, gap.Operation) {
+			operations = append(operations, gap.Operation)
+		}
+		c.fail(CheckChain, 0, "set conclusion.operation to an operation of the gap: %s",
+			strings.Join(operations, ", "))
 	}
 }
 
@@ -139,10 +144,14 @@ func (c *checker) cite(l *link, step int) bool {
 	f, ok := c.p.index.File(cite.Path)
 	if !ok {
 		reason := "is not a file of the project; use a path as the read tools give it"
+		skipped := false
 		for _, s := range c.p.index.Skipped() {
 			if cite.Path == s.Path || len(cite.Path) > len(s.Path) && cite.Path[:len(s.Path)+1] == s.Path+"/" {
-				reason = "was not read: " + string(s.Reason)
+				reason, skipped = "was not read: "+string(s.Reason), true
 			}
+		}
+		if skipped {
+			reason += "; what is in it cannot be cited"
 		}
 		c.fail(CheckFile, step, "%q %s", short(cite.Path), reason)
 		return false
@@ -153,24 +162,25 @@ func (c *checker) cite(l *link, step int) bool {
 	}
 	start, end := cite.Lines[0], cite.Lines[1]
 	if _, ok := c.p.index.Snippet(cite.Path, start, end); !ok {
-		c.fail(CheckQuote, step, "%q has no lines %d-%d", short(cite.Path), start, end)
+		c.fail(CheckQuote, step, "%q has no lines %d-%d; get_source gives total_lines", short(cite.Path), start, end)
 		return false
 	}
 	if end-start >= maxCitedLines {
-		c.fail(CheckQuote, step, "cite at most %d lines", maxCitedLines)
+		c.fail(CheckQuote, step, "cite at most %d lines: narrow the range to the quoted code", maxCitedLines)
 		return false
 	}
 	text, _ := c.p.index.TextFile(cite.Path)
 	lines := lineSpan(text, start, end)
 	quote, ok := find(lex(text[lines.start:lines.end], lines.start), lex(cite.Quote, 0))
 	if !ok {
-		c.fail(CheckQuote, step, "the quote is not in lines %d-%d; copy it from those lines", start, end)
+		c.fail(CheckQuote, step, "the quote is not in lines %d-%d; copy it exactly, or widen lines to those that "+
+			"hold it", start, end)
 		return false
 	}
 	l.file, l.quote = f, quote
 	for _, bad := range f.Tree.Errors() {
 		if bad.StartByte < quote.end && quote.start < bad.EndByte {
-			c.fail(CheckQuote, step, "the quoted lines could not be parsed, so they cannot be checked")
+			c.fail(CheckQuote, step, "the quoted lines could not be parsed, so this code cannot be cited")
 			return false
 		}
 	}
@@ -186,7 +196,7 @@ func (c *checker) cite(l *link, step int) bool {
 func (c *checker) stated(trace Trace, last *link) {
 	status := trace.Conclusion.Status
 	if status != 0 && last.file != nil && !slices.Contains(codes(statuses(last.file, last.quote)), status) {
-		c.fail(CheckStatus, len(trace.Steps), "status %d is not in the quoted code of the last step, "+
-			"as a number or a known constant given as a status", status)
+		c.fail(CheckStatus, len(trace.Steps), "status %d is not in the quoted code of the last step; quote the line "+
+			"that states it, as a number or a constant such as HttpStatus.CONFLICT", status)
 	}
 }

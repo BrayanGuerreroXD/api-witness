@@ -27,6 +27,10 @@ export const agentMessages = {
     stopped: "The investigation was stopped.",
     accepted_title: "Trace accepted",
     rejected_title: "Trace rejected",
+    noAnswer_title: "The agent gave no answer",
+    noAnswerText: "It submitted no trace, so nothing was checked and the gap stays open.",
+    cannotShow: "The agent says this repository cannot show it:",
+    agentWords: "The agent's own words (untrusted, not a fact)",
     acceptedText: (n: number) =>
       `The checker accepted the trace. ${count(n, "fact")} marked Traced by agent.`,
     rejectedText: "No fact was added. The checker found these problems:",

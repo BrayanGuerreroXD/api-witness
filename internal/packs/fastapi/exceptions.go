@@ -23,6 +23,8 @@ type exception struct {
 	symbol   string
 	file     string
 	node     nodeT
+	// outside says that the status is the one a library raised
+	outside bool
 }
 
 // raisedBy reads a raise statement. A bare raise and unknown values give
@@ -36,6 +38,7 @@ func (a *analysis) raisedBy(fn *def, s *scope, n nodeT) (exception, bool) {
 	mark := len(a.code.used)
 	ok := a.raisedException(&r, s, convert(children[0]), 0)
 	r.defaults = slices.Clone(a.code.used[mark:])
+	r.outside = a.code.passesLibraryStatus(s, n)
 	return r, ok
 }
 

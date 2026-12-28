@@ -28,7 +28,7 @@ The **API description** view of the API screen compares an
 
 A gap names something the reader could not settle. **Investigate** shows which
 agents can be started, who pays and what is sent, and starts nothing before you
-accept.
+accept. A gap that depends on the code of a library offers no investigation.
 
 ![A gap and the labels of the outcomes](images/gap-and-labels.png)
 

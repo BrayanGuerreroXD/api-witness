@@ -59,6 +59,29 @@ describe("investigating a gap", () => {
     expect(screen.getByText("IN-3, step 2")).toBeDefined();
   });
 
+  it("says the agent gave no answer, with its words as text", async () => {
+    const client = createFakeClient();
+    client.state.silentAgent = "<img src=x> CANNOT SHOW: a library\u202e decides it";
+    await openGap(client);
+    click("Accept and investigate");
+    expect(await screen.findByRole("dialog", { name: "The agent gave no answer" })).toBeDefined();
+    expect(screen.queryByText("Trace rejected")).toBeNull();
+    const words = screen.getByRole("figure").textContent;
+    expect(words).toContain("untrusted, not a fact");
+    expect(words).toContain("<img src=x>");
+    expect(words).toContain("<U+202E>");
+    expect(document.querySelector("img")).toBeNull();
+  });
+
+  it("offers no investigation for what a library decides", async () => {
+    const client = createFakeClient();
+    for (const operation of client.state.workspace.operations) {
+      for (const gap of operation.gap_details) gap.reason = "external_type";
+    }
+    await expect(openGap(client)).rejects.toThrow();
+    expect(screen.getAllByText(/code of a library decides it/).length).toBeGreaterThan(0);
+  });
+
   it("stops the agent, and asks before closing while one runs", async () => {
     const client = createFakeClient({ stepMs: 200 });
     const quit = vi.spyOn(client, "quit");

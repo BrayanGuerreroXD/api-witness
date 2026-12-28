@@ -32,7 +32,8 @@ func (c *checker) conclusion(trace Trace, links []*link) {
 		for i := throws + 1; i < len(links); i++ {
 			r := links[i].step.Relation
 			if r != RelHandledBy && (r != RelReturns || !links[i].to.same(links[i].from)) {
-				c.fail(CheckChain, i+1, "only the handling of the exception may follow a \"throws\" step")
+				c.fail(CheckChain, i+1, "after \"throws\" only \"handled_by\", or \"returns\" from a handler to itself, "+
+					"may follow: remove the other steps")
 				return
 			}
 		}
@@ -40,7 +41,9 @@ func (c *checker) conclusion(trace Trace, links []*link) {
 	}
 	extra := func(fields ...string) {
 		if slices.ContainsFunc(fields, func(f string) bool { return f != "" }) {
-			c.fail(CheckSchema, 0, "the conclusion of kind %q states more than the checker can verify", k.Kind)
+			c.fail(CheckSchema, 0, "the conclusion of kind %q states more than the checker can verify: an outcome has "+
+				"operation, condition and status; a call has from and to; a response_schema has operation, condition "+
+				"success and schema", k.Kind)
 		}
 	}
 	number := ""
@@ -58,13 +61,15 @@ func (c *checker) conclusion(trace Trace, links []*link) {
 			slices.ContainsFunc(links, func(l *link) bool {
 				return l.step.Relation != RelCalls && l.step.Relation != RelImplements
 			}) {
-			c.fail(CheckChain, 0, "a call conclusion goes from the first step to the last by calls and implementations")
+			c.fail(CheckChain, 0, "set conclusion.from to the from of step 1 and conclusion.to to the to of the last "+
+				"step, using only \"calls\" and \"implements\" steps")
 		}
 	case knowledge.KindResponseSchema:
 		extra(k.From, k.To, number)
 		if k.Condition != string(knowledge.ConditionSuccess) || k.Schema == "" || last.step.Relation != RelReturns ||
 			last.to.same(last.from) || !isType(last.to.first()) || !c.names(k.Schema, last.to) {
-			c.fail(CheckChain, len(links), "a response schema conclusion is for success and ends with a \"returns\" step to it")
+			c.fail(CheckChain, len(links), "a response_schema conclusion has condition success, schema the type, and a "+
+				"last step \"returns\" from a method to that type")
 		}
 	default:
 		c.fail(CheckSchema, 0, "a trace cannot show a %q; conclude an outcome, a call or a response schema", k.Kind)
@@ -85,7 +90,8 @@ func (c *checker) escapes(links []*link, throws int) {
 	}
 	for i, l := range links[:throws+1] {
 		if (l.step.Relation == RelCalls || l.step.Relation == RelThrows) && c.p.caught(l.file, l.quote, lineage) {
-			c.fail(CheckChain, i+1, "the quoted statement is inside a try block that may catch the exception")
+			c.fail(CheckChain, i+1, "the quoted statement is inside a try block that may catch the exception, so "+
+				"this cannot be shown along this path")
 		}
 	}
 }
@@ -94,7 +100,8 @@ func (c *checker) condition(k Conclusion, links []*link, throws int) {
 	condition := knowledge.Condition(k.Condition)
 	if symbol, ok := condition.ExceptionSymbol(); ok {
 		if throws < 0 || !c.names(symbol, links[throws].to) {
-			c.fail(CheckChain, 0, "no \"throws\" step shows the exception %q of the condition", short(symbol))
+			c.fail(CheckChain, 0, "no \"throws\" step shows the exception %q of the condition: add that step, or change "+
+				"the condition", short(symbol))
 			return
 		}
 		last := links[len(links)-1]
@@ -105,12 +112,14 @@ func (c *checker) condition(k Conclusion, links []*link, throws int) {
 	}
 	if condition == knowledge.ConditionSuccess {
 		if throws >= 0 || k.Status < 200 || k.Status > 299 {
-			c.fail(CheckStatus, 0, "success is a 2xx status reached without an exception")
+			c.fail(CheckStatus, 0, "success is a 2xx status reached without an exception; for a thrown one use the "+
+				"condition exception:Name")
 		}
 		return
 	}
 	if !slices.Contains(conditionStatuses[k.Condition], k.Status) {
-		c.fail(CheckStatus, 0, "the condition %q does not go with status %d", short(k.Condition), k.Status)
+		c.fail(CheckStatus, 0, "the condition %q does not go with status %d, only with %v", short(k.Condition), k.Status,
+			conditionStatuses[k.Condition])
 	}
 }
 
@@ -121,17 +130,18 @@ func (c *checker) status(k Conclusion, links []*link) {
 	last := links[n-1]
 	quoted := codes(statuses(last.file, last.quote))
 	if !slices.Equal(quoted, []int{k.Status}) {
-		c.fail(CheckStatus, n, "status %d must be the one status in the quoted code of the last step, "+
-			"as a number or a known constant given as a status", k.Status)
+		c.fail(CheckStatus, n, "status %d must be the one status in the quoted code of the last step: quote only "+
+			"the statement that gives it, as a number or a known constant", k.Status)
 		return
 	}
 	decl, headerEnd := declaration(last.within)
 	switch last.step.Relation {
 	case RelThrows:
 		if last.to.external == "" {
-			c.fail(CheckStatus, n, "throwing %q states no status; show what handles it", short(last.step.To))
+			c.fail(CheckStatus, n, "throwing %q states no status: add a \"handled_by\" step to what handles it",
+				short(last.step.To))
 		} else if !given(last, "throw_statement", "raise_statement") {
-			c.fail(CheckStatus, n, "the status must be written in the throw statement")
+			c.fail(CheckStatus, n, "quote the throw statement with the status written in it")
 		}
 		return
 	case RelReturns:
@@ -147,12 +157,13 @@ func (c *checker) status(k Conclusion, links []*link) {
 		}
 	case RelHandledBy:
 	default:
-		c.fail(CheckStatus, n, "the last step must show where the status is given: returns, handled_by or throws")
+		c.fail(CheckStatus, n, "end with the step that gives the status: \"returns\", \"handled_by\" or \"throws\"")
 		return
 	}
 	// A handler or an annotation must leave no other status possible.
 	if all := codes(statuses(last.file, decl)); len(all) != 1 && !isType(last.within) {
-		c.fail(CheckStatus, n, "the code of %q states more than one status, so which one is sent cannot be checked",
+		c.fail(CheckStatus, n, "the code of %q states more than one status, so which one is sent cannot be "+
+			"checked: do not claim it",
 			short(last.within.Qualified))
 	}
 }

@@ -52,6 +52,14 @@ type InvestigationView struct {
 	Agent  string      `json:"agent"`
 	Result TraceResult `json:"result"`
 	Usage  string      `json:"usage,omitempty"` // only as reported by the agent
+	// NoAnswer says the agent submitted no trace, so nothing was rejected.
+	NoAnswer bool `json:"no_answer,omitempty"`
+	// AgentWords is the last text of an agent whose trace was not accepted,
+	// masked and at most 500 characters. It is untrusted and never a fact.
+	AgentWords string `json:"agent_words,omitempty"`
+	// CannotShow is the reason the agent gave why the repository cannot show
+	// what the gap asks. It is its word, like AgentWords.
+	CannotShow string `json:"cannot_show,omitempty"`
 }
 
 // SubmitTraceRequest hands a trace to the checker.
