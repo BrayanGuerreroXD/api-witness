@@ -1,6 +1,7 @@
 {
   "operations": [
     "GET /api/catalog/items",
+    "GET /api/catalog/report",
     "PUT /api/catalog/items/{sku}",
     "POST /api/quotes",
     "GET /api/invoices/{number}"
@@ -8,6 +9,7 @@
   "facts": [
     {"id":"operation:GET /api/catalog/items","kind":"operation","origin":"declared","path":"app/routers/catalog.py","line":19,"anchor":"add_api_route"},
     {"id":"operation:PUT /api/catalog/items/{sku}","kind":"operation","origin":"declared","path":"app/routers/catalog.py","line":23,"anchor":"@router.put"},
+    {"id":"operation:GET /api/catalog/report","kind":"operation","origin":"declared","path":"app/routers/catalog.py","line":20,"anchor":"add_api_route"},
     {"id":"operation:POST /api/quotes","kind":"operation","origin":"declared","path":"app/routers/quotes.py","line":13,"anchor":"@router.post"},
     {"id":"operation:GET /api/invoices/{number}","kind":"operation","origin":"declared","path":"app/routers/billing.py","line":10,"anchor":"@router.get"},
 
@@ -17,6 +19,7 @@
     {"id":"parameter:GET /api/invoices/{number}:path.number","kind":"parameter","origin":"declared","path":"app/routers/billing.py","line":12,"anchor":"number"},
 
     {"id":"outcome:GET /api/catalog/items:success:200","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":19,"anchor":"add_api_route"},
+    {"id":"outcome:GET /api/catalog/report:success:200","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":20,"anchor":"add_api_route"},
     {"id":"outcome:PUT /api/catalog/items/{sku}:success:200","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":23,"anchor":"@router.put"},
     {"id":"outcome:PUT /api/catalog/items/{sku}:invalid_input:422","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":26,"anchor":"ItemDto"},
     {"id":"outcome:POST /api/quotes:invalid_input:422","kind":"outcome","origin":"hypothesis","path":"app/routers/quotes.py","line":15,"anchor":"QuoteRequest"},
@@ -24,6 +27,7 @@
     {"id":"outcome:GET /api/invoices/{number}:invalid_input:422","kind":"outcome","origin":"hypothesis","path":"app/routers/billing.py","line":12,"anchor":"number"},
 
     {"id":"response_schema:GET /api/catalog/items:success","kind":"response_schema","origin":"declared","path":"app/routers/catalog.py","line":11,"anchor":"list[ItemDto]"},
+    {"id":"response_schema:GET /api/catalog/report:success","kind":"response_schema","origin":"declared","path":"app/routers/catalog.py","line":15,"anchor":"dict[str, int]"},
     {"id":"response_schema:PUT /api/catalog/items/{sku}:success","kind":"response_schema","origin":"declared","path":"app/routers/catalog.py","line":27,"anchor":"ItemDto"},
     {"id":"response_schema:POST /api/quotes:success","kind":"response_schema","origin":"declared","path":"app/routers/quotes.py","line":13,"anchor":"response_model=QuoteDto"},
     {"id":"response_schema:GET /api/invoices/{number}:success","kind":"response_schema","origin":"declared","path":"app/routers/billing.py","line":10,"anchor":"response_model=Invoice"},

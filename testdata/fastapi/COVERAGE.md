@@ -20,7 +20,8 @@ that exercise it. Paths are relative to the fixture root.
 | Table row | Fixture and file | Expected reason |
 |---|---|---|
 | Routers registered in loops | edge-cases `app/main.py` | `dynamic_route` |
-| Routes built dynamically: prefix or path from settings | edge-cases `app/main.py`, `app/routers/catalog.py` | `dynamic_route` |
+| Routes built dynamically: prefix or path from settings with no literal default | edge-cases `app/main.py` | `dynamic_route` |
+| Path from a setting with a literal default: listed, with a gap | edge-cases `app/settings.py`, `app/routers/catalog.py` | `dynamic_route` |
 | Custom validators: recorded by name only | edge-cases `app/schemas.py` | `unsupported_syntax` |
 | Status computed at runtime | edge-cases `app/routers/quotes.py` | `unsupported_syntax` |
 | Dependencies from libraries | edge-cases `app/routers/billing.py` | `external_type` |
@@ -87,6 +88,10 @@ Symbols and facts
 - A generic model is named `PageResponse<UserResponse>`.
 - A custom validator has the function name as the rule, plus a gap. A library
   response model has both the fact and the gap.
+- A prefix, path or status read from a setting with a literal default uses the
+  default: the line of the default is in the `parts` of the evidence, and one
+  `dynamic_route` gap per setting, symbol `settings.<name>`, says that the
+  environment can change it. Test files declare no operation.
 - Routes whose path or prefix cannot be read, and routes of routers registered
   in a loop, are not listed as operations; the gap reports them.
 - Gap symbols are a function, `Class.method`, the settings attribute that is
