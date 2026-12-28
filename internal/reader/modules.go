@@ -1,10 +1,7 @@
 package reader
 
 import (
-	"cmp"
-	"encoding/json"
 	"path"
-	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/reader/syntax"
@@ -56,61 +53,17 @@ func (ix *Index) ecmaFile(base string) (*File, bool) {
 	return ix.first(candidates...)
 }
 
-// aliased resolves a specifier through the literal "paths" and "baseUrl" of
-// the nearest tsconfig.json. "extends" is not followed.
-func (ix *Index) aliased(from *File, spec string) (*File, bool) {
-	for dir := path.Dir(from.Path); ; dir = path.Dir(dir) {
-		text, ok := ix.TextFile(path.Join(dir, "tsconfig.json"))
-		if ok {
-			var config struct {
-				CompilerOptions struct {
-					BaseURL *string             `json:"baseUrl"`
-					Paths   map[string][]string `json:"paths"`
-				} `json:"compilerOptions"`
-			}
-			if json.Unmarshal(plainJSON(text), &config) != nil {
-				return nil, false
-			}
-			options := config.CompilerOptions
-			base := dir
-			if options.BaseURL != nil {
-				base = path.Join(dir, *options.BaseURL)
-			}
-			var patterns []string
-			for p := range options.Paths {
-				patterns = append(patterns, p)
-			}
-			// The longest prefix wins, as in the TypeScript compiler.
-			slices.SortFunc(patterns, func(a, b string) int {
-				return cmp.Or(cmp.Compare(strings.Index(b+"*", "*"), strings.Index(a+"*", "*")), cmp.Compare(a, b))
-			})
-			for _, p := range patterns {
-				prefix, suffix, wildcard := strings.Cut(p, "*")
-				middle := ""
-				if wildcard {
-					if len(spec) < len(prefix)+len(suffix) || !strings.HasPrefix(spec, prefix) || !strings.HasSuffix(spec, suffix) {
-						continue
-					}
-					middle = spec[len(prefix) : len(spec)-len(suffix)]
-				} else if spec != p {
-					continue
-				}
-				for _, target := range options.Paths[p] {
-					if f, ok := ix.ecmaFile(path.Join(base, strings.Replace(target, "*", middle, 1))); ok {
-						return f, true
-					}
-				}
-				return nil, false
-			}
-			if options.BaseURL != nil {
-				return ix.ecmaFile(path.Join(base, spec))
-			}
-			return nil, false
-		}
-		if dir == "." {
-			return nil, false
-		}
+// Module returns the path of the file a specifier names, as seen from a file.
+func (ix *Index) Module(fromFile, spec string) (string, bool) {
+	from, ok := ix.files[fromFile]
+	if !ok {
+		return "", false
 	}
+	target, ok := ix.module(from, spec)
+	if !ok {
+		return "", false
+	}
+	return target.Path, true
 }
 
 // plainJSON removes the comments and trailing commas that tsconfig allows.
