@@ -52,8 +52,11 @@ func (a *analysis) raisedOutcome(operation string, x exception, t handlerTable) 
 	status, handled := x.status, false
 	h, found := a.lookup(t, x)
 	unreadable := func() {
-		a.gap(knowledge.GapUnsupportedSyntax, x.symbol, x.file, x.node,
-			"The status of this error is computed while running.")
+		a.addGap(knowledge.Gap{
+			Reason: knowledge.GapUnsupportedSyntax, Symbol: x.symbol, Outside: x.outside,
+			Message: "The status of this error is computed while running.",
+			Source:  a.ix.Ref(x.file, x.node, x.symbol),
+		}, x.file)
 	}
 	switch {
 	case found && h.unreadable, found && h.passthrough && !x.http:
