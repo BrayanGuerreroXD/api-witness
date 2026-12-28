@@ -56,7 +56,6 @@ func TestHostileDocumentsAreRefused(t *testing.T) {
 	bombs := map[string]string{
 		"deep flow":  head + strings.Repeat("[", 200_000),
 		"deep block": strings.Repeat("- ", 100_000) + "x",
-		"aliases":    "a: &a [x, x, x]\nb: &b [*a, *a, *a]\nc: [*b, *b, *b]\n",
 		"too large":  head + strings.Repeat("a", scenario.MaxFileSize),
 	}
 	for name, text := range bombs {
