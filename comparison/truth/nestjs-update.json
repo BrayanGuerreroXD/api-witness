@@ -1,0 +1,195 @@
+{
+  "id": "nestjs-update",
+  "framework": "nestjs",
+  "repository": "nest-realworld",
+  "url": "https://github.com/lujakob/nestjs-realworld-example-app",
+  "commit": "c1c2cc4e448b279ff083272df1ac50d20c3304fa",
+  "method": "PUT",
+  "path": "/api/articles/{slug}",
+  "about": "updates an existing article",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "article.title",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/article/dto/create-article.dto.ts:2-4",
+        "src/article/article.service.ts:190-195"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.description",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/article/dto/create-article.dto.ts:2-4",
+        "src/article/article.service.ts:190-195"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.body",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/article/dto/create-article.dto.ts:2-4",
+        "src/article/article.service.ts:190-195"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.tagList",
+      "type": "array",
+      "rules": [],
+      "cite": [
+        "src/article/dto/create-article.dto.ts:5"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 200,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "src/article/article.controller.ts:59-63"
+      ]
+    },
+    {
+      "status": 401,
+      "conditions": [
+        "unauthenticated"
+      ],
+      "cite": [
+        "src/article/article.module.ts:22-27",
+        "src/user/auth.middleware.ts:14-29"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "article.id",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.slug",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.title",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.description",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.body",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.created",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.updated",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.tagList",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.favoriteCount",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    },
+    {
+      "name": "article.comments",
+      "cite": [
+        "src/article/article.entity.ts:8-46"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [
+      {
+        "prefix": "article.",
+        "why": "the handler copies every property of the body onto the article"
+      }
+    ],
+    "rules": [],
+    "response_fields": [
+      {
+        "prefix": "article.comments.",
+        "why": "the entries of a relation"
+      },
+      {
+        "prefix": "errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "message",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "statusCode",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "error",
+        "why": "the shape of error answers is not fully stated"
+      }
+    ]
+  }
+}

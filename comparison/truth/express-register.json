@@ -1,0 +1,183 @@
+{
+  "id": "express-register",
+  "framework": "express",
+  "repository": "express-realworld",
+  "url": "https://github.com/gothinkster/node-express-realworld-example-app",
+  "commit": "30b68e1e881462b2f4164ea09ab4c4f5699c7b0b",
+  "method": "POST",
+  "path": "/api/users",
+  "about": "registers a new user",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "user.email",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank",
+        "unique"
+      ],
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:39-46",
+        "src/app/routes/auth/auth.service.ts:9-35"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.username",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank",
+        "unique"
+      ],
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:40-50",
+        "src/app/routes/auth/auth.service.ts:9-35"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.password",
+      "type": "string",
+      "rules": [
+        "required",
+        "not_blank"
+      ],
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:41-54"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.bio",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:42-66"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.image",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:42-65"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 201,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "src/app/routes/auth/auth.controller.ts:14-17"
+      ]
+    },
+    {
+      "status": 422,
+      "conditions": [
+        "invalid_input",
+        "conflict"
+      ],
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:28-54",
+        "src/main.ts:40-42"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "user.id",
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:69-81"
+      ]
+    },
+    {
+      "name": "user.email",
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:69-81"
+      ]
+    },
+    {
+      "name": "user.username",
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:69-81"
+      ]
+    },
+    {
+      "name": "user.bio",
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:69-81"
+      ]
+    },
+    {
+      "name": "user.image",
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:69-81"
+      ]
+    },
+    {
+      "name": "user.token",
+      "cite": [
+        "src/app/routes/auth/auth.service.ts:69-81"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [
+      {
+        "prefix": "user.demo",
+        "why": "read from the body and then replaced by the route"
+      }
+    ],
+    "rules": [],
+    "response_fields": [
+      {
+        "prefix": "errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "message",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "status",
+        "why": "the shape of error answers is not fully stated"
+      }
+    ]
+  }
+}
