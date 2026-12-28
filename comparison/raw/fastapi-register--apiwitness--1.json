@@ -1,0 +1,459 @@
+{
+ "endpoint": "fastapi-register",
+ "arm": "apiwitness",
+ "rep": 1,
+ "ran_first_of_pair": false,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "8bebb1c528ce33c3c9153bec37962742a52106adcf3497f951aff161b7dd819f",
+ "task_sha256": "35eef6d9eb52f9b656a6d4800873f71317054837dbf5c9e8bdfafa725698b060",
+ "status": "ok",
+ "estimated_usage_usd": 0.0804767,
+ "seconds": 17.4113754,
+ "turns": 14,
+ "tool_calls": {
+  "Glob": 1,
+  "Grep": 1,
+  "mcp__apiwitness__get_operation": 1,
+  "mcp__apiwitness__get_source": 10
+ },
+ "answer": "{\"request_fields\": [{\"in\": \"body\", \"name\": \"user\", \"type\": \"object\", \"rules\": [\"required\"]}, {\"in\": \"body\", \"name\": \"user.email\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"email\", \"unique\"]}, {\"in\": \"body\", \"name\": \"user.password\", \"type\": \"string\", \"rules\": [\"required\"]}, {\"in\": \"body\", \"name\": \"user.username\", \"type\": \"string\", \"rules\": [\"required\", \"unique\"]}], \"tests\": [{\"name\": \"registers a new user with a valid username, email and password\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.username\", \"user.email\", \"user.bio\", \"user.image\", \"user.token\"]}, {\"name\": \"rejects a username that is already taken\", \"condition\": \"conflict\", \"status\": 400, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects an email that is already taken\", \"condition\": \"conflict\", \"status\": 400, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects a request with a required field missing (user, email, password or username)\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects an email that is not a valid address\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [
+    {
+     "name": "apiwitness",
+     "status": "connected"
+    }
+   ],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read",
+    "mcp__apiwitness__get_operation",
+    "mcp__apiwitness__get_project",
+    "mcp__apiwitness__get_scenario",
+    "mcp__apiwitness__get_source",
+    "mcp__apiwitness__list_gaps",
+    "mcp__apiwitness__list_operations",
+    "mcp__apiwitness__list_scenarios",
+    "mcp__apiwitness__search_symbols",
+    "mcp__apiwitness__validate_scenario"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_operation",
+      "id": "toolu_01W35widiuVFGbcWbtSohMTU",
+      "input": {
+       "operation": "POST /api/users"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01W35widiuVFGbcWbtSohMTU",
+      "content": "[11435 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01CfaT11SrpV8C3zQcSSXRh7",
+      "input": {
+       "path": "app/api/routes/authentication.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01CfaT11SrpV8C3zQcSSXRh7",
+      "content": "[3192 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01VXWXEzvdm9VSSSXqJmG4ei",
+      "input": {
+       "path": "app/models/schemas/users.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01VXWXEzvdm9VSSSXqJmG4ei",
+      "content": "[804 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_015KpLKpN8RE7hWezEx7uRtt",
+      "input": {
+       "path": "app/models/domain/users.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_015KpLKpN8RE7hWezEx7uRtt",
+      "content": "[890 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Glob",
+      "id": "toolu_0128bwnLdEDxNx8aCvEURuZg",
+      "input": {
+       "pattern": "app/**/*.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0128bwnLdEDxNx8aCvEURuZg",
+      "content": "[2285 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_018soq5JSrpStwfesjagArfD",
+      "input": {
+       "path": "app/models/domain/rwmodel.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_018soq5JSrpStwfesjagArfD",
+      "content": "[838 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01UiwvSbms9U1HZQPhGXoh7Y",
+      "input": {
+       "path": "app/models/schemas/rwschema.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01UiwvSbms9U1HZQPhGXoh7Y",
+      "content": "[281 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Vkbw1pKXiPFDHXpkUuf6Kg",
+      "input": {
+       "path": "app/services/authentication.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Vkbw1pKXiPFDHXpkUuf6Kg",
+      "content": "[704 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01XgZTsAoY8W7whgUAE8bK3F",
+      "input": {
+       "path": "app/db/repositories/users.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01XgZTsAoY8W7whgUAE8bK3F",
+      "content": "[2980 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01H1MYTa5oiLx6ycQBGsRRfu",
+      "input": {
+       "path": "app/api/errors/validation_error.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01H1MYTa5oiLx6ycQBGsRRfu",
+      "content": "[1085 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01CfoKfAudtg4zZhDhMxeP3s",
+      "input": {
+       "path": "app/api/errors/http_error.py"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01CfoKfAudtg4zZhDhMxeP3s",
+      "content": "[433 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_014CzYY1JuoFHF4MtXiwUyae",
+      "input": {
+       "path": "app/db/migrations/versions/fdf8821871d7_main_tables.py",
+       "end_line": 70
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_014CzYY1JuoFHF4MtXiwUyae",
+      "content": "[2081 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "Grep",
+      "id": "toolu_01NZaduucyNQxxuXGw59na9f",
+      "input": {
+       "pattern": "exception_handler|api_prefix",
+       "path": "app",
+       "output_mode": "content"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01NZaduucyNQxxuXGw59na9f",
+      "content": "[491 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\": [{\"in\": \"body\", \"name\": \"user\", \"type\": \"object\", \"rules\": [\"required\"]}, {\"in\": \"body\", \"name\": \"user.email\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"email\", \"unique\"]}, {\"in\": \"body\", \"name\": \"user.password\", \"type\": \"string\", \"rules\": [\"required\"]}, {\"in\": \"body\", \"name\": \"user.username\", \"type\": \"string\", \"rules\": [\"required\", \"unique\"]}], \"tests\": [{\"name\": \"registers a new user with a valid username, email and password\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.username\", \"user.email\", \"user.bio\", \"user.image\", \"user.token\"]}, {\"name\": \"rejects a username that is already taken\", \"condition\": \"conflict\", \"status\": 400, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects an email that is already taken\", \"condition\": \"conflict\", \"status\": 400, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects a request with a required field missing (user, email, password or username)\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects an email that is not a valid address\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 14,
+   "result": "{\"request_fields\": [{\"in\": \"body\", \"name\": \"user\", \"type\": \"object\", \"rules\": [\"required\"]}, {\"in\": \"body\", \"name\": \"user.email\", \"type\": \"string\", \"rules\": [\"required\", \"not_blank\", \"email\", \"unique\"]}, {\"in\": \"body\", \"name\": \"user.password\", \"type\": \"string\", \"rules\": [\"required\"]}, {\"in\": \"body\", \"name\": \"user.username\", \"type\": \"string\", \"rules\": [\"required\", \"unique\"]}], \"tests\": [{\"name\": \"registers a new user with a valid username, email and password\", \"condition\": \"success\", \"status\": 201, \"response_fields\": [\"user.username\", \"user.email\", \"user.bio\", \"user.image\", \"user.token\"]}, {\"name\": \"rejects a username that is already taken\", \"condition\": \"conflict\", \"status\": 400, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects an email that is already taken\", \"condition\": \"conflict\", \"status\": 400, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects a request with a required field missing (user, email, password or username)\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]}, {\"name\": \"rejects an email that is not a valid address\", \"condition\": \"invalid_input\", \"status\": 422, \"response_fields\": [\"errors\"]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.0804767,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 13745,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 13745,
+    "cache_read_input_tokens": 54267,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 10,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 985,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 985,
+      "cache_read_input_tokens": 18129,
+      "input_tokens": 2,
+      "output_tokens": 436,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2005,
+    "output_tokens_details": {
+     "thinking_tokens": 669
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

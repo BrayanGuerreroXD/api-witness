@@ -1,0 +1,434 @@
+{
+ "endpoint": "express-update",
+ "arm": "apiwitness",
+ "rep": 1,
+ "ran_first_of_pair": true,
+ "agent": "claude",
+ "model": "claude-sonnet-5-6",
+ "claude_code_version": "2.1.353",
+ "apiwitness_commit": "d3f39853bc8d692e05ed80d4dce7a93947432b7c",
+ "truth_sha256": "32b604c468539fcdc104d9f6f7704c3949f2d271353c2d5edac57ccccab3ffc4",
+ "task_sha256": "c008b96b6967271678226b5e198c132116558d4d42bf3dfb088deb474f15e725",
+ "status": "ok",
+ "estimated_usage_usd": 0.09061949999999999,
+ "seconds": 20.1967256,
+ "turns": 13,
+ "tool_calls": {
+  "mcp__apiwitness__get_operation": 1,
+  "mcp__apiwitness__get_source": 9,
+  "mcp__apiwitness__search_symbols": 2
+ },
+ "answer": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.tagList\",\"type\":\"array\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title, description, body and tagList; slug is rebuilt from the new title and user id\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.createdAt\",\"article.updatedAt\",\"article.favorited\",\"article.favoritesCount\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"Partial update without title keeps the slug, title and body\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Resending a title that gives the current slug is not a conflict\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"Omitting tagList removes all existing tags\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.tagList\"]},{\"name\":\"A tagList that is not an array is ignored and all existing tags are removed\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.tagList\"]},{\"name\":\"Empty title, description and body are ignored and the old values are kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"New title whose slug already belongs to another article\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.title\"]},{\"name\":\"Request without a token\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"status\",\"message\"]},{\"name\":\"Request with an invalid token\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"status\",\"message\"]},{\"name\":\"User who is not the author updates the article\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[\"message\"]},{\"name\":\"Slug that matches no article\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]},{\"name\":\"Author sends a request without the article wrapper\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]},{\"name\":\"Author sends a truthy title that is not a string\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]},{\"name\":\"Malformed JSON body\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]}]}",
+ "lines": [
+  {
+   "apiKeySource": "none",
+   "claude_code_version": "2.1.353",
+   "mcp_servers": [
+    {
+     "name": "apiwitness",
+     "status": "connected"
+    }
+   ],
+   "model": "claude-sonnet-5-6",
+   "subtype": "init",
+   "tools": [
+    "Glob",
+    "Grep",
+    "Read",
+    "mcp__apiwitness__get_operation",
+    "mcp__apiwitness__get_project",
+    "mcp__apiwitness__get_scenario",
+    "mcp__apiwitness__get_source",
+    "mcp__apiwitness__list_gaps",
+    "mcp__apiwitness__list_operations",
+    "mcp__apiwitness__list_scenarios",
+    "mcp__apiwitness__search_symbols",
+    "mcp__apiwitness__validate_scenario"
+   ],
+   "type": "system"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_operation",
+      "id": "toolu_019q3UwraSR2VjPNR6nZYKc7",
+      "input": {
+       "operation": "PUT /api/articles/{slug}"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_019q3UwraSR2VjPNR6nZYKc7",
+      "content": "[7364 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Rg6DxGDuVg7WpRS9xDkCpB",
+      "input": {
+       "path": "src/app/routes/article/article.service.ts",
+       "end_line": 400,
+       "start_line": 1
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Rg6DxGDuVg7WpRS9xDkCpB",
+      "content": "[4523 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Bsbeimdg7QT1ewj39Wgaxp",
+      "input": {
+       "path": "src/app/routes/article/article.controller.ts",
+       "start_line": 100,
+       "end_line": 130
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Bsbeimdg7QT1ewj39Wgaxp",
+      "content": "[944 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Rsftrk7ZP5XiUT1LiBdwqc",
+      "input": {
+       "path": "src/main.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Rsftrk7ZP5XiUT1LiBdwqc",
+      "content": "[1500 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01SDFdDhGMzmLURpu5PnEMzP",
+      "input": {
+       "query": "auth"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01SDFdDhGMzmLURpu5PnEMzP",
+      "content": "[7285 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01LHA8xwMfA418NkxESs9SLA",
+      "input": {
+       "path": "src/app/routes/article/article.service.ts",
+       "start_line": 200,
+       "end_line": 390
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01Mfkj2sav9UpmNbkqMc2dfN",
+      "input": {
+       "path": "src/app/routes/auth/auth.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01LHA8xwMfA418NkxESs9SLA",
+      "content": "[4312 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Mfkj2sav9UpmNbkqMc2dfN",
+      "content": "[929 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01MVWZQBawahvuzdMEun5jdM",
+      "input": {
+       "path": "src/app/routes/article/article.mapper.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01MVWZQBawahvuzdMEun5jdM",
+      "content": "[702 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_014ykRbXUcrnL7zPmhgifjEh",
+      "input": {
+       "path": "src/app/routes/article/author.mapper.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_014ykRbXUcrnL7zPmhgifjEh",
+      "content": "[494 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_01XtvrR2QqGBrzgtbcSt5KBY",
+      "input": {
+       "path": "src/app/models/http-exception.model.ts"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01XtvrR2QqGBrzgtbcSt5KBY",
+      "content": "[405 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__search_symbols",
+      "id": "toolu_01Swgh16MQouKu9sE7C7cbYm",
+      "input": {
+       "query": "disconnectArticlesTags"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01Swgh16MQouKu9sE7C7cbYm",
+      "content": "[258 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_use",
+      "name": "mcp__apiwitness__get_source",
+      "id": "toolu_0163x58nU3YY9ATdi9UYFJVe",
+      "input": {
+       "path": "src/prisma/schema.prisma"
+      }
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "toolu_0163x58nU3YY9ATdi9UYFJVe",
+      "content": "[1937 bytes not kept]"
+     }
+    ]
+   },
+   "type": "user"
+  },
+  {
+   "message": {
+    "content": [
+     {
+      "type": "text",
+      "text": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.tagList\",\"type\":\"array\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title, description, body and tagList; slug is rebuilt from the new title and user id\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.createdAt\",\"article.updatedAt\",\"article.favorited\",\"article.favoritesCount\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"Partial update without title keeps the slug, title and body\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Resending a title that gives the current slug is not a conflict\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"Omitting tagList removes all existing tags\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.tagList\"]},{\"name\":\"A tagList that is not an array is ignored and all existing tags are removed\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.tagList\"]},{\"name\":\"Empty title, description and body are ignored and the old values are kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"New title whose slug already belongs to another article\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.title\"]},{\"name\":\"Request without a token\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"status\",\"message\"]},{\"name\":\"Request with an invalid token\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"status\",\"message\"]},{\"name\":\"User who is not the author updates the article\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[\"message\"]},{\"name\":\"Slug that matches no article\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]},{\"name\":\"Author sends a request without the article wrapper\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]},{\"name\":\"Author sends a truthy title that is not a string\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]},{\"name\":\"Malformed JSON body\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]}]}"
+     }
+    ]
+   },
+   "type": "assistant"
+  },
+  {
+   "is_error": false,
+   "num_turns": 13,
+   "result": "{\"request_fields\":[{\"in\":\"body\",\"name\":\"article\",\"type\":\"object\",\"rules\":[\"required\"]},{\"in\":\"body\",\"name\":\"article.title\",\"type\":\"string\",\"rules\":[\"unique\"]},{\"in\":\"body\",\"name\":\"article.description\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.body\",\"type\":\"string\",\"rules\":[]},{\"in\":\"body\",\"name\":\"article.tagList\",\"type\":\"array\",\"rules\":[]}],\"tests\":[{\"name\":\"Author updates title, description, body and tagList; slug is rebuilt from the new title and user id\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.tagList\",\"article.createdAt\",\"article.updatedAt\",\"article.favorited\",\"article.favoritesCount\",\"article.author.username\",\"article.author.bio\",\"article.author.image\",\"article.author.following\"]},{\"name\":\"Partial update without title keeps the slug, title and body\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\",\"article.updatedAt\"]},{\"name\":\"Resending a title that gives the current slug is not a conflict\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\"]},{\"name\":\"Omitting tagList removes all existing tags\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.tagList\"]},{\"name\":\"A tagList that is not an array is ignored and all existing tags are removed\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.tagList\"]},{\"name\":\"Empty title, description and body are ignored and the old values are kept\",\"condition\":\"success\",\"status\":200,\"response_fields\":[\"article.slug\",\"article.title\",\"article.description\",\"article.body\"]},{\"name\":\"New title whose slug already belongs to another article\",\"condition\":\"conflict\",\"status\":422,\"response_fields\":[\"errors.title\"]},{\"name\":\"Request without a token\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"status\",\"message\"]},{\"name\":\"Request with an invalid token\",\"condition\":\"unauthenticated\",\"status\":401,\"response_fields\":[\"status\",\"message\"]},{\"name\":\"User who is not the author updates the article\",\"condition\":\"forbidden\",\"status\":403,\"response_fields\":[\"message\"]},{\"name\":\"Slug that matches no article\",\"condition\":\"not_found\",\"status\":404,\"response_fields\":[]},{\"name\":\"Author sends a request without the article wrapper\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]},{\"name\":\"Author sends a truthy title that is not a string\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]},{\"name\":\"Malformed JSON body\",\"condition\":\"invalid_input\",\"status\":500,\"response_fields\":[]}]}",
+   "subtype": "success",
+   "total_cost_usd": 0.09061949999999999,
+   "type": "result",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 14982,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 14982,
+    "cache_read_input_tokens": 35055,
+    "fallback_credit": null,
+    "inference_geo": "global",
+    "input_tokens": 8,
+    "iterations": [
+     {
+      "cache_creation": {
+       "ephemeral_1h_input_tokens": 4319,
+       "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 4319,
+      "cache_read_input_tokens": 15292,
+      "input_tokens": 2,
+      "output_tokens": 1775,
+      "type": "message"
+     }
+    ],
+    "output_tokens": 2717,
+    "output_tokens_details": {
+     "thinking_tokens": 895
+    },
+    "server_tool_use": {
+     "web_fetch_requests": 0,
+     "web_search_requests": 0
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+   }
+  }
+ ]
+}

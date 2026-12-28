@@ -1,0 +1,249 @@
+{
+  "id": "spring-update",
+  "framework": "spring",
+  "repository": "realworld",
+  "url": "https://github.com/gothinkster/spring-boot-realworld-example-app",
+  "commit": "ee17e31aafe733d98c4853c8b9a74d7f2f6c924a",
+  "method": "PUT",
+  "path": "/articles/{slug}",
+  "about": "updates an existing article",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "article.title",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/main/java/io/spring/application/article/UpdateArticleParam.java:12-16"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.body",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/main/java/io/spring/application/article/UpdateArticleParam.java:12-16"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "article.description",
+      "type": "string",
+      "rules": [],
+      "cite": [
+        "src/main/java/io/spring/application/article/UpdateArticleParam.java:12-16"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 200,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "src/main/java/io/spring/api/ArticleApi.java:58-60"
+      ]
+    },
+    {
+      "status": 401,
+      "conditions": [
+        "unauthenticated"
+      ],
+      "cite": [
+        "src/main/java/io/spring/api/security/WebSecurityConfig.java:42-43",
+        "src/main/java/io/spring/api/security/WebSecurityConfig.java:61-62"
+      ]
+    },
+    {
+      "status": 403,
+      "conditions": [
+        "forbidden"
+      ],
+      "cite": [
+        "src/main/java/io/spring/api/ArticleApi.java:53-55",
+        "src/main/java/io/spring/api/exception/NoAuthorizationException.java:6-7"
+      ]
+    },
+    {
+      "status": 404,
+      "conditions": [
+        "not_found"
+      ],
+      "cite": [
+        "src/main/java/io/spring/api/ArticleApi.java:62",
+        "src/main/java/io/spring/api/exception/ResourceNotFoundException.java:6-7"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "article.id",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.slug",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.title",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.description",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.body",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.favorited",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.favoritesCount",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.createdAt",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.updatedAt",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.tagList",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.author.username",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.author.bio",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.author.image",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    },
+    {
+      "name": "article.author.following",
+      "cite": [
+        "src/main/java/io/spring/application/data/ArticleData.java:15-27",
+        "src/main/java/io/spring/application/data/ProfileData.java:11-16"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [],
+    "rules": [
+      {
+        "item": "body:article.title:unique",
+        "why": "only the database constraint on the slug rejects a duplicate"
+      }
+    ],
+    "response_fields": [
+      {
+        "prefix": "article.cursor",
+        "why": "whether the getter is serialised depends on the mapper"
+      },
+      {
+        "prefix": "errors",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "message",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "error",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "status",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "timestamp",
+        "why": "the shape of error answers is not fully stated"
+      },
+      {
+        "prefix": "path",
+        "why": "the shape of error answers is not fully stated"
+      }
+    ]
+  }
+}

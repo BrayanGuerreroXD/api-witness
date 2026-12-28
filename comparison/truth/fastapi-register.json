@@ -1,0 +1,164 @@
+{
+  "id": "fastapi-register",
+  "framework": "fastapi",
+  "repository": "fastapi-realworld",
+  "url": "https://github.com/nsidnev/fastapi-realworld-example-app",
+  "commit": "029eb7781c60d5f563ee8990a0cbfb79b244538c",
+  "method": "POST",
+  "path": "/api/users",
+  "about": "registers a new user",
+  "request_fields": [
+    {
+      "in": "body",
+      "name": "user.email",
+      "type": "string",
+      "rules": [
+        "required",
+        "email",
+        "unique"
+      ],
+      "cite": [
+        "app/models/schemas/users.py:9-15",
+        "app/api/routes/authentication.py:73-77"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.username",
+      "type": "string",
+      "rules": [
+        "required",
+        "unique"
+      ],
+      "cite": [
+        "app/models/schemas/users.py:14-15",
+        "app/api/routes/authentication.py:67-71"
+      ]
+    },
+    {
+      "in": "body",
+      "name": "user.password",
+      "type": "string",
+      "rules": [
+        "required"
+      ],
+      "cite": [
+        "app/models/schemas/users.py:9-11"
+      ]
+    }
+  ],
+  "statuses": [
+    {
+      "status": 201,
+      "conditions": [
+        "success"
+      ],
+      "cite": [
+        "app/api/routes/authentication.py:56-58"
+      ]
+    },
+    {
+      "status": 400,
+      "conditions": [
+        "invalid_input",
+        "conflict"
+      ],
+      "cite": [
+        "app/api/routes/authentication.py:67-77"
+      ]
+    },
+    {
+      "status": 422,
+      "conditions": [
+        "invalid_input"
+      ],
+      "cite": [
+        "app/api/routes/authentication.py:63",
+        "app/api/errors/validation_error.py:12-19",
+        "app/main.py:38"
+      ]
+    }
+  ],
+  "response_fields": [
+    {
+      "name": "user.username",
+      "cite": [
+        "app/models/schemas/users.py:26-31",
+        "app/models/domain/users.py:8-12"
+      ]
+    },
+    {
+      "name": "user.email",
+      "cite": [
+        "app/models/schemas/users.py:26-31",
+        "app/models/domain/users.py:8-12"
+      ]
+    },
+    {
+      "name": "user.bio",
+      "cite": [
+        "app/models/schemas/users.py:26-31",
+        "app/models/domain/users.py:8-12"
+      ]
+    },
+    {
+      "name": "user.image",
+      "cite": [
+        "app/models/schemas/users.py:26-31",
+        "app/models/domain/users.py:8-12"
+      ]
+    },
+    {
+      "name": "user.token",
+      "cite": [
+        "app/models/schemas/users.py:26-31",
+        "app/models/domain/users.py:8-12"
+      ]
+    }
+  ],
+  "undecided": {
+    "statuses": [
+      {
+        "status": 400,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 405,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 406,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 413,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 415,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 429,
+        "why": "framework or database behaviour the handler does not state"
+      },
+      {
+        "status": 500,
+        "why": "framework or database behaviour the handler does not state"
+      }
+    ],
+    "request_fields": [],
+    "rules": [
+      {
+        "item": "body:user.email:not_blank",
+        "why": "an empty value is rejected only because it is not an address"
+      }
+    ],
+    "response_fields": [
+      {
+        "prefix": "errors",
+        "why": "a list whose entries are not stated"
+      }
+    ]
+  }
+}
