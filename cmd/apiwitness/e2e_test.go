@@ -51,8 +51,7 @@ func compiled(binary, home string) command {
 
 func TestAC_CL_1_FullFlowWithTheCompiledBinary(t *testing.T) {
 	binary, home := build(t), t.TempDir()
-	fullFlow(t, compiled(binary, home), home)
-
+	fullFlow(t, compiled(binary, home), home, springCase)
 }
 
 // guard refuses every connection that leaves the machine.
@@ -112,7 +111,7 @@ func TestAC_SE_2_FullFlowWithOnlyLoopbackConnections(t *testing.T) {
 	}
 	g := &guard{}
 	run := guarded(g, paths)
-	fullFlow(t, run, home)
+	fullFlow(t, run, home, springCase)
 	if len(g.refused) != 0 {
 		t.Errorf("the flow tried to reach %v", g.refused)
 	}
@@ -154,4 +153,9 @@ func TestAC_SC_9_AScenarioFileRunsWithoutTheSources(t *testing.T) {
 	s := session{t: t, command: compiled(build(t), home), project: work}
 	s.ok(cli.ExitBlocked, args...)
 	s.ok(cli.ExitBlocked, append(args, "--yes")...)
+}
+
+func TestAC_KM_7_FullFlowOfAFastAPIProjectWithTheCompiledBinary(t *testing.T) {
+	binary, home := build(t), t.TempDir()
+	fullFlow(t, compiled(binary, home), home, fastapiCase)
 }
