@@ -1,6 +1,7 @@
 package spring
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -75,7 +76,13 @@ func (a *analysis) loadClasses() {
 	}
 }
 
-func isTestPath(p string) bool { return strings.Contains("/"+p, "/src/test/") }
+// testSources are the source sets of tests, which are not part of the API.
+var testSources = regexp.MustCompile(`(^|/)src/(test|testFixtures|[^/]*Test)/`)
+
+func isTestPath(p string) bool { return testSources.MatchString(p) }
+
+// testClass matches the names that test classes carry wherever they are.
+var testClass = regexp.MustCompile(`(Tests?|[a-z0-9]IT)$`)
 
 func (a *analysis) addClass(f *reader.File, n syntax.Node, outer string) {
 	kind, ok := declarationKinds[n.Kind()]
@@ -83,6 +90,9 @@ func (a *analysis) addClass(f *reader.File, n syntax.Node, outer string) {
 		return
 	}
 	name := n.Field("name").Text()
+	if testClass.MatchString(name) {
+		return
+	}
 	c := &class{short: name, file: f.Path, kind: kind, node: n, anns: annotationsOf(n)}
 	if outer != "" {
 		c.short = outer + "." + name
