@@ -96,6 +96,8 @@ func (SystemKeyring) Delete(name string) error {
 func keyringError(action, name string, err error) error {
 	if errors.Is(err, keyring.ErrNotFound) {
 		err = ErrSecretNotFound
+	} else {
+		err = fmt.Errorf("the keyring of the system is not available, or give env:NAME instead: %w", err)
 	}
 	return fmt.Errorf("%s keyring secret %q: %w", action, name, err)
 }
