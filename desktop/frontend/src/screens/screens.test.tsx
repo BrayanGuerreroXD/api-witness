@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe("screens", () => {
-  it("TestAC_DK_7_shows operations together with gaps", async () => {
+  it("TestDK_7_shows operations together with gaps", async () => {
     await openProject();
     expect(screen.getByText(summary)).toBeDefined();
   });
