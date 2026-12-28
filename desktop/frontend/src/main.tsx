@@ -1,15 +1,16 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { createClient } from "./api";
-import { fixtureWorkspace } from "./fixtures";
+import { createBackend } from "./api";
 import "./styles.css";
 
 const root = document.getElementById("root");
 if (root) {
-  createRoot(root).render(
-    <StrictMode>
-      <App client={createClient()} workspace={fixtureWorkspace} />
-    </StrictMode>,
-  );
+  createBackend().then(({ client, workspace }) => {
+    createRoot(root).render(
+      <StrictMode>
+        <App client={client} workspace={workspace} />
+      </StrictMode>,
+    );
+  });
 }
