@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/spf13/cobra"
@@ -32,7 +33,7 @@ func (s *session) doctorCommand() *cobra.Command {
 			}
 			report.Checks = append([]app.DoctorCheck{}, report.Checks...)
 			paint := s.painter()
-			return s.result(report, func(w io.Writer) {
+			err = s.result(report, func(w io.Writer) {
 				fmt.Fprintf(w, "ApiWitness %s\n", clean(report.Version))
 				for _, check := range report.Checks {
 					mark := paint(green, "OK    ")
@@ -45,6 +46,14 @@ func (s *session) doctorCommand() *cobra.Command {
 					}
 				}
 			})
+			if err != nil {
+				return err
+			}
+			// Scripts rely on the exit code to see a failed check.
+			if slices.ContainsFunc(report.Checks, func(c app.DoctorCheck) bool { return !c.OK }) {
+				return status(ExitFailed)
+			}
+			return nil
 		}),
 	}
 }
