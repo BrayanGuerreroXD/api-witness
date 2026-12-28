@@ -171,6 +171,21 @@ check. No run of the GitHub workflows is recorded here.
 | RD-17 | RD-17: a path from a setting uses its literal default, with a gap | `TestAC_RD_17_PrefixFromConfiguration` | met |
 | OA-5 | OA-5: a gap next to a difference is shown with it | `TestAC_OA_5_GapsNextToDifferences` | met |
 
+## Investigation behaviour added after the MVP
+
+These tests are not named after a criterion. They add to AC-IN-2, AC-IN-3 and
+AC-RD-1.
+
+| Behaviour | Test |
+|---|---|
+| The quote a rejection asks for is the one that passes | `TestReturnsIsShownByTheQuoteTheMessageAsksFor` |
+| A declaration line states no status | `TestADeclarationLineStatesNoStatus` |
+| No submission is not shown as a rejected trace | `TestNoTraceIsNotShownAsRejected` |
+| The last words of an agent are kept and marked as its own | `TestTheLastWordsOfAnAgentAreKept` |
+| A gap decided by a library says so | `TestAGapDecidedByALibrarySaysSo` |
+| No agent is started for it | `TestNoAgentIsStartedForWhatALibraryDecides` |
+| Recursion is not reported as a limit | `TestRecursionIsNotALimit` |
+
 ## MVP record
 
 Checks done by hand on Windows 11, 2026-12-28, with a build driven through the
