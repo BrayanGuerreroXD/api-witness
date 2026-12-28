@@ -14,9 +14,6 @@
     {"code": "parameter:DELETE /api/users/{id}:path.id", "contract": "parameter:DELETE /api/users/{id}:path.id@contract", "fields": ["type"]},
     {"code": "parameter:GET /api/users/{id}:path.id", "contract": "parameter:GET /api/users/{id}:path.id@contract", "fields": ["type"]},
     {"code": "parameter:PUT /api/users/{id}:path.id", "contract": "parameter:PUT /api/users/{id}:path.id@contract", "fields": ["type"]},
-    {"code": "schema_field:CreateUserRequest.email", "contract": "schema_field:CreateUserRequest.email@contract", "fields": ["required"]},
-    {"code": "schema_field:CreateUserRequest.role", "contract": "schema_field:CreateUserRequest.role@contract", "fields": ["enum"]},
-    {"code": "schema_field:UpdateUserRequest.role", "contract": "schema_field:UpdateUserRequest.role@contract", "fields": ["enum"]},
-    {"code": "schema_field:UserResponse.role", "contract": "schema_field:UserResponse.role@contract", "fields": ["enum"]}
+    {"code": "schema_field:CreateUserRequest.email", "contract": "schema_field:CreateUserRequest.email@contract", "fields": ["required"]}
   ]
 }

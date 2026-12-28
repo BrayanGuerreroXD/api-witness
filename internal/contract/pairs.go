@@ -10,7 +10,7 @@ import (
 // pair files two facts about one subject as matched or different, and links
 // the conflicts of a difference in both directions.
 func (c *comparison) pair(code, other knowledge.Fact) {
-	if !knowledge.Differ(code, other) {
+	if !knowledge.Differ(withoutEnum(code), withoutEnum(other)) {
 		c.report.Matched = append(c.report.Matched, Match{Code: code, Contract: other})
 		return
 	}
@@ -22,7 +22,7 @@ func (c *comparison) pair(code, other knowledge.Fact) {
 	code.Conflicts = union(code.Conflicts, linked[0].Conflicts)
 	other.Conflicts = union(other.Conflicts, linked[1].Conflicts)
 	c.report.Different = append(c.report.Different, Difference{
-		Code: code, Contract: other, Fields: differing(code.Value, other.Value), Gaps: c.near(code, other),
+		Code: code, Contract: other, Fields: differing(withoutEnum(code).Value, withoutEnum(other).Value), Gaps: c.near(code, other),
 	})
 }
 
@@ -134,4 +134,13 @@ func (c *comparison) schema(p schemaPair) {
 			c.onlyContract(realign(declared[name], "", p.code+"."+name))
 		}
 	}
+}
+
+// withoutEnum drops the values of a parameter or field: its enum constraint
+// states the same, and one difference is reported once.
+func withoutEnum(f knowledge.Fact) knowledge.Fact {
+	if f.Kind == knowledge.KindParameter || f.Kind == knowledge.KindSchemaField {
+		f.Value.Enum = nil
+	}
+	return f
 }

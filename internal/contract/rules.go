@@ -85,6 +85,11 @@ func (c *comparison) rules(set ruleSet) {
 			c.report.Matched = append(c.report.Matched, Match{Code: code, Contract: realign(whole, set.operation, set.subject)})
 			continue
 		}
+		if bound, other, same := signMatch(rule, set.codeValue.Value.Type, declared); same {
+			used[bound] = true
+			c.report.Matched = append(c.report.Matched, Match{Code: code, Contract: realign(other, set.operation, set.subject)})
+			continue
+		}
 		other, ok := declared[rule]
 		if !ok {
 			c.onlyCode(code)
@@ -107,4 +112,33 @@ func (c *comparison) rules(set ruleSet) {
 			c.onlyContract(realign(declared[rule], set.operation, set.subject))
 		}
 	}
+}
+
+// signRules are the code rules that a contract states as a bound at zero.
+var signRules = map[string]struct {
+	bound   string // "min" or "max"
+	open    bool   // whether zero itself is excluded
+	integer string // the closed bound that says the same of an integer
+}{
+	"positive":         {bound: "min", open: true, integer: "1"},
+	"positive_or_zero": {bound: "min"},
+	"negative":         {bound: "max", open: true, integer: "-1"},
+	"negative_or_zero": {bound: "max"},
+}
+
+// signMatch returns the contract bound that says what a sign rule says.
+func signMatch(rule, typ string, declared map[string]knowledge.Fact) (string, knowledge.Fact, bool) {
+	sign, ok := signRules[rule]
+	if !ok {
+		return "", knowledge.Fact{}, false
+	}
+	other, ok := declared[sign.bound]
+	if !ok {
+		return "", knowledge.Fact{}, false
+	}
+	args := comparableArgs(other.Value.Args)
+	open := args["inclusive"] == "false"
+	same := args["value"] == "0" && open == sign.open ||
+		typ == "integer" && sign.integer != "" && args["value"] == sign.integer && !open
+	return sign.bound, other, same
 }

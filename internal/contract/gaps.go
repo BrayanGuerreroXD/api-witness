@@ -26,11 +26,30 @@ func touches(gap knowledge.Gap, f knowledge.Fact) bool {
 	switch f.Kind {
 	case knowledge.KindSchemaField, knowledge.KindConstraint:
 		return gap.Symbol != "" && (f.Subject == gap.Symbol || strings.HasPrefix(f.Subject, gap.Symbol+"."))
-	case knowledge.KindOperation:
-		// A route that was not read has no operation to carry its gap.
-		return gap.Operation == "" && f.ID != "" && strings.HasSuffix(f.ID, idSuffix) &&
-			(gap.Reason == knowledge.GapGeneratedCode || gap.Reason == knowledge.GapDynamicRoute ||
-				gap.Reason == knowledge.GapParseError || gap.Reason == knowledge.GapLimitReached)
 	}
 	return false
+}
+
+// loose returns the gaps that can hide a route and touch no statement of the
+// report, when the contract states something the code does not.
+func loose(gaps []knowledge.Gap, r Report) []knowledge.Gap {
+	if len(r.OnlyInContract) == 0 {
+		return nil
+	}
+	shown := map[string]bool{}
+	for _, e := range slices.Concat(r.OnlyInCode, r.OnlyInContract) {
+		for _, g := range e.Gaps {
+			shown[g.ID] = true
+		}
+	}
+	for _, d := range r.Different {
+		for _, g := range d.Gaps {
+			shown[g.ID] = true
+		}
+	}
+	return slices.DeleteFunc(slices.Clone(gaps), func(g knowledge.Gap) bool {
+		hides := g.Reason == knowledge.GapGeneratedCode || g.Reason == knowledge.GapDynamicRoute ||
+			g.Reason == knowledge.GapParseError || g.Reason == knowledge.GapLimitReached
+		return shown[g.ID] || g.Operation != "" || !hides
+	})
 }

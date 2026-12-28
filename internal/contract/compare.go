@@ -35,18 +35,26 @@ type Report struct {
 	OnlyInContract []Entry      `json:"only_in_contract"`
 	Different      []Difference `json:"different"`
 	Matched        []Match      `json:"matched"`
+	// Gaps are those that name no operation, which may explain any of the
+	// statements only the contract makes.
+	Gaps []knowledge.Gap `json:"gaps,omitempty"`
 }
 
 // Compare compares what the code says with what a contract says. It changes
 // neither slice. Operations are matched by method and normalised path, and
 // schemas through the operations that use them. In the report, contract facts
-// use the names of the code: operation, parameter and schema.
+// use the names of the code: operation, parameter and schema. Code facts that
+// a contract declared are not part of what the code says. A gap that names no
+// place in the comparison is listed once, in the report.
 func Compare(code, contract []knowledge.Fact, gaps []knowledge.Gap) Report {
-	c := &comparison{code: index(code), contract: index(contract), gaps: gaps, listed: map[string]bool{}}
+	c := &comparison{code: index(slices.DeleteFunc(slices.Clone(code), fromContract)), contract: index(contract),
+		gaps: gaps, listed: map[string]bool{}}
 	c.operations()
 	c.schemas()
 	c.auth()
-	return c.sorted()
+	r := c.sorted()
+	r.Gaps = loose(gaps, r)
+	return r
 }
 
 type comparison struct {
