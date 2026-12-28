@@ -17,13 +17,22 @@ var meanings = map[knowledge.Label]string{
 	knowledge.LabelUserLimit:     "the answer was slower than the limit you set",
 }
 
-// diagnose explains a failed assertion to a person. It is given a result that
+// meaning is the one sentence a failed assertion of a label says, or "".
+func meaning(label knowledge.Label) string {
+	text, ok := meanings[label]
+	if !ok {
+		return ""
+	}
+	return strings.ToUpper(text[:1]) + text[1:] + "."
+}
+
+// diagnose explains a failed assertion to a person in full. It is given a result that
 // is already masked.
 func diagnose(result AssertionResult) string {
 	var out strings.Builder
 	fmt.Fprintf(&out, "%s: expected %s, received %s.", subject(result), result.Expected, result.Received)
-	if meaning, ok := meanings[result.Label]; ok {
-		fmt.Fprintf(&out, " [%s] %s.", result.Label, strings.ToUpper(meaning[:1])+meaning[1:])
+	if sentence := meaning(result.Label); sentence != "" {
+		fmt.Fprintf(&out, " [%s] %s", result.Label, sentence)
 	}
 	var places []string
 	for _, e := range result.Evidence {
@@ -55,6 +64,9 @@ func cite(e knowledge.Evidence) string {
 	lines := func(s knowledge.SourceRef) string {
 		if s.Path == "" {
 			return ""
+		}
+		if s.EndLine <= s.StartLine {
+			return fmt.Sprintf("%s:%d", s.Path, s.StartLine)
 		}
 		return fmt.Sprintf("%s:%d-%d", s.Path, s.StartLine, s.EndLine)
 	}

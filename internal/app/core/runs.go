@@ -14,6 +14,7 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/redact"
 	"github.com/brayanguerrero/apiwitness/internal/runner"
 	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/brayanguerrero/apiwitness/internal/store"
 )
 
 // runnable is a scenario that may run against an environment.
@@ -47,13 +48,15 @@ func (s *Service) runnable(ctx context.Context, projectID, scenarioID, environme
 	if err != nil {
 		return none, err
 	}
-	declared := slices.Collect(maps.Keys(env.Vars))
-	for _, issue := range file.Document.CheckEnvironment(environment, declared) {
+	for _, issue := range file.Document.CheckEnvironment(environment, declaredNames(env)) {
 		return none, failure(app.CodeValidationFailed, fmt.Sprintf("line %d: %s", issue.Line, issue.Message),
 			"declare it with apiwitness env add --var name=value")
 	}
 	return runnable{w: w, file: file, report: report, env: env}, nil
 }
+
+// declaredNames are the variables an environment declares.
+func declaredNames(env config.Environment) []string { return slices.Collect(maps.Keys(env.Vars)) }
 
 // valid reads a scenario and refuses one with validation errors.
 func (w workspace) valid(ctx context.Context, id string) (scenario.File, scenario.Report, error) {
@@ -78,7 +81,15 @@ func (w workspace) valid(ctx context.Context, id string) (scenario.File, scenari
 
 // PlanRun returns what a run would send, without sending anything.
 func (s *Service) PlanRun(ctx context.Context, req app.PlanRunRequest) (app.RunPlan, error) {
-	r, err := s.runnable(ctx, req.ProjectID, req.ScenarioID, req.Environment)
+	var r runnable
+	var err error
+	note := ""
+	if req.Standalone != nil {
+		req.Environment, note = standaloneName, uncheckedNote
+		r, err = s.standalone(ctx, *req.Standalone)
+	} else {
+		r, err = s.runnable(ctx, req.ProjectID, req.ScenarioID, req.Environment)
+	}
 	if err != nil {
 		return app.RunPlan{}, err
 	}
@@ -88,6 +99,7 @@ func (s *Service) PlanRun(ctx context.Context, req app.PlanRunRequest) (app.RunP
 		Environment: req.Environment, BaseURL: redact.New().URL(r.env.BaseURL),
 		AllowUnattended: r.env.AllowUnattended,
 		Requests:        planned(r.env.BaseURL, sc),
+		Note:            note,
 	}
 	for _, label := range reportView(r.report).Labels {
 		if label.Label == knowledge.LabelNeedsReview {
@@ -125,7 +137,15 @@ func (a annotator) Annotate(step scenario.Step, index int) (knowledge.Label, []k
 // carries the run id, which CancelRun takes.
 func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.ProgressFunc) (app.RunView, error) {
 	var none app.RunView
-	r, err := s.runnable(ctx, req.ProjectID, req.ScenarioID, req.Environment)
+	var r runnable
+	var err error
+	note := ""
+	if req.Standalone != nil {
+		req.ProjectID, req.Environment, note = "", standaloneName, uncheckedNote
+		r, err = s.standalone(ctx, *req.Standalone)
+	} else {
+		r, err = s.runnable(ctx, req.ProjectID, req.ScenarioID, req.Environment)
+	}
 	if err != nil {
 		return none, err
 	}
@@ -150,11 +170,6 @@ func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.Prog
 	if err := resolver.Define(sc.Vars); err != nil {
 		return none, invalid(err.Error(), "give the variable a value in the environment")
 	}
-	cfg, err := s.config()
-	if err != nil {
-		return none, err
-	}
-
 	id := runner.NewRunID(s.opts.Now())
 	runCtx, active, done := s.track(ctx, req.ProjectID, id)
 	defer done()
@@ -166,27 +181,20 @@ func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.Prog
 	}
 	report(app.Progress{Stage: "starting", Message: redact.New().URL(r.env.BaseURL)})
 
+	options := runner.Options{Lookup: s.opts.Lookup, Dial: s.opts.Dial, Now: s.opts.Now,
+		Annotator: newAnnotator(r.report, r.w.facts)}
+	// A run of a file alone belongs to no project: nothing about it is kept.
+	if req.Standalone == nil {
+		if err := s.record(&options, r.w.db.DB); err != nil {
+			return none, err
+		}
+	}
 	steps := 0
-	db := r.w.db.DB
-	out, err := runner.New(runner.Options{
-		Lookup: s.opts.Lookup, Dial: s.opts.Dial, Now: s.opts.Now,
-		Annotator: newAnnotator(r.report, r.w.facts),
-		History:   runner.NewHistory(db, cfg.History),
-		Observe: func(ctx context.Context, o runner.StepObservation) error {
-			condition := o.Condition
-			if condition == "" {
-				condition = knowledge.ConditionSuccess
-			}
-			_, err := db.RecordObservation(ctx, condition, o.Status, knowledge.Run{
-				RunID: o.RunID, StepID: o.StepID, Operation: o.Operation, Environment: o.Environment, At: o.At,
-			})
-			return err
-		},
-		OnStep: func(stepID string, state runner.StepState) {
-			steps++
-			report(app.Progress{Stage: "step", Message: strings.TrimSpace(stepID + " " + string(state)), Done: steps})
-		},
-	}).Run(runCtx, runner.Input{
+	options.OnStep = func(stepID string, state runner.StepState) {
+		steps++
+		report(app.Progress{Stage: "step", Message: strings.TrimSpace(stepID + " " + string(state)), Done: steps})
+	}
+	out, err := runner.New(options).Run(runCtx, runner.Input{
 		RunID: id, Scenario: sc, ScenarioHash: r.file.Hash,
 		EnvironmentName: req.Environment, Environment: r.env,
 		Secrets:  secrets,
@@ -199,7 +207,27 @@ func (s *Service) Run(ctx context.Context, req app.RunRequest, progress app.Prog
 		}
 		return none, invalid(err.Error(), "check the environment and the secrets it refers to")
 	}
-	return app.RunView{Status: app.StatusFinished, Run: &out}, wrap(err)
+	return app.RunView{Status: app.StatusFinished, Run: &out, Note: note}, wrap(err)
+}
+
+// record makes a run keep its history and what it observed.
+func (s *Service) record(options *runner.Options, db *store.DB) error {
+	cfg, err := s.config()
+	if err != nil {
+		return err
+	}
+	options.History = runner.NewHistory(db, cfg.History)
+	options.Observe = func(ctx context.Context, o runner.StepObservation) error {
+		condition := o.Condition
+		if condition == "" {
+			condition = knowledge.ConditionSuccess
+		}
+		_, err := db.RecordObservation(ctx, condition, o.Status, knowledge.Run{
+			RunID: o.RunID, StepID: o.StepID, Operation: o.Operation, Environment: o.Environment, At: o.At,
+		})
+		return err
+	}
+	return nil
 }
 
 // lookupEnv reads a variable of the environment for a secret reference.

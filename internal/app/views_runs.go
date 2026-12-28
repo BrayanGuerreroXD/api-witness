@@ -2,11 +2,22 @@ package app
 
 import "time"
 
+// FileTarget is a scenario file and where to run it, for someone who has no
+// project: nothing is registered and no history is kept.
+type FileTarget struct {
+	File    string            `json:"file"`
+	BaseURL string            `json:"base_url"`
+	Vars    map[string]string `json:"vars,omitempty"`
+	Token   string            `json:"token,omitempty"` // env:NAME of a bearer token
+}
+
 // PlanRunRequest names what would run and where.
 type PlanRunRequest struct {
 	ProjectID   string `json:"project_id"`
 	ScenarioID  string `json:"scenario_id"`
 	Environment string `json:"environment"`
+	// Standalone, when set, replaces the three fields above.
+	Standalone *FileTarget `json:"standalone,omitempty"`
 }
 
 // RunPlan is what a person sees before a run: the target, the requests and the
@@ -20,6 +31,7 @@ type RunPlan struct {
 	AllowUnattended bool              `json:"allow_unattended"`
 	Requests        []RecordedRequest `json:"requests"` // masked; variables unresolved
 	Unproven        []AssertionLabel  `json:"unproven,omitempty"`
+	Note            string            `json:"note,omitempty"` // why labels are weaker than usual
 }
 
 // RunRequest starts a run on an explicit user action.
@@ -32,6 +44,8 @@ type RunRequest struct {
 	// Unattended says nobody confirmed this run. It needs an environment
 	// that allows it.
 	Unattended bool `json:"unattended,omitempty"`
+	// Standalone, when set, replaces the project, scenario and environment.
+	Standalone *FileTarget `json:"standalone,omitempty"`
 }
 
 // GetRunRequest names a run, or the approval request that will produce it.
@@ -54,6 +68,7 @@ type RunView struct {
 	Status     string `json:"status"`
 	ApprovalID string `json:"approval_id,omitempty"`
 	Run        *Run   `json:"run,omitempty"` // set once it started
+	Note       string `json:"note,omitempty"`
 }
 
 // ListRunsRequest lists history, newest first.

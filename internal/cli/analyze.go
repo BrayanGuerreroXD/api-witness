@@ -5,13 +5,15 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/spf13/cobra"
 )
 
 func (s *session) analyzeCommand() *cobra.Command {
-	return &cobra.Command{
+	var verbose bool
+	cmd := &cobra.Command{
 		Use:     "analyze [path]",
 		Short:   "Analyse and register a project",
 		Example: "  apiwitness analyze\n  apiwitness analyze ../users-api",
@@ -25,13 +27,23 @@ func (s *session) analyzeCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			view, err := service.Analyze(ctx, app.AnalyzeRequest{Path: s.abs(path)}, s.progress)
+			progress := &analysisProgress{
+				out: s.opts.Err, interactive: s.opts.Interactive, verbose: verbose, now: time.Now,
+			}
+			report := progress.event
+			if s.json {
+				report = nil
+			}
+			view, err := service.Analyze(ctx, app.AnalyzeRequest{Path: s.abs(path)}, report)
+			progress.end()
 			if err != nil {
 				return err
 			}
 			return s.result(view, func(w io.Writer) { printProject(w, view) })
 		}),
 	}
+	cmd.Flags().BoolVar(&verbose, "verbose", false, "print every file that is read")
+	return cmd
 }
 
 func printProject(w io.Writer, view app.ProjectView) {

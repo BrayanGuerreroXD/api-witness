@@ -1,11 +1,26 @@
 var cv = pm.collectionVariables;
-var generators = { uuid: "$guid", timestamp: "$timestamp", randomEmail: "$randomEmail", randomInt: "$randomInt" };
+
+// generate makes a value as a run of ApiWitness does. Mail addresses stay under
+// example.com, so that no message reaches a real person.
+function generate(name) {
+    if (name === "uuid") {
+        return pm.variables.replaceIn("{{$guid}}");
+    }
+    if (name === "timestamp") {
+        return Number(pm.variables.replaceIn("{{$timestamp}}"));
+    }
+    if (name === "randomEmail") {
+        return "aw-" + pm.variables.replaceIn("{{$guid}}") + "@example.com";
+    }
+    if (name === "randomInt") {
+        return 1 + Math.floor(Math.random() * 1000000000);
+    }
+    return undefined;
+}
 
 function value(ref) {
     if (ref.charAt(0) === "$") {
-        var name = ref.slice(1);
-        var text = pm.variables.replaceIn("{{" + generators[name] + "}}");
-        return name === "timestamp" || name === "randomInt" ? Number(text) : text;
+        return generate(ref.slice(1));
     }
     if (ref.indexOf("env.") === 0) {
         return pm.variables.get(ref);

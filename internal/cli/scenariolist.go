@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"path/filepath"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 	"github.com/spf13/cobra"
@@ -45,7 +46,7 @@ func (s *session) scenarioListCommand() *cobra.Command {
 				fmt.Fprintf(w, "Folder: %s (from %s)\n", clean(folder.Dir), clean(folder.Source))
 				rows := [][]string{{"ID", "NAME", "STATUS", "FILE"}}
 				for _, item := range data.Scenarios {
-					rows = append(rows, []string{item.ID, item.Name, scenarioStatus(item), item.File})
+					rows = append(rows, []string{item.ID, item.Name, scenarioStatus(item), relative(folder.Dir, item.File)})
 				}
 				table(w, rows)
 				fmt.Fprintln(w, count(data.Total, "scenario"))
@@ -54,6 +55,14 @@ func (s *session) scenarioListCommand() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&drafts, "drafts", false, "only drafts")
 	return cmd
+}
+
+// relative writes a file as seen from the folder, when it lies inside it.
+func relative(dir, file string) string {
+	if rel, err := filepath.Rel(dir, file); err == nil && filepath.IsLocal(rel) {
+		return rel
+	}
+	return file
 }
 
 func scenarioStatus(item app.ScenarioSummary) string {

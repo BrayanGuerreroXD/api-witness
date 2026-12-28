@@ -43,6 +43,8 @@ type builder struct {
 	in    Input
 	notes []Note
 	env   []string // names used as {{env.name}}
+	// generated are the values the current step sets before its request.
+	generated []generated
 }
 
 func (b *builder) note(step, feature, message string) {
