@@ -73,33 +73,37 @@ func (db *DB) Traces(ctx context.Context, gapID string, page Page) ([]Trace, int
 	return selectPage[Trace](ctx, db.sql, "traces", page, map[string]string{"gap_id": gapID})
 }
 
-// RecordObservation records what a run step showed about a fact, as decided by
-// knowledge.Observe. It reports false when the step says nothing about it.
-func (db *DB) RecordObservation(ctx context.Context, factID string, stepCondition knowledge.Condition,
-	status int, run knowledge.Run) (observed bool, err error) {
+// RecordObservation records what a run step showed about the outcomes of the
+// operation of the run, as decided by knowledge.Observe, and returns the facts
+// it observed. It returns none when the step says nothing about any fact.
+func (db *DB) RecordObservation(ctx context.Context, stepCondition knowledge.Condition,
+	status int, run knowledge.Run) (observed []knowledge.Fact, err error) {
 	err = db.WithTx(ctx, func(tx *sql.Tx) error {
-		fact, err := selectOne[knowledge.Fact](ctx, tx, "facts", factID)
+		outcomes, _, err := selectPage[knowledge.Fact](ctx, tx, "facts", Page{},
+			map[string]string{"operation": run.Operation, "kind": string(knowledge.KindOutcome)})
 		if err != nil {
 			return err
 		}
-		fact, observed = knowledge.Observe(fact, stepCondition, status, run)
-		if !observed {
+		observed = knowledge.Observe(outcomes, stepCondition, status, run)
+		if len(observed) == 0 {
 			return nil
 		}
 		const add = `INSERT INTO observations (fact_id, run_id, step_id, environment, result, at)
 			VALUES (?, ?, ?, ?, ?, ?)`
-		o := fact.Observation
-		if _, err := tx.ExecContext(ctx, add, factID, o.RunID, o.StepID, o.Environment, o.Result,
-			o.At.UTC().Format(time.RFC3339Nano)); err != nil {
-			return fmt.Errorf("store observation: %w", err)
-		}
-		if err := putFact(ctx, tx, fact); err != nil {
-			return err
+		for _, fact := range observed {
+			o := fact.Observation
+			if _, err := tx.ExecContext(ctx, add, fact.ID, o.RunID, o.StepID, o.Environment, o.Result,
+				o.At.UTC().Format(time.RFC3339Nano)); err != nil {
+				return fmt.Errorf("store observation: %w", err)
+			}
+			if err := putFact(ctx, tx, fact); err != nil {
+				return err
+			}
 		}
 		return Notify(tx, TopicKnowledge)
 	})
 	if err != nil {
-		return false, fmt.Errorf("record observation of %q: %w", factID, err)
+		return nil, fmt.Errorf("record observation of %q: %w", run.Operation, err)
 	}
 	return observed, nil
 }

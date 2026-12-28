@@ -171,11 +171,11 @@ func TestAC_KM_4_DeclaredStaleContradictedAndConflicting(t *testing.T) {
 	first, second := declared(409, 1, "a"), contracted(422)
 	save(t, db, "a\nb", first, second)
 	run := knowledge.Run{RunID: "r", StepID: "s", Operation: op, Environment: "local", At: time.Unix(9, 0).UTC()}
-	if ok, err := db.RecordObservation(ctx, first.ID, knowledge.ConditionConflict, 500, run); !ok || err != nil {
-		t.Fatalf("observe: %v %v", ok, err)
+	if got, err := db.RecordObservation(ctx, knowledge.ConditionConflict, 500, run); len(got) != 2 || err != nil {
+		t.Fatalf("observe: %v %v", got, err)
 	}
-	if ok, err := db.RecordObservation(ctx, first.ID, knowledge.ConditionSuccess, 500, run); ok || err != nil {
-		t.Fatalf("other condition: %v %v", ok, err)
+	if got, err := db.RecordObservation(ctx, knowledge.ConditionSuccess, 500, run); len(got) != 0 || err != nil {
+		t.Fatalf("other condition: %v %v", got, err)
 	}
 	if n, err := db.RefreshFreshness(ctx, sources{text: "changed\nb"}); n != 1 || err != nil {
 		t.Fatalf("refresh: %d %v", n, err)
@@ -197,6 +197,39 @@ func TestAC_KM_4_DeclaredStaleContradictedAndConflicting(t *testing.T) {
 	var rows int
 	if err := db.SQL().QueryRow(`SELECT count(*) FROM observations`).Scan(&rows); err != nil || rows != 0 {
 		t.Fatalf("observations = %d %v", rows, err)
+	}
+}
+
+func TestAC_KM_7_LaterRunChangesOnlyWhatItShows(t *testing.T) {
+	ctx, db := context.Background(), openTest(t)
+	ok, created := declared(200, 1, "a"), declared(201, 2, "b")
+	save(t, db, "a\nb", ok, created)
+	steps := []struct {
+		status      int
+		ok, created knowledge.ObservationResult // empty: never observed
+	}{
+		{201, "", knowledge.ResultConfirmed},
+		{500, knowledge.ResultContradicted, knowledge.ResultContradicted},
+		{200, knowledge.ResultConfirmed, knowledge.ResultContradicted},
+	}
+	for i, step := range steps {
+		run := knowledge.Run{RunID: "r", StepID: "s", Operation: op, Environment: "local", At: time.Unix(int64(i+1), 0).UTC()}
+		if _, err := db.RecordObservation(ctx, knowledge.ConditionConflict, step.status, run); err != nil {
+			t.Fatal(err)
+		}
+		for id, want := range map[string]knowledge.ObservationResult{ok.ID: step.ok, created.ID: step.created} {
+			fact, err := db.Fact(ctx, id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got knowledge.ObservationResult
+			if fact.Observation != nil {
+				got = fact.Observation.Result
+			}
+			if got != want {
+				t.Errorf("after %d, %s: %q, want %q", step.status, id, got, want)
+			}
+		}
 	}
 }
 
