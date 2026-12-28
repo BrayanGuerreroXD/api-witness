@@ -7,11 +7,8 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
-
-	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
 // fakeVariable makes this program behave as the fake agent.
@@ -34,11 +31,7 @@ func runFake(ctx context.Context, args []string, out io.Writer) error {
 		return fmt.Errorf("fake agent: %w", err)
 	}
 	var config struct {
-		Servers map[string]struct {
-			Command string            `json:"command"`
-			Args    []string          `json:"args"`
-			Env     map[string]string `json:"env"`
-		} `json:"mcpServers"`
+		Servers map[string]serverCommand `json:"mcpServers"`
 	}
 	if err := json.Unmarshal(data, &config); err != nil {
 		return fmt.Errorf("fake agent: %w", err)
@@ -46,18 +39,8 @@ func runFake(ctx context.Context, args []string, out io.Writer) error {
 	encoder := json.NewEncoder(out)
 	servers := []map[string]string{}
 	tools := slices.Clone(builtin)
-	var session *mcp.ClientSession
-	if s, ok := config.Servers["apiwitness"]; ok {
-		cmd := exec.CommandContext(ctx, s.Command, s.Args...)
-		cmd.Env = os.Environ()
-		for name, value := range s.Env {
-			cmd.Env = append(cmd.Env, name+"="+value)
-		}
-		client := mcp.NewClient(&mcp.Implementation{Name: "fake", Version: "1"}, nil)
-		if session, err = client.Connect(ctx, &mcp.CommandTransport{Command: cmd}, nil); err != nil {
-			return fmt.Errorf("fake agent: connect: %w", err)
-		}
-		defer func() { _ = session.Close() }()
+	s, with := config.Servers["apiwitness"]
+	if with {
 		servers = append(servers, map[string]string{"name": "apiwitness", "status": "connected"})
 		for _, name := range readTools {
 			tools = append(tools, serverPrefix+name)
@@ -70,8 +53,8 @@ func runFake(ctx context.Context, args []string, out io.Writer) error {
 	emit := []any{map[string]any{"type": "system", "subtype": "init", "model": "fake", "apiKeySource": "none",
 		"tools": tools, "mcp_servers": servers, "cwd": cwd, "claude_code_version": "fake"}}
 	name, input := "Read", map[string]any{"file_path": filepath.Join(cwd, "index.js")}
-	if session != nil {
-		if _, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "list_operations"}); err != nil {
+	if with {
+		if err := callServer(ctx, s, "list_operations"); err != nil {
 			return fmt.Errorf("fake agent: list_operations: %w", err)
 		}
 		name, input = serverPrefix+"list_operations", map[string]any{}
