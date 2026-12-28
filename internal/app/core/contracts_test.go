@@ -252,3 +252,29 @@ func TestALargeContractThatChangesIsReadAgain(t *testing.T) {
 		t.Fatalf("the change was not read: %+v %v", ops, err)
 	}
 }
+
+func TestABasePathIsOfferedAndAppliedOnlyWhenAsked(t *testing.T) {
+	ctx := context.Background()
+	// The fixture serves under /api, which this contract does not say.
+	contract := strings.Replace(openapi(t, "matching.yaml"), "servers:\n  - url: http://localhost:8080/api\n", "", 1)
+	s, view := springService(t, "users-mvc", map[string]string{"openapi.yaml": contract})
+	req := app.ContractRequest{ProjectID: view.ID, Path: "openapi.yaml"}
+	report, err := s.CompareContract(ctx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Compared != (app.OperationCounts{OnlyInCode: 5, OnlyInContract: 5}) || report.Matched != 0 ||
+		report.Hint == nil || *report.Hint != (app.BasePathHint{Add: "/api", Shared: 5}) {
+		t.Fatalf("without the base path: %+v, %d matched, hint %+v", report.Compared, report.Matched, report.Hint)
+	}
+	req.BasePath = report.Hint.Add
+	report, err = s.CompareContract(ctx, req)
+	if err != nil || report.Compared != (app.OperationCounts{Both: 5}) || report.Hint != nil ||
+		len(report.Different) != 0 || report.BasePath != "/api" {
+		t.Errorf("with the base path: %+v %v", report.Compared, err)
+	}
+	req.BasePath = "C:/Program Files/Git/api"
+	if _, err := s.CompareContract(ctx, req); !errors.Is(err, app.Error{Code: app.CodeInvalidInput}) {
+		t.Errorf("a rewritten path: %v", err)
+	}
+}

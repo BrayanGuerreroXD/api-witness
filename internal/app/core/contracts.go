@@ -77,9 +77,17 @@ func (s *Service) CompareContract(ctx context.Context, req app.ContractRequest) 
 	if err != nil {
 		return none, err
 	}
-	report := contract.Compare(facts, c.Facts, gaps)
+	for _, prefix := range []string{req.BasePath, req.StripBasePath} {
+		if strings.ContainsAny(prefix, ":{}?# ") {
+			return none, invalid("a base path is a plain path such as /api/v1, not "+s.opts.Mask(prefix),
+				"some shells rewrite a leading slash; write the path without it")
+		}
+	}
+	report := contract.Compare(facts, contract.Rebase(c.Facts, req.StripBasePath, req.BasePath), gaps)
 	out := app.ContractReport{
-		ContractInfo: s.contractInfo(path, c), Imported: path == imported, Matched: len(report.Matched),
+		ContractInfo: s.contractInfo(path, c), Imported: path == imported, Matched: report.MatchedFacts(),
+		Compared: app.OperationCounts(report.Operations), Hint: (*app.BasePathHint)(report.Hint),
+		BasePath: req.BasePath, StripBasePath: req.StripBasePath,
 		OnlyInCode: s.entries(report.OnlyInCode), OnlyInContract: s.entries(report.OnlyInContract),
 		Different: []app.ContractDifference{}, Gaps: report.Gaps,
 	}
