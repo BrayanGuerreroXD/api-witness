@@ -4,13 +4,15 @@ ApiWitness reads the source code of an API project and builds facts about its
 endpoints, each backed by evidence, with explicit gaps where the code does not
 say. From those facts it prepares, runs and exports API scenarios. It offers a
 CLI, an MCP server and a Windows desktop app over one Go core.
+On Windows the app, `ApiWitness.exe`, is also the MCP server.
 
 ## Layout
 
 One Go module, two binaries. Directories appear as milestones land.
 
 - `cmd/apiwitness/` CLI and MCP entry point
-- `desktop/` Wails app: `services/` bindings, `frontend/` React and TypeScript
+- `desktop/` Wails app, built as `ApiWitness.exe`; with `mcp` it runs the MCP
+  command of `internal/cli`. `services/` bindings, `frontend/` React and TypeScript
 - `internal/app/` use cases, the only door for CLI, MCP and desktop
 - `internal/cli/` command tree
 - `internal/project|reader|packs|knowledge|investigate|scenario|runner/`
