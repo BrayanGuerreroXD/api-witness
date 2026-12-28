@@ -42,7 +42,7 @@ func (a *analysis) assumeConditions(operation string, conditions []condition) {
 		text := strings.Join(strings.Fields(c.node.Text()), " ")
 		a.assume("condition:"+c.file+":"+text, operation, knowledge.Gap{
 			Reason: knowledge.GapDynamicRoute, Symbol: text,
-			Message: "These routes are registered only under this condition; they are listed as if it held.",
+			Message: "These routes depend on this condition; they are listed as if it held.",
 			Source:  a.ix.Ref(c.file, c.node, text),
 		}, c.file)
 	}
@@ -52,11 +52,6 @@ func (a *analysis) assumptionGaps() {
 	for _, key := range slices.Sorted(maps.Keys(a.assumptions)) {
 		x := a.assumptions[key]
 		x.gap.Blocks = slices.Sorted(maps.Keys(x.operations))
-		a.current = ""
-		if len(x.gap.Blocks) == 1 {
-			a.current = x.gap.Blocks[0]
-		}
-		a.addGap(x.gap, x.file)
+		a.store(x.gap, x.file)
 	}
-	a.current = ""
 }

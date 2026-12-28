@@ -30,6 +30,9 @@ type analysis struct {
 	calls       map[callKey]bool
 	schema      string // schema being described, if any
 	assumptions map[string]*assumption
+	uncertain   bool                     // the field being described has an unknown name
+	exact       map[string]bool          // modules that pin the version
+	rootPaths   []condition              // conditional root paths
 	deferred    map[string][]deferredGap // gaps of schemas, until their users are known
 }
 
@@ -65,14 +68,23 @@ func (a *analysis) gap(reason knowledge.GapReason, symbol, file string, node nod
 	a.addGap(knowledge.Gap{Reason: reason, Symbol: symbol, Message: message, Source: a.ix.Ref(file, node, symbol)}, file)
 }
 
+// addGap keeps a gap of one operation until it is known which others share it;
+// a gap of a schema waits for the operations that use the schema.
 func (a *analysis) addGap(g knowledge.Gap, file string) {
-	if a.schema != "" {
+	switch {
+	case a.schema != "":
 		a.deferred[a.schema] = append(a.deferred[a.schema], deferredGap{g, file})
-		return
+	case a.current != "":
+		a.assume(string(g.Reason)+":"+g.Symbol+"@"+file, a.current, g, file)
+	default:
+		a.store(g, file)
 	}
-	g.Operation = a.current
-	if g.Operation != "" {
-		g.Blocks = []string{g.Operation}
+}
+
+// store records a gap once. The operation is set when only one is blocked.
+func (a *analysis) store(g knowledge.Gap, file string) {
+	if len(g.Blocks) == 1 {
+		g.Operation = g.Blocks[0]
 	}
 	g.ID = knowledge.GapID(g.Reason, g.Operation, g.Symbol, file)
 	if !a.gapIDs[g.ID] {
@@ -135,11 +147,17 @@ func (a *analysis) schemaGaps() {
 		d := merged[id]
 		slices.Sort(d.gap.Blocks)
 		d.gap.Blocks = slices.Compact(d.gap.Blocks)
-		a.current = ""
-		if len(d.gap.Blocks) == 1 {
-			a.current = d.gap.Blocks[0]
-		}
-		a.addGap(d.gap, d.file)
+		a.store(d.gap, d.file)
 	}
-	a.current = ""
+}
+
+// reader is who proposes a fact whose name the source does not settle.
+const proposer = "reader"
+
+// propose emits a fact with no evidence, so that it needs review.
+func (a *analysis) propose(kind knowledge.FactKind, operation, subject string, value knowledge.Value) {
+	a.facts = append(a.facts, knowledge.Fact{
+		ID: knowledge.FactID(kind, operation, subject, value), Kind: kind,
+		Operation: operation, Subject: subject, Value: value, ProposedBy: proposer,
+	})
 }

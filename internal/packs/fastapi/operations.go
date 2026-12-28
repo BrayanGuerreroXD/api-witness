@@ -24,6 +24,7 @@ func (a *analysis) operation(r *route, routers []*router) {
 
 	a.assumeSettings(operation, r.settings)
 	a.assumeConditions(operation, r.conditions)
+	a.assumeRootPaths(operation)
 	mark := len(a.code.used)
 	defer func() { a.assumeSettings(operation, a.code.used[mark:]) }()
 
@@ -33,14 +34,19 @@ func (a *analysis) operation(r *route, routers []*router) {
 			a.dependency(r, d.s, target, []knowledge.SourceRef{d.where}, sig, 0)
 		}
 	}
+	a.viewDependencies(r, sig)
 	a.parametersOf(r, r.handler, nil, sig, 0)
 
-	a.authFacts(operation, sig.auth)
 	table := a.handlersOf(r.app, routers)
+	for _, u := range sig.auth {
+		if !u.optional {
+			a.missingCredentials(operation, u, table)
+		}
+	}
 	if trigger, ok := a.inputFacts(r, operation, sig.inputs); ok {
 		a.invalidInput(r, operation, trigger, table)
 	}
-	var raised []raised
+	var raised []exception
 	for _, dep := range sig.reached {
 		for _, x := range a.follow(dep.fn, map[key]bool{}, 0).raised {
 			for _, ref := range slices.Backward(dep.chain) {
@@ -49,6 +55,12 @@ func (a *analysis) operation(r *route, routers []*router) {
 			raised = append(raised, x)
 		}
 	}
+	// A dependency that refuses the request makes an optional scheme required.
+	refused := slices.ContainsFunc(raised, func(x exception) bool { return x.status == 401 })
+	for i := range sig.auth {
+		sig.auth[i].optional = sig.auth[i].optional && !refused
+	}
+	a.authFacts(operation, sig.auth)
 	raised = append(raised, a.follow(r.handler, map[key]bool{}, 0).raised...)
 	for _, x := range raised {
 		a.raisedOutcome(operation, x, table)
@@ -152,6 +164,7 @@ func (p *Pack) Extract(ctx context.Context, idx *readerIndex, fws []knowledge.Fr
 	}
 	a.code.schemas, a.code.names = map[string]*schema{}, map[string]string{}
 	a.code.v1 = pydanticOne(ctx, idx)
+	a.exact = exactVersions(ctx, idx)
 	routes := a.routes()
 	var apps []*router
 	for _, r := range routes {
@@ -165,9 +178,9 @@ func (p *Pack) Extract(ctx context.Context, idx *readerIndex, fws []knowledge.Fr
 		}
 		a.operation(r, apps)
 	}
-	a.assumptionGaps()
 	a.describeSchemas()
 	a.schemaGaps()
+	a.assumptionGaps()
 	// A project that uses the framework and yields nothing must say so.
 	if len(routes) == 0 && len(a.gaps) == 0 && len(fws) > 0 {
 		e := fws[0].Evidence

@@ -39,6 +39,7 @@ var converter = regexp.MustCompile(`\{(\w+):[^}]*\}`)
 // FastAPI.
 func (a *analysis) routes() []*route {
 	col := a.code.collectRouters()
+	a.rootPaths = col.rootPaths
 	a.handlers = map[*router][]handlerReg{}
 	for _, reg := range col.regs {
 		a.attach(col, reg)
@@ -164,6 +165,7 @@ func (w *walk) router(r *router, prefix string, deps []depUse, from via, app *ro
 	}
 	prefix += own
 	deps = append(slices.Clip(deps), w.dependencyList(r.scope, r.call)...)
+	deps = append(deps, r.extra...)
 	for _, reg := range r.regs {
 		switch reg.method {
 		case "include_router":
@@ -195,6 +197,7 @@ func (w *walk) include(reg *registration, prefix string, deps []depUse, from via
 	}
 	if p, ok := reg.call.arg("prefix"); ok {
 		added, used, readable := w.read(reg.scope, p)
+		from.conditions = append(slices.Clip(from.conditions), w.reassignedUnder(reg.scope, p)...)
 		if !readable {
 			w.dynamicGap(reg.scope.file, p)
 			for _, t := range targets {
