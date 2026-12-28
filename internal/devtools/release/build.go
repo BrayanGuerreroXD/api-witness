@@ -7,16 +7,26 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
 )
 
 const (
-	versionSymbols = "github.com/brayanguerrero/apiwitness/internal/version"
-	sysoName       = "rsrc_windows_amd64.syso"
-	noticesName    = "THIRD_PARTY_NOTICES"
+	sysoName    = "rsrc_windows_amd64.syso"
+	noticesName = "THIRD_PARTY_NOTICES"
 )
+
+// versionSymbols is the package whose variables the linker stamps, under the
+// path go.mod gives this module.
+func versionSymbols() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	return info.Main.Path + "/internal/version"
+}
 
 // binary is one program of the release.
 type binary struct {
@@ -189,7 +199,7 @@ func (r *release) compile(ctx context.Context, b binary, stage string) (err erro
 
 // ldflags strips a binary and stamps it with the version and the commit.
 func (r *release) ldflags() string {
-	return fmt.Sprintf("-s -w -X %[1]s.Version=%[2]s -X %[1]s.Commit=%[3]s", versionSymbols, r.opts.version, r.commit)
+	return fmt.Sprintf("-s -w -X %[1]s.Version=%[2]s -X %[1]s.Commit=%[3]s", versionSymbols(), r.opts.version, r.commit)
 }
 
 // documents adds the licence, the third-party notices and the README.

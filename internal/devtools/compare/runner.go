@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -153,8 +154,11 @@ func (r *runner) analyse(ctx context.Context, truths []truth) error {
 	if runtime.GOOS == "windows" {
 		exe += ".exe"
 	}
-	build := exec.CommandContext(ctx, "go", "build", "-p", "4", "-o", exe,
-		"github.com/brayanguerrero/apiwitness/cmd/apiwitness")
+	module, ok := debug.ReadBuildInfo()
+	if !ok {
+		return errors.New("build apiwitness: the path of the module is not known")
+	}
+	build := exec.CommandContext(ctx, "go", "build", "-p", "4", "-o", exe, module.Main.Path+"/cmd/apiwitness") //nolint:gosec // the path of this module
 	if out, err := build.CombinedOutput(); err != nil {
 		return fmt.Errorf("build apiwitness: %w: %s", err, out)
 	}
