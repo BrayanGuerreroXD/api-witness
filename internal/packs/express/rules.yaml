@@ -1,0 +1,8 @@
+# Behaviour that the framework documents. Version ranges are Express versions.
+- id: express.default-status.200
+  framework: express
+  version_range: ">=4.0 <6.0"
+  description: A response sent without a status answers 200.
+  doc_url: https://expressjs.com/en/5x/api.html#res.status
+  condition: success
+  status: 200

@@ -16,6 +16,7 @@ JavaScript with CommonJS and Express 4.
 | zod schemas used by a validation middleware | users-api `src/validate.ts`, `src/schemas.ts` |
 | zod schemas parsed in the handler | users-api `src/routes/users.ts` (`updateUser`) |
 | joi schemas used by a middleware and in the handler | loose `middleware/validate.js`, `routes/tags.js` |
+| Routes built in a loop over a written list: listed | loose `routes/reports.js` (`periods`) |
 | `res.status(n)`, `res.sendStatus(n)` with literals | users-api `src/routes/users.ts`; loose `routes/` |
 | Error middleware with literal status per error class | users-api `src/errors.ts` |
 
@@ -23,7 +24,7 @@ JavaScript with CommonJS and Express 4.
 
 | Table row | Fixture and file | Expected reason |
 |---|---|---|
-| Routes built in loops | loose `routes/reports.js` | `dynamic_route` |
+| Routes built in loops over a list that is only known at run time | loose `routes/reports.js` (`REPORTS`) | `dynamic_route` |
 | Prefix from configuration, literal default: listed, with a gap | loose `index.js`, `config.js` (`BASE_PATH`) | `dynamic_route` |
 | Prefix from configuration, no literal default: not listed | loose `index.js` (`ADMIN_PREFIX`) | `dynamic_route` |
 | A body with no schema: fields read are hypotheses | loose `routes/notes.js` | `unsupported_syntax` |
@@ -92,5 +93,5 @@ Symbols
 
 Both projects were installed and started outside the repository. users-api
 registers exactly the listed operations. loose also registers
-`GET /shop/reports/daily` and `/weekly` (loop) and `DELETE /internal/cache`
+`DELETE /internal/cache`
 (prefix with no literal default).
