@@ -11,8 +11,6 @@ import (
 
 	"github.com/brayanguerrero/apiwitness/desktop/services"
 	"github.com/brayanguerrero/apiwitness/internal/app/core"
-	"github.com/brayanguerrero/apiwitness/internal/config"
-	"github.com/brayanguerrero/apiwitness/internal/redact"
 )
 
 // assets holds the built frontend. Only .gitkeep is there until it is built,
@@ -35,11 +33,7 @@ func main() {
 
 // run creates the application and its window and blocks until it exits.
 func run() (err error) {
-	paths, err := config.DefaultPaths()
-	if err != nil {
-		return fmt.Errorf("find the data folders: %w", err)
-	}
-	service, err := core.New(core.Options{Paths: paths, Mask: redact.New().String})
+	service, err := core.NewDefault("")
 	if err != nil {
 		return fmt.Errorf("start the core: %w", err)
 	}
