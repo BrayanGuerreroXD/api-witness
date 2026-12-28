@@ -31,6 +31,7 @@ type shape struct {
 	validators []validator
 	external   []string // library bases that cannot be read
 	generator  nodeT    // an alias generator that is not understood
+	generated  *def     // the class that declares it
 }
 
 // shapeOf reads a model, base classes first, so that a subclass overrides.
@@ -66,7 +67,7 @@ func (c *code) shapeOf(d *def, bound bindings, sent bool, depth int) shape {
 			out.validators = append(out.validators, s.validators...)
 			out.external = append(out.external, s.external...)
 			if !s.generator.IsZero() {
-				out.generator = s.generator
+				out.generator, out.generated = s.generator, s.generated
 			}
 		case base.kind == defLibrary && !slices.Contains(modelBases, last(base.name)) &&
 			!slices.Contains(plainBases, last(base.name)):
@@ -79,7 +80,7 @@ func (c *code) shapeOf(d *def, bound bindings, sent bool, depth int) shape {
 	case "to_camel", "to_pascal", "to_snake":
 		rename = generator
 	default:
-		out.generator = node
+		out.generator, out.generated = node, d
 	}
 	for _, n := range namedChildren(d.node.Field("body")) {
 		if n.Kind() == "decorated_definition" {
@@ -127,6 +128,7 @@ func (c *code) field(d *def, n nodeT, bound bindings, sent bool) (field, bool) {
 	}
 	switch {
 	case value.zero():
+		f.required = !c.v1 || !f.t.nullable
 	case value.kind == exprCall && value.base.kind == exprName && last(value.base.text) == "Relationship":
 		return field{}, false
 	case value.kind == exprCall && value.base.kind == exprName && last(value.base.text) == "Field":

@@ -220,6 +220,9 @@ func (c *code) implementations(method *def) (found []*def, abstract bool) {
 		qualified = f.Package + "." + class.name
 	}
 	for _, sym := range c.ix.Implementations(qualified) {
+		if isTestFile(sym.File) {
+			continue
+		}
 		if m, ok := c.member(c.fromSymbol(sym), method.name, 0); ok && m.kind == defFunction && m.key() != method.key() {
 			found = append(found, m)
 		}

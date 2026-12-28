@@ -66,7 +66,7 @@ func buildModules(ctx context.Context, idx *reader.Index) ([]*buildModule, error
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("detect fastapi: %w", err)
 		}
-		if !isManifest(file) {
+		if !isManifest(file) || isTestFile(file) {
 			continue
 		}
 		dir := path.Dir(file)
@@ -127,4 +127,13 @@ func importLine(idx *reader.Index, file string) (int, bool) {
 		}
 	}
 	return 1, true
+}
+
+// pydanticOne reports a project on Pydantic 1, where an Optional field with no
+// default is not required.
+func pydanticOne(ctx context.Context, idx *reader.Index) bool {
+	modules, err := buildModules(ctx, idx)
+	return err == nil && slices.ContainsFunc(modules, func(m *buildModule) bool {
+		return m.pydantic == "1" || strings.HasPrefix(m.pydantic, "1.")
+	})
 }
