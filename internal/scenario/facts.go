@@ -66,18 +66,6 @@ func fieldName(f knowledge.Fact) string {
 	return f.Subject[strings.LastIndex(f.Subject, ".")+1:]
 }
 
-// schemaName returns the schema a type refers to, through arrays and maps.
-func schemaName(typ string) string {
-	t, err := knowledge.ParseType(typ)
-	if err != nil {
-		return ""
-	}
-	for t.Elem != nil {
-		t = *t.Elem
-	}
-	return t.Ref
-}
-
 // valueType is the neutral type of a body described by a fact: its type, or a
 // reference to its schema.
 func valueType(v knowledge.Value) string {

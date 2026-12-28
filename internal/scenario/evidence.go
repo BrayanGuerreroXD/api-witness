@@ -111,12 +111,12 @@ func claim(a Assertion, at shape) string {
 // sameType accepts the exact type, or "array", "map" or "object" for a type
 // of that family.
 func sameType(asserted, actual string) bool {
-	switch {
-	case asserted == actual:
+	switch asserted {
+	case actual:
 		return actual != ""
-	case asserted == knowledge.TypeArray || asserted == knowledge.TypeMap:
+	case knowledge.TypeArray, knowledge.TypeMap:
 		return strings.HasPrefix(actual, asserted+"<")
-	case asserted == "object":
+	case "object":
 		return strings.HasPrefix(actual, knowledge.TypeRef+":") || strings.HasPrefix(actual, knowledge.TypeMap+"<")
 	}
 	return false
