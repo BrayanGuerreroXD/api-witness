@@ -171,6 +171,9 @@ func (r *Runner) Run(ctx context.Context, input Input) (Run, error) {
 				observation.RunID = run.ID
 				observations = append(observations, *observation)
 			}
+			// A step that could not be sent for lack of a value fails the run,
+			// unless it is cleanup, which may well have nothing to clean.
+			failed = failed || (result.State == StateSkipped && !step.Always)
 		}
 		failed = failed || (result.State != StatePassed && result.State != StateSkipped)
 		run.Steps = append(run.Steps, result)

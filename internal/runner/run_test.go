@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -218,5 +219,51 @@ func TestInvalidInputSendsNothing(t *testing.T) {
 		if got := run(t, Options{}, in).Steps[0]; got.State != StateBlocked {
 			t.Errorf("%+v: state = %s", request, got.State)
 		}
+	}
+}
+
+func TestAMissingValueFailsTheRunUnlessItIsCleanup(t *testing.T) {
+	var requests atomic.Int32
+	api := server(t, func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		respond(w, 200, `{}`)
+	})
+	tests := []struct {
+		name, steps string
+		state       RunState
+		want        []StepState
+		sent        int32
+	}{
+		{
+			name: "first step lacks an environment variable",
+			steps: `[{"id":"a","operation":"GET /a","request":{"query":{"k":"{{env.key}}"}}},
+				{"id":"b","operation":"GET /b"}]`,
+			state: RunFailed, want: []StepState{StateSkipped, StateSkipped}, sent: 0,
+		},
+		{
+			name: "cleanup still runs",
+			steps: `[{"id":"a","operation":"GET /a/{id}"},
+				{"id":"b","operation":"GET /b","always":true}]`,
+			state: RunFailed, want: []StepState{StateSkipped, StatePassed}, sent: 1,
+		},
+		{
+			name: "cleanup has nothing to clean",
+			steps: `[{"id":"a","operation":"GET /a"},
+				{"id":"b","operation":"DELETE /a/{id}","always":true,"request":{"path":{"id":"{{gone}}"}}}]`,
+			state: RunPassed, want: []StepState{StatePassed, StateSkipped}, sent: 1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			requests.Store(0)
+			got := run(t, Options{}, input(t, api.URL, tt.steps))
+			var states []StepState
+			for _, step := range got.Steps {
+				states = append(states, step.State)
+			}
+			if got.State != tt.state || !slices.Equal(states, tt.want) || requests.Load() != tt.sent {
+				t.Fatalf("run %s, steps %v, %d requests", got.State, states, requests.Load())
+			}
+		})
 	}
 }
