@@ -1,6 +1,7 @@
 import type { SystemInfo } from "@backend/desktop/services/models";
 import type { ContractClient } from "./contract";
 import type {
+  AgentConfigView,
   AgentStatus,
   ApprovalView,
   ChangeSet,
@@ -111,6 +112,8 @@ export interface SettingsClient {
   /** Stores a secret; nothing reads it back. */
   setSecret(name: string, value: string): Promise<void>;
   listAgents(): Promise<AgentStatus[]>;
+  /** What connects an agent to the project; with write it is added to its file. */
+  agentConfig(projectId: string, agent: string, write?: boolean): Promise<AgentConfigView>;
 }
 
 export interface InvestigationClient {
