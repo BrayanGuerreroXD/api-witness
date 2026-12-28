@@ -45,6 +45,13 @@ func TestReleaseWritesThePageAndItsAddress(t *testing.T) {
 	}
 }
 
+func TestChangelogItemsAreOneLineEach(t *testing.T) {
+	const changelog = "## [1.0.0] - x\n\n### Added\n\n- one\n  more\n\n- two\n\n## [0.9.0]\n"
+	if got := section(changelog, "1.0.0", "Added"); got != "- one more\n- two" {
+		t.Errorf("got %q", got)
+	}
+}
+
 func TestReleaseRefusesNotesItCannotWrite(t *testing.T) {
 	for name, changelog := range map[string]string{
 		"no section": "## [9.9.9]\n\n### Added\n\n- x\n",

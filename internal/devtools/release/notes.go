@@ -53,7 +53,8 @@ func section(changelog, version, title string) string {
 		return ""
 	}
 	rest, _, _ = strings.Cut(rest, "\n### ")
-	return strings.TrimSpace(rest)
+	// A release page shows every line break, so each item becomes one line.
+	return strings.NewReplacer("\n  ", " ", "\n\n- ", "\n- ").Replace(strings.TrimSpace(rest))
 }
 
 // notes writes the page of the release: the text to paste into GitHub and, when
