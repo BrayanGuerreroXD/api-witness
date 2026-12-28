@@ -13,29 +13,34 @@ import (
 
 var reference = regexp.MustCompile(`\{\{[^{}]*\}\}`)
 
-// dynamic maps a scenario generator to a Postman dynamic variable.
+// dynamic maps a scenario generator to the Postman dynamic variable that
+// makes the same kind of value.
 var dynamic = map[string]string{
-	"uuid":        "{{$guid}}",
-	"timestamp":   "{{$timestamp}}",
-	"randomEmail": "{{$randomEmail}}",
-	"randomInt":   "{{$randomInt}}",
+	"uuid":      "{{$guid}}",
+	"timestamp": "{{$timestamp}}",
 }
 
-// generatorNotes says where a Postman generator differs from ApiWitness.
-var generatorNotes = map[string]string{
-	"randomInt":   "Postman's $randomInt is from 0 to 1000, so unique values can repeat",
-	"randomEmail": "Postman's $randomEmail uses real mail domains, not example.com",
+// scripted are the generators that the pre-request script makes itself:
+// Postman's own differ, and its mail addresses belong to real domains.
+var scripted = []string{"randomEmail", "randomInt"}
+
+// generated is a value the pre-request script sets before a request.
+type generated struct {
+	Name string `json:"name"` // the collection variable
+	Kind string `json:"kind"` // the generator
 }
 
 // mapped returns the Postman variable for one reference.
 func (b *builder) mapped(step string, ref scenario.Ref) string {
 	switch ref.Kind {
 	case scenario.RefGenerator:
-		if why, ok := generatorNotes[ref.Name]; ok {
-			b.note(step, "{{$"+ref.Name+"}}", why)
-		}
 		if to, ok := dynamic[ref.Name]; ok {
 			return to
+		}
+		if slices.Contains(scripted, ref.Name) {
+			name := fmt.Sprintf("aw.gen.%d", len(b.generated))
+			b.generated = append(b.generated, generated{Name: name, Kind: ref.Name})
+			return "{{" + name + "}}"
 		}
 		b.note(step, ref.String(), "Postman has no such generator")
 		return ref.String()
