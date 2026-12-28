@@ -37,6 +37,7 @@ func TestDefaultPathsFromEnvironment(t *testing.T) {
 		ConfigFile: filepath.Join(root, "roaming", "ApiWitness", "config.yaml"),
 		DataDir:    filepath.Join(root, "local", "ApiWitness"),
 		UserRoot:   filepath.Join(root, "user", "ApiWitness"),
+		WindowDir:  filepath.Join(root, "local", "ApiWitness", "window"),
 	}
 	if got != want {
 		t.Errorf("DefaultPaths() = %+v, want %+v", got, want)
@@ -80,7 +81,8 @@ func TestDefaultPathsOutsideWindows(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := defaultPaths(tt.goos, func(name string) string { return tt.env[name] },
 				func() (string, error) { return home, nil })
-			want := Paths{ConfigFile: tt.config, DataDir: tt.store, UserRoot: filepath.Join(home, "ApiWitness")}
+			want := Paths{ConfigFile: tt.config, DataDir: tt.store, UserRoot: filepath.Join(home, "ApiWitness"),
+				WindowDir: filepath.Join(tt.store, "window")}
 			if err != nil || got != want {
 				t.Errorf("got %+v, %v; want %+v", got, err, want)
 			}

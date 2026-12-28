@@ -14,6 +14,7 @@ import (
 
 	"github.com/BrayanGuerreroXD/api-witness/desktop/services"
 	"github.com/BrayanGuerreroXD/api-witness/internal/app/core"
+	"github.com/BrayanGuerreroXD/api-witness/internal/config"
 )
 
 // assets holds the built frontend. Only .gitkeep is there until it is built,
@@ -49,6 +50,10 @@ func main() {
 
 // run creates the application and its window and blocks until it exits.
 func run() (err error) {
+	paths, err := config.DefaultPaths()
+	if err != nil {
+		return fmt.Errorf("find the folders: %w", err)
+	}
 	service, err := core.NewDefault("")
 	if err != nil {
 		return fmt.Errorf("start the core: %w", err)
@@ -88,7 +93,11 @@ func run() (err error) {
 			bind(investigations),
 			bind(unsaved),
 		},
-		Windows: application.WindowsOptions{AdditionalBrowserArgs: offlineArgs()},
+		Windows: application.WindowsOptions{
+			AdditionalBrowserArgs: offlineArgs(),
+			// Not named after the program: a new version keeps the window state.
+			WebviewUserDataPath: paths.WindowDir,
+		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
