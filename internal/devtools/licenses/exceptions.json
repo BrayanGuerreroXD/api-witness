@@ -1,3 +1,8 @@
 {
-  "exceptions": []
+  "exceptions": [
+    {
+      "name": "github.com/modelcontextprotocol/go-sdk",
+      "reason": "Code is MIT and Apache-2.0; the CC-BY-4.0 part covers documentation, which is not shipped. Approved by the owner on 2026-12-27."
+    }
+  ]
 }
