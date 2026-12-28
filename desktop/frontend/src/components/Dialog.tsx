@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { messages } from "../messages";
 
 interface Props {
@@ -15,16 +15,29 @@ interface Props {
 export function Dialog({ title, onClose, children, side, wide }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
+  // Read while rendering, before the dialog takes the focus.
+  const [opener] = useState(() => document.activeElement);
+
   useEffect(() => {
     const element = dialog.current;
-    if (!element || element.open) return;
+    if (!element) return;
     // showModal traps focus and handles Escape; jsdom does not have it.
-    if (element.showModal) element.showModal();
-    else element.setAttribute("open", "");
-  }, []);
+    if (!element.open) {
+      if (element.showModal) element.showModal();
+      else element.setAttribute("open", "");
+    }
+    // A removed dialog leaves the focus nowhere, so it goes back to the opener.
+    // Later, because React also runs cleanups of a dialog that stays.
+    return () => {
+      queueMicrotask(() => {
+        if (element.isConnected || !(opener instanceof HTMLElement)) return;
+        if (opener.isConnected) opener.focus();
+      });
+    };
+  }, [opener]);
 
   const shape = side
-    ? "m-0 ml-auto h-full max-h-full w-[28rem] border-l"
+    ? "m-0 ml-auto h-full max-h-full w-[28rem] max-w-full border-l"
     : `m-auto max-h-[90vh] rounded border ${wide ? "w-[56rem]" : "w-[32rem]"} max-w-[95vw]`;
   return (
     <dialog
