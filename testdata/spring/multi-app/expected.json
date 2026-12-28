@@ -1,0 +1,19 @@
+{
+  "operations": ["GET /api/health", "GET /api/order/list", "GET /health", "GET /portal/orders"],
+  "facts": [
+    {"id":"operation:GET /api/health","kind":"operation","origin":"declared","path":"common/src/main/java/com/example/common/HealthController.java","line":9,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /api/health:success:200","kind":"outcome","origin":"framework_rule","path":"common/src/main/java/com/example/common/HealthController.java","line":9,"anchor":"@GetMapping"},
+    {"id":"operation:GET /api/order/list","kind":"operation","origin":"declared","path":"admin/src/main/java/com/example/app/OrderController.java","line":10,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /api/order/list:success:200","kind":"outcome","origin":"framework_rule","path":"admin/src/main/java/com/example/app/OrderController.java","line":10,"anchor":"@GetMapping"},
+    {"id":"response_schema:GET /api/order/list:success","kind":"response_schema","origin":"declared","path":"admin/src/main/java/com/example/app/OrderController.java","line":11,"anchor":"Order"},
+    {"id":"operation:GET /health","kind":"operation","origin":"declared","path":"common/src/main/java/com/example/common/HealthController.java","line":9,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /health:success:200","kind":"outcome","origin":"framework_rule","path":"common/src/main/java/com/example/common/HealthController.java","line":9,"anchor":"@GetMapping"},
+    {"id":"operation:GET /portal/orders","kind":"operation","origin":"declared","path":"portal/src/main/java/com/example/app/OrderController.java","line":15,"anchor":"@GetMapping"},
+    {"id":"outcome:GET /portal/orders:success:200","kind":"outcome","origin":"framework_rule","path":"portal/src/main/java/com/example/app/OrderController.java","line":15,"anchor":"@GetMapping"},
+    {"id":"response_schema:GET /portal/orders:success","kind":"response_schema","origin":"declared","path":"portal/src/main/java/com/example/app/OrderController.java","line":16,"anchor":"Order"},
+    {"id":"schema_field:Order.id","kind":"schema_field","origin":"declared","path":"common/src/main/java/com/example/common/Order.java","line":4,"anchor":"id"}
+  ],
+  "gaps": [
+    {"reason":"unsupported_syntax","symbol":"portal","path":"portal/src/main/java/com/example/app/PortalApplication.java"}
+  ]
+}

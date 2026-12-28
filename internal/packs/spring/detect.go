@@ -15,12 +15,15 @@ import (
 // module is a folder with its own build file.
 type module struct {
 	dir      string // "" for the root
-	spring   bool
-	webflux  bool
-	version  string // Spring Boot version, "" when unknown
-	evidence knowledge.SourceRef
-	security knowledge.SourceRef
-	basePath string
+	artifact string
+	// dependencies names modules by artifact or by folder.
+	dependencies []string
+	spring       bool
+	webflux      bool
+	version      string // Spring Boot version, "" when unknown
+	evidence     knowledge.SourceRef
+	security     knowledge.SourceRef
+	basePath     string
 
 	// wrapped is set when request bodies are nested under a root element.
 	wrapped          bool

@@ -62,11 +62,19 @@ var declarationKinds = map[string]reader.SymbolKind{
 	"annotation_type_declaration": kindAnnotation,
 }
 
-// loadClasses reads the types of every Java file outside test sources.
+// loadNames reads every type of the project once and records their names.
+func (a *analysis) loadNames() []*class {
+	a.loadClasses()
+	all := a.declared
+	a.names, a.declared = newTypeNames(all), nil
+	return all
+}
+
+// loadClasses reads the types of the program being read, outside test sources.
 func (a *analysis) loadClasses() {
 	for _, path := range a.idx.Files() {
 		f, ok := a.idx.File(path)
-		if !ok || f.Language != syntax.Java || isTestPath(path) {
+		if !ok || f.Language != syntax.Java || isTestPath(path) || !a.inScope(path) {
 			continue
 		}
 		a.packages[f.Package] = true
@@ -90,7 +98,8 @@ func (a *analysis) addClass(f *reader.File, n syntax.Node, outer string) {
 		return
 	}
 	name := n.Field("name").Text()
-	if testClass.MatchString(name) {
+	// Below the main sources a name says nothing: ABTest is a real type there.
+	if testClass.MatchString(name) && !strings.Contains("/"+f.Path, "/src/main/") {
 		return
 	}
 	c := &class{short: name, file: f.Path, kind: kind, node: n, anns: annotationsOf(n)}
@@ -119,6 +128,7 @@ func (a *analysis) addClass(f *reader.File, n syntax.Node, outer string) {
 			c.supers = append(c.supers, child(s, "type_list").NamedChildren()...)
 		}
 	}
+	a.declared = append(a.declared, c)
 	if _, dup := a.classes[c.qualified]; !dup {
 		a.classes[c.qualified] = c
 		a.ordered = append(a.ordered, c)
