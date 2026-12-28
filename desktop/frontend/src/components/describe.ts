@@ -8,6 +8,10 @@ export function describeFact(fact: FactView): { name: string; detail: string } {
   const v = fact.value;
   const need = v.required ? messages.facts.required : messages.facts.optional;
   switch (fact.kind) {
+    case "operation":
+      return { name: v.method ?? "", detail: v.path ?? "" };
+    case "auth":
+      return { name: v.name ?? v.scheme ?? messages.facts.required, detail: v.scheme ?? "" };
     case "parameter":
       return { name: v.name ?? "", detail: `${v.location} · ${typeName(v.type)} · ${need}` };
     case "schema_field": {
