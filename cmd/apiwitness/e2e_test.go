@@ -21,6 +21,11 @@ import (
 	"github.com/BrayanGuerreroXD/api-witness/internal/testapi"
 )
 
+// agentPath names the variable that holds the only folder the built program
+// may search for an agent. Unset, it finds none: it is not a test binary, so
+// nothing else keeps it away from the agents of the machine.
+const agentPath = "APIWITNESS_TEST_PATH"
+
 // compiled runs the built program with its data under home.
 func compiled(binary, home string) command {
 	return func(t *testing.T, dir string, args ...string) result {
@@ -28,9 +33,14 @@ func compiled(binary, home string) command {
 		var out, errOut bytes.Buffer
 		cmd := exec.CommandContext(t.Context(), binary, args...)
 		cmd.Dir, cmd.Stdout, cmd.Stderr = dir, &out, &errOut
+		path := os.Getenv(agentPath)
+		if path == "" {
+			path = t.TempDir()
+		}
 		cmd.Env = append(slices.DeleteFunc(os.Environ(), func(v string) bool {
-			return strings.HasPrefix(v, "APIWITNESS_")
-		}), config.HomeEnv+"="+home, "API_TOKEN="+token)
+			name, _, _ := strings.Cut(v, "=")
+			return strings.HasPrefix(name, "APIWITNESS_") || strings.EqualFold(name, "PATH")
+		}), "PATH="+path, config.HomeEnv+"="+home, "API_TOKEN="+token)
 		err := cmd.Run()
 		var exit *exec.ExitError
 		if err != nil && !errors.As(err, &exit) {

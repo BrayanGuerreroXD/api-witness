@@ -32,6 +32,7 @@ func onPath(t *testing.T, fake string) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir)
+	t.Setenv(agentPath, dir) // for the built program
 }
 
 func TestAC_IN_4_InvestigateWithTheCompiledBinary(t *testing.T) {
