@@ -26,7 +26,7 @@ export function TopBar({ project, pending, busy, onSwitch, onAnalyze, onApproval
         <>
           <span className="border-line border-l pl-3 font-mono">{project.name}</span>
           <span
-            className="truncate text-muted @max-3xl:whitespace-normal"
+            className="truncate text-muted compact:whitespace-normal"
             title={messages.projectSummary(framework, project.operations, project.gaps)}
           >
             {messages.projectSummary(framework, project.operations, project.gaps)}
