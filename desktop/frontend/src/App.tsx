@@ -131,7 +131,7 @@ export function App({ client, demo }: Props) {
       <AnalysisBar analysis={analysis} />
       <RunBar runner={runner} />
       <InvestigationBar investigation={investigation} />
-      <div className="flex min-h-0 flex-1 @max-3xl:flex-col">
+      <div className="flex min-h-0 flex-1 compact:flex-col">
         <Navigation current={section} onSelect={go} />
         <main aria-label={messages.sections[section]} className="min-w-0 flex-1 overflow-hidden">
           {!projectId ? (
