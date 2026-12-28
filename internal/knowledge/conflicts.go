@@ -14,18 +14,26 @@ func Differ(a, b Fact) bool {
 	return a.Kind == b.Kind && statement(a) == statement(b) && valuesDiffer(a.Value, b.Value)
 }
 
-// Disagree reports whether two facts are in conflict (KM-10): they differ, and
-// at least one of them is supported by a contract or a trace. What the reader
-// alone finds in the code never conflicts, because it describes alternatives
-// that are both true, such as two branches that return different statuses.
+// Disagree reports whether two facts are in conflict (KM-10): they differ,
+// and one of them rests only on a contract or a trace. What the code reader
+// found never conflicts with what it also found, whatever other evidence the
+// facts have, because both are alternatives that are true, such as two
+// branches that return different statuses.
 func Disagree(a, b Fact) bool {
-	return Differ(a, b) && (secondWitness(a) || secondWitness(b))
+	return Differ(a, b) && (otherWitnessOnly(a) || otherWitnessOnly(b))
 }
 
-// secondWitness reports whether something other than the code reader supports
-// the fact.
-func secondWitness(f Fact) bool {
+// readByReader reports whether the fact has evidence from the code reader.
+func readByReader(f Fact) bool {
 	return slices.ContainsFunc(f.Evidence, func(e Evidence) bool {
+		return e.Type == EvidenceSource || e.Type == EvidenceRule
+	})
+}
+
+// otherWitnessOnly reports whether the fact is supported by a contract or a
+// trace and not by the code reader.
+func otherWitnessOnly(f Fact) bool {
+	return !readByReader(f) && slices.ContainsFunc(f.Evidence, func(e Evidence) bool {
 		return e.Type == EvidenceContract || e.Type == EvidenceTrace
 	})
 }
@@ -39,8 +47,11 @@ func statement(f Fact) string {
 
 // conclusionsDisagree compares the conclusions of two traces that answer the
 // same gap. Two traces need no other witness, and two different targets of one
-// call disagree.
+// call disagree, unless the code reader found both conclusions.
 func conclusionsDisagree(a, b Fact) bool {
+	if readByReader(a) && readByReader(b) {
+		return false
+	}
 	if Differ(a, b) {
 		return true
 	}

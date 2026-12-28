@@ -24,6 +24,11 @@ func TestLinkConflicts(t *testing.T) {
 	}
 	contract := func(f Fact) Fact { return from(EvidenceContract, f) }
 	source := func(f Fact) Fact { return from(EvidenceSource, f) }
+	// from replaces the evidence, with adds to it.
+	with := func(kind EvidenceType, f Fact) Fact {
+		f.Evidence = append(f.Evidence, Evidence{Type: kind})
+		return f
+	}
 	pattern := func(id, expr string) Fact {
 		return source(Fact{ID: id, Kind: KindConstraint, Subject: "A.name",
 			Value: Value{Rule: "pattern", Args: map[string]string{"regexp": expr}}})
@@ -42,6 +47,8 @@ func TestLinkConflicts(t *testing.T) {
 			contract(outcome(ConditionSuccess, 201)), false, true},
 		{"trace against code", source(outcome(ConditionSuccess, 200)),
 			from(EvidenceTrace, outcome(ConditionSuccess, 201)), false, true},
+		{"code and trace against code", with(EvidenceTrace, source(outcome(ConditionSuccess, 200))),
+			source(outcome(ConditionSuccess, 201)), false, false},
 		{"two patterns in the code", pattern("x", "a"), pattern("x~2", "b"), false, false},
 		{"different conditions", contract(outcome(ConditionSuccess, 200)),
 			contract(outcome(ConditionConflict, 409)), false, false},
@@ -50,6 +57,8 @@ func TestLinkConflicts(t *testing.T) {
 		{"detail stated once", contract(field("a", &yes, "string")), field("b", nil, "string"), false, false},
 		{"two calls", call("B"), call("C"), false, false},
 		{"two traces, two targets", call("B"), call("C"), true, true},
+		{"two traces, both also in the code", with(EvidenceTrace, source(call("B"))),
+			with(EvidenceTrace, source(call("C"))), true, false},
 	}
 	for _, tt := range tests {
 		facts := []Fact{tt.a, tt.b}
