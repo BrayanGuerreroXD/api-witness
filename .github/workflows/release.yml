@@ -1,6 +1,6 @@
 name: release
 
-# Builds the release and tries the installer. The files are kept on the workflow
+# Builds the release, tries the Windows installer and starts the Linux binary. The files are kept on the workflow
 # run only; publishing them is the owner's decision.
 on:
   workflow_dispatch:
@@ -117,6 +117,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*-setup.exe
+            dist/*.tar.gz
             dist/SHA256SUMS
 
       # No GitHub release is created: publishing is the owner's decision. To
@@ -125,4 +126,27 @@ jobs:
       #   if: github.ref_type == 'tag'
       #   env:
       #     GH_TOKEN: ${{ github.token }}
-      #   run: gh release create $env:GITHUB_REF_NAME dist/*.zip dist/*-setup.exe dist/SHA256SUMS --verify-tag --draft
+      #   run: gh release create $env:GITHUB_REF_NAME dist/*.zip dist/*.tar.gz dist/*-setup.exe dist/SHA256SUMS --verify-tag --draft
+
+  # The Linux archive is cross-compiled above; here it is unpacked and run.
+  linux:
+    needs: windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    steps:
+      - name: Download the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --dir dist
+      - name: Check and start the archive
+        shell: bash
+        run: |
+          cd dist/apiwitness-*
+          sha256sum -c SHA256SUMS --ignore-missing
+          tar -xzf apiwitness-*-linux-amd64.tar.gz
+          export APIWITNESS_HOME="$RUNNER_TEMP/aw"
+          apiwitness-*-linux-amd64/apiwitness --version
+          apiwitness-*-linux-amd64/apiwitness doctor
