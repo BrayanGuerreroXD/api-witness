@@ -85,9 +85,19 @@ func (a *analysis) origin(file, name string) (module, exported string) {
 		if dotted {
 			exported += "." + rest
 		}
-		return imp.Module, exported
+		return libraryOf(imp.Module), exported
 	}
 	return "", name
+}
+
+// libraryOf reads "@nestjs/common/exceptions/http.exception" as
+// "@nestjs/common".
+func libraryOf(module string) string {
+	parts := strings.Split(module, "/")
+	if len(parts) > 2 && parts[0] == "@nestjs" {
+		return parts[0] + "/" + parts[1]
+	}
+	return module
 }
 
 // resolve returns the class a name of a file refers to.

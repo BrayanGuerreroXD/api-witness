@@ -85,6 +85,10 @@ func hasToken(n syntax.Node, token string) bool {
 
 func unquote(s string) string { return strings.Trim(s, "\"'`") }
 
+// callee returns what a call calls. "await a.b<T>()" parses with the await on
+// the function.
+func callee(n syntax.Node) syntax.Node { return unwrap(n.Field("function")) }
+
 // unwrap removes what does not change a value.
 func unwrap(n syntax.Node) syntax.Node {
 	for {
