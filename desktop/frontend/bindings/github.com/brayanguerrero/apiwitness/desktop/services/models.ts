@@ -5,6 +5,49 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as app$0 from "../../internal/app/models.js";
+
+/**
+ * AnalyzeProgress is one progress event of one analysis.
+ */
+export class AnalyzeProgress {
+    /**
+     * OperationID is the id the interface gave to the call of Analyze.
+     */
+    "operation_id": string;
+
+    /**
+     * Progress is what the core reported.
+     */
+    "progress": app$0.Progress;
+
+    /** Creates a new AnalyzeProgress instance. */
+    constructor($$source: Partial<AnalyzeProgress> = {}) {
+        if (!("operation_id" in $$source)) {
+            this["operation_id"] = "";
+        }
+        if (!("progress" in $$source)) {
+            this["progress"] = (new app$0.Progress());
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new AnalyzeProgress instance from a string or object.
+     */
+    static createFrom($$source: any = {}): AnalyzeProgress {
+        const $$createField1_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("progress" in $$parsedSource) {
+            $$parsedSource["progress"] = $$createField1_0($$parsedSource["progress"]);
+        }
+        return new AnalyzeProgress($$parsedSource as Partial<AnalyzeProgress>);
+    }
+}
+
 /**
  * SystemInfo identifies the running build.
  */
@@ -47,3 +90,6 @@ export class SystemInfo {
         return new SystemInfo($$parsedSource as Partial<SystemInfo>);
     }
 }
+
+// Private type creation functions
+const $$createType0 = app$0.Progress.createFrom;

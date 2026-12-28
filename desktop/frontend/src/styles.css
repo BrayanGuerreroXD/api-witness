@@ -1,6 +1,70 @@
-/* Tailwind's dark variant follows the system preference. */
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
-:root {
-  color-scheme: light dark;
+/* Only the semantic tokens are available as utilities. */
+@theme inline {
+  --color-*: initial;
+  --color-surface: var(--aw-surface);
+  --color-sunken: var(--aw-surface-sunken);
+  --color-raised: var(--aw-surface-raised);
+  --color-hover: var(--aw-surface-hover);
+  --color-selected: var(--aw-surface-selected);
+  --color-ink: var(--aw-text);
+  --color-muted: var(--aw-text-muted);
+  --color-line: var(--aw-border);
+  --color-control: var(--aw-border-strong);
+  --color-accent: var(--aw-accent);
+  --color-on-accent: var(--aw-on-accent);
+  --color-declared: var(--aw-label-declared);
+  --color-derived: var(--aw-label-derived);
+  --color-framework-rule: var(--aw-label-framework-rule);
+  --color-agent-traced: var(--aw-label-agent-traced);
+  --color-needs-review: var(--aw-label-needs-review);
+  --color-user-limit: var(--aw-label-user-limit);
+  --color-passed: var(--aw-state-passed);
+  --color-failed: var(--aw-state-failed);
+  --color-warning: var(--aw-state-warning);
+  --color-running: var(--aw-state-running);
+  --color-neutral: var(--aw-state-neutral);
+  --font-sans: var(--aw-font-text);
+  --font-mono: var(--aw-font-code);
+  --text-xs: var(--aw-text-xs);
+  --text-sm: var(--aw-text-sm);
+  --text-base: var(--aw-text-base);
+  --text-lg: var(--aw-text-lg);
+  --text-xl: var(--aw-text-xl);
+  --spacing: var(--aw-space);
+}
+
+@layer base {
+  body {
+    background: var(--aw-surface);
+    color: var(--aw-text);
+    font-family: var(--aw-font-text);
+    font-size: var(--aw-text-base);
+    line-height: 1.45;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--aw-focus);
+    outline-offset: -2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-1.5 rounded border border-control bg-surface px-2.5 py-1 text-sm whitespace-nowrap hover:bg-hover disabled:border-line disabled:text-muted disabled:hover:bg-surface;
+  }
+
+  .btn-primary {
+    @apply border-accent bg-accent font-semibold text-on-accent hover:bg-accent disabled:bg-surface;
+  }
+
+  .heading {
+    @apply text-sm font-semibold text-muted;
+  }
 }

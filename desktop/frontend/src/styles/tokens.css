@@ -1,0 +1,73 @@
+/*
+ * Semantic design tokens. Every colour is written once as
+ * light-dark(light, dark), so both themes live side by side and follow the
+ * system unless data-theme on the root element says otherwise.
+ * Text colours keep at least 4.5:1 on every surface; tokens.test.ts proves it.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --aw-surface: light-dark(#ffffff, #16181b);
+  --aw-surface-sunken: light-dark(#f4f5f7, #111316);
+  --aw-surface-raised: light-dark(#f9fafb, #1c1f23);
+  --aw-surface-hover: light-dark(#ebedf0, #23272c);
+  --aw-surface-selected: light-dark(#e2ebf8, #1f2e45);
+
+  /* Text */
+  --aw-text: light-dark(#1b1f24, #e6e8eb);
+  --aw-text-muted: light-dark(#4b535e, #a6aeb8);
+
+  /* Borders */
+  --aw-border: light-dark(#dadde2, #2b3036);
+  --aw-border-strong: light-dark(#7a828d, #6f7782);
+
+  /* Accent and focus */
+  --aw-accent: light-dark(#1a58ad, #85b5f2);
+  --aw-on-accent: light-dark(#ffffff, #0c1929);
+  --aw-focus: light-dark(#1a58ad, #85b5f2);
+
+  /* Evidence labels */
+  --aw-label-declared: light-dark(#126136, #72d09a);
+  --aw-label-derived: light-dark(#0a5d69, #5fccd8);
+  --aw-label-framework-rule: light-dark(#573ca3, #bba6f3);
+  --aw-label-agent-traced: light-dark(#933672, #ef9ecd);
+  --aw-label-needs-review: light-dark(#834700, #e6b262);
+  --aw-label-user-limit: light-dark(#44515f, #b3bfcc);
+
+  /* Run states */
+  --aw-state-passed: light-dark(#126136, #72d09a);
+  --aw-state-failed: light-dark(#a82525, #f59189);
+  --aw-state-warning: light-dark(#834700, #e6b262);
+  --aw-state-running: light-dark(#1a58ad, #85b5f2);
+  --aw-state-neutral: light-dark(#4b535e, #a6aeb8);
+
+  /* Code */
+  --aw-code-highlight: light-dark(#fdf0c4, #383120);
+  --aw-code-keyword: light-dark(#7a2f8f, #d3a6ea);
+  --aw-code-string: light-dark(#115e35, #8fd3a8);
+  --aw-code-number: light-dark(#8a3d0f, #eba978);
+  --aw-code-comment: light-dark(#545c66, #9aa3ad);
+  --aw-code-meta: light-dark(#0a5d69, #6fcbd8);
+  --aw-code-type: light-dark(#1f4f99, #9cc2f5);
+
+  /* Spacing: every gap and padding is a multiple of this step. */
+  --aw-space: 0.25rem;
+
+  /* Type */
+  --aw-font-text: system-ui, "Segoe UI", sans-serif;
+  --aw-font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --aw-text-xs: 0.6875rem;
+  --aw-text-sm: 0.75rem;
+  --aw-text-base: 0.8125rem;
+  --aw-text-lg: 0.9375rem;
+  --aw-text-xl: 1.125rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

@@ -5,10 +5,12 @@ import (
 	"embed"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
 	"github.com/brayanguerrero/apiwitness/desktop/services"
+	"github.com/brayanguerrero/apiwitness/internal/app/core"
 )
 
 // assets holds the built frontend. Only .gitkeep is there until it is built,
@@ -16,6 +18,11 @@ import (
 //
 //go:embed all:frontend/dist
 var assets embed.FS
+
+// init registers the events, so that the binding generator types them.
+func init() {
+	application.RegisterEvent[services.AnalyzeProgress](services.AnalyzeProgressEvent)
+}
 
 func main() {
 	if err := run(); err != nil {
@@ -25,19 +32,35 @@ func main() {
 }
 
 // run creates the application and its window and blocks until it exits.
-func run() error {
-	app := application.New(application.Options{
+func run() (err error) {
+	service, err := core.NewDefault("")
+	if err != nil {
+		return fmt.Errorf("start the core: %w", err)
+	}
+	defer func() {
+		if closeErr := service.Close(); err == nil && closeErr != nil {
+			err = fmt.Errorf("close the core: %w", closeErr)
+		}
+	}()
+
+	var window *application.App
+	emit := func(name string, data any) { window.Event.Emit(name, data) }
+	pick := func() (string, error) { return chooseFolder(window) }
+	window = application.New(application.Options{
 		Name:        "ApiWitness",
 		Description: "API scenarios backed by evidence from the source code",
 		Services: []application.Service{
 			application.NewService(&services.System{}),
+			bind(services.NewProjects(service, emit, pick)),
+			bind(services.NewKnowledge(service)),
+			bind(services.NewWatcher(service)),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
 	})
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	window.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "ApiWitness",
 		Width:     1280,
 		Height:    800,
@@ -46,8 +69,28 @@ func run() error {
 		URL:       "/",
 	})
 
-	if err := app.Run(); err != nil {
+	if err := window.Run(); err != nil {
 		return fmt.Errorf("run application: %w", err)
 	}
 	return nil
+}
+
+// bind registers a service whose errors keep their code and hint.
+func bind[T any](service *T) application.Service {
+	return application.NewServiceWithOptions(service,
+		application.ServiceOptions{MarshalError: services.MarshalError})
+}
+
+// chooseFolder shows the native folder picker; "" means it was dismissed.
+func chooseFolder(window *application.App) (string, error) {
+	folder, err := window.Dialog.OpenFile().
+		SetTitle("Open a project folder").
+		CanChooseDirectories(true).
+		CanChooseFiles(false).
+		PromptForSingleSelection()
+	// Wails reports a dismissed dialog as an error of an internal package.
+	if err != nil && strings.Contains(err.Error(), "cancelled by user") {
+		return "", nil
+	}
+	return folder, err
 }
