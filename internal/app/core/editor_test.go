@@ -19,8 +19,10 @@ func host(onPath map[string]string, files ...string) editorHost {
 			}
 			return "", errors.New("not found")
 		},
-		isFile:      func(path string) bool { return slices.Contains(files, path) },
-		textProgram: func() (string, error) { return "notepad.exe", nil },
+		isFile: func(path string) bool { return slices.Contains(files, path) },
+		textProgram: func(editorHost) ([]string, error) {
+			return []string{"notepad.exe"}, nil
+		},
 	}
 }
 

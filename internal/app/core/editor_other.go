@@ -2,10 +2,9 @@
 
 package core
 
-import "errors"
-
-// textProgram has no safe default outside Windows: the desktop openers may run
-// a script instead of showing it.
-func textProgram() (string, error) {
-	return "", errors.New("no editor is configured")
+// textProgram uses the editor of the environment. There is no safe default
+// outside Windows: the desktop openers choose by file type and may run a script
+// instead of showing it.
+func textProgram(h editorHost, getenv func(string) string) ([]string, error) {
+	return environmentEditor(h, getenv)
 }
