@@ -95,7 +95,7 @@ func (s *Store) write(ctx context.Context, id string, opts SaveOptions, content 
 			return readFile(path, id, opts.Draft)
 		}
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { //nolint:gosec // scenario files are documents the user shares and versions
 		return File{}, fmt.Errorf("create scenario folder: %w", err)
 	}
 	if current == nil {
@@ -111,7 +111,7 @@ func (s *Store) write(ctx context.Context, id string, opts SaveOptions, content 
 
 // createFile writes a new file and never overwrites one.
 func createFile(path string, data []byte) (err error) {
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644) //nolint:gosec // scenario files are documents the user shares and versions
 	if errors.Is(err, fs.ErrExist) {
 		return fmt.Errorf("%w: %s", ErrExists, path)
 	}

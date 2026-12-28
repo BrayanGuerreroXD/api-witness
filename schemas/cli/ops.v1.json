@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["operations", "total", "gaps"],
+  "additionalProperties": false,
+  "properties": {
+    "operations": {"type": "array", "items": {
+      "type": "object",
+      "required": ["id", "method", "path", "facts", "gaps", "stale_facts"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"}, "method": {"type": "string"}, "path": {"type": "string"},
+        "handler": {"type": "string"}, "facts": {"type": "integer"}, "gaps": {"type": "integer"},
+        "stale_facts": {"type": "integer"}
+      }
+    }},
+    "total": {"type": "integer"},
+    "gaps": {"type": "integer"}
+  }
+}

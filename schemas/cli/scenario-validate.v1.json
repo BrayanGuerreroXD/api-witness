@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["valid"],
+  "additionalProperties": false,
+  "properties": {
+    "valid": {"type": "boolean"},
+    "issues": {"type": "array", "items": {
+      "type": "object",
+      "required": ["severity", "code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "severity": {"enum": ["error", "warning"]}, "code": {"type": "string"}, "step_id": {"type": "string"},
+        "path": {"type": "string"}, "line": {"type": "integer"}, "message": {"type": "string"},
+        "suggestion": {"type": "string"}
+      }
+    }},
+    "labels": {"type": "array", "items": {
+      "type": "object",
+      "required": ["step_id", "index", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "step_id": {"type": "string"}, "index": {"type": "integer"}, "label": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    }},
+    "comments_lost": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,63 @@
+package core
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+
+	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/project"
+	"github.com/brayanguerrero/apiwitness/internal/scenario"
+	"github.com/brayanguerrero/apiwitness/internal/store"
+)
+
+func failure(code, message, hint string) error {
+	return app.Error{Code: code, Message: message, Hint: hint}
+}
+
+func invalid(message, hint string) error { return failure(app.CodeInvalidInput, message, hint) }
+
+func notFound(message, hint string) error { return failure(app.CodeNotFound, message, hint) }
+
+// wrap maps an error of a lower layer to an app.Error with a next step. An
+// app.Error passes through.
+func wrap(err error) error {
+	if err == nil {
+		return nil
+	}
+	var known app.Error
+	if errors.As(err, &known) {
+		return known
+	}
+	var conflict *scenario.ConflictError
+	var decode *scenario.DecodeError
+	code, hint := app.CodeInternal, "run apiwitness doctor, and report the message if it persists"
+	switch {
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		code, hint = app.CodeCancelled, "run the command again"
+	case errors.Is(err, store.ErrNewerSchema):
+		code, hint = app.CodeNewerDatabase, "update ApiWitness"
+	case errors.As(err, &conflict):
+		code, hint = app.CodeConflict, "read the scenario again and apply your change to it"
+	case errors.Is(err, scenario.ErrCommentLoss):
+		code, hint = app.CodeConflict, "edit the file by hand, or allow the comments to be lost"
+	case errors.Is(err, scenario.ErrExists):
+		code, hint = app.CodeAlreadyExists, "choose another id or folder"
+	case errors.Is(err, scenario.ErrChoiceRequired):
+		code, hint = app.CodeInvalidInput, "choose move (--move) or keep (--keep)"
+	case errors.Is(err, scenario.ErrInvalidID):
+		code, hint = app.CodeInvalidInput, "use lower case letters, digits and dashes"
+	case errors.As(err, &decode):
+		code, hint = app.CodeValidationFailed, "correct the file at the lines named"
+	case errors.Is(err, scenario.ErrNotFound):
+		code, hint = app.CodeNotFound, "list the scenarios to see the ids"
+	case errors.Is(err, store.ErrNotFound):
+		code, hint = app.CodeNotFound, "analyse the project again and use a current id"
+	case errors.Is(err, project.ErrInvalidPath), errors.Is(err, project.ErrOutsideRoot):
+		code, hint = app.CodeOutsideProject, "give a path relative to the project root that stays inside it"
+	case errors.Is(err, fs.ErrNotExist):
+		code, hint = app.CodeNotFound, "check that the path exists"
+	}
+	return app.Error{Code: code, Message: fmt.Sprint(err), Hint: hint}
+}
