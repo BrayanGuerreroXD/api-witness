@@ -1,6 +1,6 @@
 // Package core is the real app.Service: projects, knowledge, scenarios and
 // settings, built on the reader, the packs, the stores and the configuration.
-// Use cases of later milestones keep the not_implemented answer.
+// runs and exports. Use cases of later milestones keep the not_implemented answer.
 package core
 
 import (
@@ -14,6 +14,7 @@ import (
 	"github.com/brayanguerrero/apiwitness/internal/config"
 	"github.com/brayanguerrero/apiwitness/internal/packs"
 	"github.com/brayanguerrero/apiwitness/internal/reader"
+	"github.com/brayanguerrero/apiwitness/internal/runner"
 	"github.com/brayanguerrero/apiwitness/internal/store"
 )
 
@@ -28,8 +29,14 @@ type Options struct {
 	Getenv func(string) string
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
-	// Mask hides secrets in source excerpts; nil leaves them unchanged.
+	// Mask hides secrets in source excerpts; nil uses internal/redact.
 	Mask func(string) string
+	// Keyring holds secrets; nil means the keyring of the system.
+	Keyring config.Keyring
+	// Lookup and Dial replace how runs resolve names and connect; nil means
+	// the network of the system.
+	Lookup runner.HostLookup
+	Dial   runner.DialFunc
 }
 
 // Service implements app.Service. It is safe for concurrent use. Call Close
@@ -46,6 +53,9 @@ type Service struct {
 	// used by one goroutine at a time.
 	indexMu sync.Mutex
 	caches  map[string]*reader.MemoryCache
+
+	runsMu sync.Mutex // guards active
+	active map[string]*activeRun
 }
 
 var _ app.Service = (*Service)(nil)
@@ -69,9 +79,15 @@ func New(opts Options) (*Service, error) {
 		opts.Now = time.Now
 	}
 	if opts.Mask == nil {
-		opts.Mask = func(text string) string { return text }
+		opts.Mask = maskSource
 	}
-	return &Service{opts: opts, dbs: map[string]*store.DB{}, caches: map[string]*reader.MemoryCache{}}, nil
+	if opts.Keyring == nil {
+		opts.Keyring = config.SystemKeyring{}
+	}
+	return &Service{
+		opts: opts, dbs: map[string]*store.DB{}, caches: map[string]*reader.MemoryCache{},
+		active: map[string]*activeRun{},
+	}, nil
 }
 
 // Close closes every database the service opened.
