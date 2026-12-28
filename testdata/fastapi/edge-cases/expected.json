@@ -1,0 +1,54 @@
+{
+  "operations": [
+    "GET /api/catalog/items",
+    "PUT /api/catalog/items/{sku}",
+    "POST /api/quotes",
+    "GET /api/invoices/{number}"
+  ],
+  "facts": [
+    {"id":"operation:GET /api/catalog/items","kind":"operation","origin":"declared","path":"app/routers/catalog.py","line":19,"anchor":"add_api_route"},
+    {"id":"operation:PUT /api/catalog/items/{sku}","kind":"operation","origin":"declared","path":"app/routers/catalog.py","line":23,"anchor":"@router.put"},
+    {"id":"operation:POST /api/quotes","kind":"operation","origin":"declared","path":"app/routers/quotes.py","line":13,"anchor":"@router.post"},
+    {"id":"operation:GET /api/invoices/{number}","kind":"operation","origin":"declared","path":"app/routers/billing.py","line":10,"anchor":"@router.get"},
+
+    {"id":"parameter:PUT /api/catalog/items/{sku}:path.sku","kind":"parameter","origin":"declared","path":"app/routers/catalog.py","line":25,"anchor":"sku"},
+    {"id":"parameter:PUT /api/catalog/items/{sku}:body","kind":"parameter","origin":"declared","path":"app/routers/catalog.py","line":26,"anchor":"ItemDto"},
+    {"id":"parameter:POST /api/quotes:body","kind":"parameter","origin":"declared","path":"app/routers/quotes.py","line":15,"anchor":"QuoteRequest"},
+    {"id":"parameter:GET /api/invoices/{number}:path.number","kind":"parameter","origin":"declared","path":"app/routers/billing.py","line":12,"anchor":"number"},
+
+    {"id":"outcome:GET /api/catalog/items:success:200","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":19,"anchor":"add_api_route"},
+    {"id":"outcome:PUT /api/catalog/items/{sku}:success:200","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":23,"anchor":"@router.put"},
+    {"id":"outcome:PUT /api/catalog/items/{sku}:invalid_input:422","kind":"outcome","origin":"hypothesis","path":"app/routers/catalog.py","line":26,"anchor":"ItemDto"},
+    {"id":"outcome:POST /api/quotes:invalid_input:422","kind":"outcome","origin":"hypothesis","path":"app/routers/quotes.py","line":15,"anchor":"QuoteRequest"},
+    {"id":"outcome:GET /api/invoices/{number}:success:200","kind":"outcome","origin":"hypothesis","path":"app/routers/billing.py","line":10,"anchor":"@router.get"},
+    {"id":"outcome:GET /api/invoices/{number}:invalid_input:422","kind":"outcome","origin":"hypothesis","path":"app/routers/billing.py","line":12,"anchor":"number"},
+
+    {"id":"response_schema:GET /api/catalog/items:success","kind":"response_schema","origin":"declared","path":"app/routers/catalog.py","line":11,"anchor":"list[ItemDto]"},
+    {"id":"response_schema:PUT /api/catalog/items/{sku}:success","kind":"response_schema","origin":"declared","path":"app/routers/catalog.py","line":27,"anchor":"ItemDto"},
+    {"id":"response_schema:POST /api/quotes:success","kind":"response_schema","origin":"declared","path":"app/routers/quotes.py","line":13,"anchor":"response_model=QuoteDto"},
+    {"id":"response_schema:GET /api/invoices/{number}:success","kind":"response_schema","origin":"declared","path":"app/routers/billing.py","line":10,"anchor":"response_model=Invoice"},
+
+    {"id":"schema_field:ItemDto.sku","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":7,"anchor":"sku"},
+    {"id":"schema_field:ItemDto.name","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":8,"anchor":"name"},
+    {"id":"schema_field:ItemDto.price","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":9,"anchor":"price"},
+    {"id":"schema_field:QuoteRequest.sku","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":20,"anchor":"sku"},
+    {"id":"schema_field:QuoteRequest.priority","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":21,"anchor":"priority"},
+    {"id":"schema_field:QuoteDto.sku","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":25,"anchor":"sku"},
+
+    {"id":"constraint:ItemDto.sku:check_sku_format","kind":"constraint","origin":"declared","path":"app/schemas.py","line":11,"anchor":"@field_validator"},
+    {"id":"constraint:ItemDto.name:min_length","kind":"constraint","origin":"declared","path":"app/schemas.py","line":8,"anchor":"min_length=1"},
+    {"id":"constraint:ItemDto.price:positive","kind":"constraint","origin":"declared","path":"app/schemas.py","line":9,"anchor":"gt=0"},
+
+    {"id":"call:create_quote:pick_status","kind":"call","origin":"derived","path":"app/routers/quotes.py","line":17,"anchor":"pick_status"}
+  ],
+  "gaps": [
+    {"reason":"dynamic_route","symbol":"include_router","path":"app/main.py"},
+    {"reason":"dynamic_route","symbol":"settings.admin_prefix","path":"app/main.py"},
+    {"reason":"dynamic_route","symbol":"settings.report_path","path":"app/routers/catalog.py"},
+    {"reason":"unsupported_syntax","symbol":"ItemDto.check_sku_format","path":"app/schemas.py"},
+    {"reason":"unsupported_syntax","symbol":"create_quote","path":"app/routers/quotes.py"},
+    {"reason":"external_type","symbol":"current_tenant","path":"app/routers/billing.py"},
+    {"reason":"external_type","symbol":"Invoice","path":"app/routers/billing.py"},
+    {"reason":"parse_error","symbol":"","path":"app/support/legacy.py"}
+  ]
+}

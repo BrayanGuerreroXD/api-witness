@@ -1,0 +1,76 @@
+{
+  "operations": [
+    "GET /api/orders",
+    "GET /api/orders/{order_id}",
+    "POST /api/orders",
+    "DELETE /api/orders/{order_id}",
+    "GET /api/status",
+    "GET /api/health"
+  ],
+  "facts": [
+    {"id":"operation:GET /api/orders","kind":"operation","origin":"declared","path":"app/routers/orders.py","line":12,"anchor":"@router.get"},
+    {"id":"operation:GET /api/orders/{order_id}","kind":"operation","origin":"declared","path":"app/routers/orders.py","line":20,"anchor":"@router.get"},
+    {"id":"operation:POST /api/orders","kind":"operation","origin":"declared","path":"app/routers/orders.py","line":27,"anchor":"@router.post"},
+    {"id":"operation:DELETE /api/orders/{order_id}","kind":"operation","origin":"declared","path":"app/routers/orders.py","line":34,"anchor":"@router.delete"},
+    {"id":"operation:GET /api/status","kind":"operation","origin":"declared","path":"app/routers/status.py","line":8,"anchor":"/status"},
+    {"id":"operation:GET /api/health","kind":"operation","origin":"declared","path":"app/routers/status.py","line":9,"anchor":"/health"},
+
+    {"id":"parameter:GET /api/orders:query.limit","kind":"parameter","origin":"declared","path":"app/routers/orders.py","line":14,"anchor":"limit"},
+    {"id":"parameter:GET /api/orders:header.x-request-id","kind":"parameter","origin":"declared","path":"app/routers/orders.py","line":15,"anchor":"x_request_id"},
+    {"id":"parameter:GET /api/orders/{order_id}:path.order_id","kind":"parameter","origin":"declared","path":"app/routers/orders.py","line":22,"anchor":"order_id"},
+    {"id":"parameter:POST /api/orders:body","kind":"parameter","origin":"declared","path":"app/routers/orders.py","line":29,"anchor":"NewOrder"},
+    {"id":"parameter:DELETE /api/orders/{order_id}:path.order_id","kind":"parameter","origin":"declared","path":"app/routers/orders.py","line":36,"anchor":"order_id"},
+
+    {"id":"auth:GET /api/orders:bearer","kind":"auth","origin":"derived","path":"app/routers/orders.py","line":9,"anchor":"require_user"},
+    {"id":"auth:GET /api/orders/{order_id}:bearer","kind":"auth","origin":"derived","path":"app/routers/orders.py","line":9,"anchor":"require_user"},
+    {"id":"auth:POST /api/orders:bearer","kind":"auth","origin":"derived","path":"app/routers/orders.py","line":9,"anchor":"require_user"},
+    {"id":"auth:DELETE /api/orders/{order_id}:bearer","kind":"auth","origin":"derived","path":"app/routers/orders.py","line":9,"anchor":"require_user"},
+
+    {"id":"outcome:GET /api/orders:success:200","kind":"outcome","origin":"framework_rule","path":"app/routers/orders.py","line":12,"anchor":"@router.get"},
+    {"id":"outcome:GET /api/orders:invalid_input:422","kind":"outcome","origin":"framework_rule","path":"app/routers/orders.py","line":14,"anchor":"limit"},
+    {"id":"outcome:GET /api/orders:unauthenticated:401","kind":"outcome","origin":"derived","path":"app/security.py","line":11,"anchor":"HTTP_401_UNAUTHORIZED"},
+    {"id":"outcome:GET /api/orders/{order_id}:success:200","kind":"outcome","origin":"framework_rule","path":"app/routers/orders.py","line":20,"anchor":"@router.get"},
+    {"id":"outcome:GET /api/orders/{order_id}:invalid_input:422","kind":"outcome","origin":"framework_rule","path":"app/routers/orders.py","line":22,"anchor":"order_id"},
+    {"id":"outcome:GET /api/orders/{order_id}:unauthenticated:401","kind":"outcome","origin":"derived","path":"app/security.py","line":11,"anchor":"HTTP_401_UNAUTHORIZED"},
+    {"id":"outcome:GET /api/orders/{order_id}:not_found:404","kind":"outcome","origin":"derived","path":"app/service.py","line":15,"anchor":"HTTP_404_NOT_FOUND"},
+    {"id":"outcome:POST /api/orders:success:201","kind":"outcome","origin":"declared","path":"app/routers/orders.py","line":27,"anchor":"HTTP_201_CREATED"},
+    {"id":"outcome:POST /api/orders:invalid_input:422","kind":"outcome","origin":"framework_rule","path":"app/routers/orders.py","line":29,"anchor":"NewOrder"},
+    {"id":"outcome:POST /api/orders:unauthenticated:401","kind":"outcome","origin":"derived","path":"app/security.py","line":11,"anchor":"HTTP_401_UNAUTHORIZED"},
+    {"id":"outcome:DELETE /api/orders/{order_id}:success:204","kind":"outcome","origin":"declared","path":"app/routers/orders.py","line":34,"anchor":"HTTP_204_NO_CONTENT"},
+    {"id":"outcome:DELETE /api/orders/{order_id}:invalid_input:422","kind":"outcome","origin":"framework_rule","path":"app/routers/orders.py","line":36,"anchor":"order_id"},
+    {"id":"outcome:DELETE /api/orders/{order_id}:unauthenticated:401","kind":"outcome","origin":"derived","path":"app/security.py","line":11,"anchor":"HTTP_401_UNAUTHORIZED"},
+    {"id":"outcome:DELETE /api/orders/{order_id}:not_found:404","kind":"outcome","origin":"derived","path":"app/service.py","line":15,"anchor":"HTTP_404_NOT_FOUND"},
+    {"id":"outcome:DELETE /api/orders/{order_id}:conflict:409","kind":"outcome","origin":"derived","path":"app/service.py","line":28,"anchor":"HTTP_409_CONFLICT"},
+    {"id":"outcome:GET /api/status:success:200","kind":"outcome","origin":"framework_rule","path":"app/routers/status.py","line":8,"anchor":"@router.get"},
+    {"id":"outcome:GET /api/health:success:200","kind":"outcome","origin":"framework_rule","path":"app/routers/status.py","line":9,"anchor":"@router.get"},
+
+    {"id":"response_schema:GET /api/orders:success","kind":"response_schema","origin":"declared","path":"app/routers/orders.py","line":12,"anchor":"response_model=list[OrderView]"},
+    {"id":"response_schema:GET /api/orders/{order_id}:success","kind":"response_schema","origin":"declared","path":"app/routers/orders.py","line":20,"anchor":"response_model=OrderView"},
+    {"id":"response_schema:POST /api/orders:success","kind":"response_schema","origin":"declared","path":"app/routers/orders.py","line":27,"anchor":"response_model=OrderView"},
+    {"id":"response_schema:GET /api/status:success","kind":"response_schema","origin":"declared","path":"app/routers/status.py","line":10,"anchor":"ServiceStatus"},
+    {"id":"response_schema:GET /api/health:success","kind":"response_schema","origin":"declared","path":"app/routers/status.py","line":10,"anchor":"ServiceStatus"},
+
+    {"id":"schema_field:NewOrder.sku","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":7,"anchor":"sku"},
+    {"id":"schema_field:NewOrder.quantity","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":8,"anchor":"quantity"},
+    {"id":"schema_field:NewOrder.note","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":9,"anchor":"note"},
+    {"id":"schema_field:OrderView.id","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":13,"anchor":"id"},
+    {"id":"schema_field:OrderView.sku","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":14,"anchor":"sku"},
+    {"id":"schema_field:OrderView.quantity","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":15,"anchor":"quantity"},
+    {"id":"schema_field:OrderView.shipped","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":16,"anchor":"shipped"},
+    {"id":"schema_field:ServiceStatus.state","kind":"schema_field","origin":"declared","path":"app/schemas.py","line":20,"anchor":"state"},
+
+    {"id":"constraint:NewOrder.sku:min_length","kind":"constraint","origin":"declared","path":"app/schemas.py","line":7,"anchor":"min_length=1"},
+    {"id":"constraint:NewOrder.sku:pattern","kind":"constraint","origin":"declared","path":"app/schemas.py","line":7,"anchor":"pattern="},
+    {"id":"constraint:NewOrder.quantity:min","kind":"constraint","origin":"declared","path":"app/schemas.py","line":8,"anchor":"ge=1"},
+    {"id":"constraint:NewOrder.quantity:max","kind":"constraint","origin":"declared","path":"app/schemas.py","line":8,"anchor":"le=99"},
+    {"id":"constraint:GET /api/orders:query.limit:min","kind":"constraint","origin":"declared","path":"app/routers/orders.py","line":14,"anchor":"ge=1"},
+    {"id":"constraint:GET /api/orders:query.limit:max","kind":"constraint","origin":"declared","path":"app/routers/orders.py","line":14,"anchor":"le=100"},
+
+    {"id":"call:list_orders:all_orders","kind":"call","origin":"derived","path":"app/routers/orders.py","line":17,"anchor":"all_orders"},
+    {"id":"call:read_order:find_order","kind":"call","origin":"derived","path":"app/routers/orders.py","line":24,"anchor":"find_order"},
+    {"id":"call:create_order:add_order","kind":"call","origin":"derived","path":"app/routers/orders.py","line":31,"anchor":"add_order"},
+    {"id":"call:delete_order:cancel_order","kind":"call","origin":"derived","path":"app/routers/orders.py","line":38,"anchor":"cancel_order"},
+    {"id":"call:cancel_order:find_order","kind":"call","origin":"derived","path":"app/service.py","line":26,"anchor":"find_order"}
+  ],
+  "gaps": []
+}
