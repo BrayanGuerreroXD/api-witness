@@ -21,7 +21,7 @@ const stages = ["checking", "reading", "analyzing", "saving"];
 /** The overview the core would compute from the fixture. */
 function overview({ project, operations, runs }: Workspace): ProjectView {
   const byReason: Partial<Record<GapReason, number>> = {};
-  for (const gap of operations.flatMap((o) => o.gaps ?? [])) {
+  for (const gap of operations.flatMap((o) => o.gap_details)) {
     byReason[gap.reason] = (byReason[gap.reason] ?? 0) + 1;
   }
   return {
@@ -81,7 +81,7 @@ export function createFakeClient(options: FakeOptions = {}): ApiClient {
           handler: o.handler,
           facts: o.facts,
           stale_facts: o.stale_facts,
-          gaps: o.gaps?.length ?? 0,
+          gaps: o.gaps,
         }),
       ),
     getOperation: async (_project, operation) => find(operation),

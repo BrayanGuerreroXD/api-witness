@@ -110,6 +110,8 @@ function operation(id: string, handlerName: string, view: Partial<OperationView>
     path,
     handler: handlerName,
     facts: facts.length,
+    gaps: view.gap_details?.length ?? 0,
+    gap_details: [],
     stale_facts: facts.filter((f) => f.stale).length,
     ...view,
   };
@@ -156,7 +158,7 @@ export const operations: OperationView[] = [
       call(list, "UserController.list", "UserService.list", 39, 22),
       call(list, "UserService.list", "UserRepository.findAll", 23, 18),
     ],
-    gaps: [orderGap],
+    gap_details: [orderGap],
   }),
   operation(create, "UserController.create", {
     declaration: [declaration(create, 48)],

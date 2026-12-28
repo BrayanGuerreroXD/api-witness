@@ -32,7 +32,7 @@ export const fixtureWorkspace: Workspace = {
     ],
     operations: operations.length,
     facts: sum((o) => o.facts),
-    gaps: sum((o) => o.gaps?.length ?? 0),
+    gaps: sum((o) => o.gaps),
     stale_facts: sum((o) => o.stale_facts),
     analyzed_at: "2026-12-27T13:58:00Z",
   },

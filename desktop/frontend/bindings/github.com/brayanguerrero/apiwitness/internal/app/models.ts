@@ -583,6 +583,7 @@ export class OperationView {
     "path": string;
     "handler"?: string;
     "facts": number;
+    "gaps": number;
     "stale_facts": number;
 
     /**
@@ -596,7 +597,11 @@ export class OperationView {
     "response_schemas"?: FactView[];
     "calls"?: FactView[];
     "auth"?: FactView[];
-    "gaps"?: GapView[];
+
+    /**
+     * always present
+     */
+    "gap_details": GapView[];
 
     /** Creates a new OperationView instance. */
     constructor($$source: Partial<OperationView> = {}) {
@@ -612,8 +617,14 @@ export class OperationView {
         if (!("facts" in $$source)) {
             this["facts"] = 0;
         }
+        if (!("gaps" in $$source)) {
+            this["gaps"] = 0;
+        }
         if (!("stale_facts" in $$source)) {
             this["stale_facts"] = 0;
+        }
+        if (!("gap_details" in $$source)) {
+            this["gap_details"] = [];
         }
 
         Object.assign(this, $$source);
@@ -623,7 +634,6 @@ export class OperationView {
      * Creates a new OperationView instance from a string or object.
      */
     static createFrom($$source: any = {}): OperationView {
-        const $$createField6_0 = $$createType18;
         const $$createField7_0 = $$createType18;
         const $$createField8_0 = $$createType18;
         const $$createField9_0 = $$createType18;
@@ -631,34 +641,35 @@ export class OperationView {
         const $$createField11_0 = $$createType18;
         const $$createField12_0 = $$createType18;
         const $$createField13_0 = $$createType18;
-        const $$createField14_0 = $$createType20;
+        const $$createField14_0 = $$createType18;
+        const $$createField15_0 = $$createType20;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("declaration" in $$parsedSource) {
-            $$parsedSource["declaration"] = $$createField6_0($$parsedSource["declaration"]);
+            $$parsedSource["declaration"] = $$createField7_0($$parsedSource["declaration"]);
         }
         if ("parameters" in $$parsedSource) {
-            $$parsedSource["parameters"] = $$createField7_0($$parsedSource["parameters"]);
+            $$parsedSource["parameters"] = $$createField8_0($$parsedSource["parameters"]);
         }
         if ("schema_fields" in $$parsedSource) {
-            $$parsedSource["schema_fields"] = $$createField8_0($$parsedSource["schema_fields"]);
+            $$parsedSource["schema_fields"] = $$createField9_0($$parsedSource["schema_fields"]);
         }
         if ("constraints" in $$parsedSource) {
-            $$parsedSource["constraints"] = $$createField9_0($$parsedSource["constraints"]);
+            $$parsedSource["constraints"] = $$createField10_0($$parsedSource["constraints"]);
         }
         if ("outcomes" in $$parsedSource) {
-            $$parsedSource["outcomes"] = $$createField10_0($$parsedSource["outcomes"]);
+            $$parsedSource["outcomes"] = $$createField11_0($$parsedSource["outcomes"]);
         }
         if ("response_schemas" in $$parsedSource) {
-            $$parsedSource["response_schemas"] = $$createField11_0($$parsedSource["response_schemas"]);
+            $$parsedSource["response_schemas"] = $$createField12_0($$parsedSource["response_schemas"]);
         }
         if ("calls" in $$parsedSource) {
-            $$parsedSource["calls"] = $$createField12_0($$parsedSource["calls"]);
+            $$parsedSource["calls"] = $$createField13_0($$parsedSource["calls"]);
         }
         if ("auth" in $$parsedSource) {
-            $$parsedSource["auth"] = $$createField13_0($$parsedSource["auth"]);
+            $$parsedSource["auth"] = $$createField14_0($$parsedSource["auth"]);
         }
-        if ("gaps" in $$parsedSource) {
-            $$parsedSource["gaps"] = $$createField14_0($$parsedSource["gaps"]);
+        if ("gap_details" in $$parsedSource) {
+            $$parsedSource["gap_details"] = $$createField15_0($$parsedSource["gap_details"]);
         }
         return new OperationView($$parsedSource as Partial<OperationView>);
     }
