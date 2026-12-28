@@ -1,0 +1,139 @@
+package postman
+
+import (
+	"encoding/json"
+	"fmt"
+	"maps"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/brayanguerrero/apiwitness/internal/scenario"
+)
+
+var reference = regexp.MustCompile(`\{\{[^{}]*\}\}`)
+
+// dynamic maps a scenario generator to a Postman dynamic variable.
+var dynamic = map[string]string{
+	"uuid":        "{{$guid}}",
+	"timestamp":   "{{$timestamp}}",
+	"randomEmail": "{{$randomEmail}}",
+	"randomInt":   "{{$randomInt}}",
+}
+
+// generatorNotes says where a Postman generator differs from ApiWitness.
+var generatorNotes = map[string]string{
+	"randomInt":   "Postman's $randomInt is from 0 to 1000, so unique values can repeat",
+	"randomEmail": "Postman's $randomEmail uses real mail domains, not example.com",
+}
+
+// mapped returns the Postman variable for one reference.
+func (b *builder) mapped(step string, ref scenario.Ref) string {
+	switch ref.Kind {
+	case scenario.RefGenerator:
+		if why, ok := generatorNotes[ref.Name]; ok {
+			b.note(step, "{{$"+ref.Name+"}}", why)
+		}
+		if to, ok := dynamic[ref.Name]; ok {
+			return to
+		}
+		b.note(step, ref.String(), "Postman has no such generator")
+		return ref.String()
+	case scenario.RefEnv:
+		b.env = append(b.env, ref.Name)
+		return "{{env." + ref.Name + "}}"
+	}
+	return "{{" + ref.Name + "}}"
+}
+
+// text rewrites the references in s. escape is applied to the literal parts and
+// inString is true when the result lands inside a JSON string.
+func (b *builder) text(step, s string, escape func(string) string, inString bool) string {
+	var out strings.Builder
+	last := 0
+	for _, m := range reference.FindAllStringIndex(s, -1) {
+		ref := scenario.References(s[m[0]:m[1]])[0]
+		out.WriteString(escape(s[last:m[0]]))
+		if inString && ref.Kind == scenario.RefVariable {
+			out.WriteString("{{aw.esc." + ref.Name + "}}")
+		} else {
+			out.WriteString(b.mapped(step, ref))
+		}
+		last = m[1]
+	}
+	out.WriteString(escape(s[last:]))
+	return out.String()
+}
+
+func keep(s string) string { return s }
+
+// jsonBody writes a request body. A string that is exactly one reference keeps
+// the type of its value, so a number stays a number.
+func (b *builder) jsonBody(step string, value any, indent string) (string, error) {
+	inner := indent + "  "
+	var parts []string
+	switch v := value.(type) {
+	case map[string]any:
+		for _, key := range slices.Sorted(maps.Keys(v)) {
+			name, err := jsonText(key)
+			if err != nil {
+				return "", err
+			}
+			item, err := b.jsonBody(step, v[key], inner)
+			if err != nil {
+				return "", err
+			}
+			parts = append(parts, inner+name+": "+item)
+		}
+		return block("{", parts, indent+"}"), nil
+	case []any:
+		for _, entry := range v {
+			item, err := b.jsonBody(step, entry, inner)
+			if err != nil {
+				return "", err
+			}
+			parts = append(parts, inner+item)
+		}
+		return block("[", parts, indent+"]"), nil
+	case string:
+		return b.jsonString(step, v)
+	default:
+		return jsonText(v)
+	}
+}
+
+func block(open string, parts []string, end string) string {
+	if len(parts) == 0 {
+		return open + strings.TrimSpace(end)
+	}
+	return open + "\n" + strings.Join(parts, ",\n") + "\n" + end
+}
+
+func (b *builder) jsonString(step, s string) (string, error) {
+	if m := reference.FindStringIndex(s); m != nil && m[0] == 0 && m[1] == len(s) {
+		ref := scenario.References(s)[0]
+		switch {
+		case ref.Kind == scenario.RefVariable:
+			return "{{aw.json." + ref.Name + "}}", nil
+		case ref.Kind == scenario.RefGenerator && (ref.Name == "timestamp" || ref.Name == "randomInt"):
+			return b.mapped(step, ref), nil
+		}
+	}
+	// JSON encoding leaves braces alone, so references survive it.
+	quoted, err := jsonText(s)
+	if err != nil {
+		return "", err
+	}
+	return b.text(step, quoted, keep, true), nil
+}
+
+// jsonText encodes one value without HTML escaping.
+func jsonText(value any) (string, error) {
+	var out strings.Builder
+	enc := json.NewEncoder(&out)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(value); err != nil {
+		return "", fmt.Errorf("encode value: %w", err)
+	}
+	return strings.TrimSuffix(out.String(), "\n"), nil
+}
