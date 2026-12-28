@@ -2,12 +2,18 @@ package services
 
 import (
 	"context"
+	"sync"
+	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 )
 
 // AnalyzeProgressEvent is the event that carries the progress of Analyze.
 const AnalyzeProgressEvent = "analyze:progress"
+
+// progressInterval is the least time between two events of one stage, so that
+// a large analysis does not flood the window.
+const progressInterval = 100 * time.Millisecond
 
 // AnalyzeProgress is one progress event of one analysis.
 type AnalyzeProgress struct {
@@ -38,9 +44,28 @@ func NewProjects(service app.Projects, emit Emitter, pick FolderPicker) *Project
 // Analyze analyses a folder, emitting progress under operationID. Cancelling
 // the call in the interface cancels ctx.
 func (p *Projects) Analyze(ctx context.Context, operationID string, req app.AnalyzeRequest) (app.ProjectView, error) {
-	return p.service.Analyze(ctx, req, func(progress app.Progress) {
+	return p.service.Analyze(ctx, req, throttle(func(progress app.Progress) {
 		p.emit(AnalyzeProgressEvent, AnalyzeProgress{OperationID: operationID, Progress: progress})
-	})
+	}, time.Now))
+}
+
+// throttle passes on the first event of every stage, the last of a count and
+// otherwise one event per progressInterval.
+func throttle(send app.ProgressFunc, now func() time.Time) app.ProgressFunc {
+	var mu sync.Mutex
+	var stage string
+	var sent time.Time
+	return func(progress app.Progress) {
+		mu.Lock()
+		defer mu.Unlock()
+		last := progress.Total > 0 && progress.Done == progress.Total
+		at := now()
+		if progress.Stage == stage && !last && at.Sub(sent) < progressInterval {
+			return
+		}
+		stage, sent = progress.Stage, at
+		send(progress)
+	}
 }
 
 // ChooseFolder opens the native folder picker.

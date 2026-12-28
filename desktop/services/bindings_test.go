@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
 )
@@ -44,6 +45,24 @@ func TestAnalyzeEmitsProgressUnderTheOperationID(t *testing.T) {
 	}
 	if folder, err := projects.ChooseFolder(); err != nil || folder != `C:\code` {
 		t.Errorf("folder %q, %v", folder, err)
+	}
+}
+
+func TestProgressDoesNotFloodTheWindow(t *testing.T) {
+	clock := time.Unix(0, 0)
+	var sent []app.Progress
+	report := throttle(func(p app.Progress) { sent = append(sent, p) }, func() time.Time { return clock })
+
+	report(app.Progress{Stage: "checking"})
+	for done := 1; done <= 1000; done++ {
+		clock = clock.Add(time.Millisecond)
+		report(app.Progress{Stage: "reading", Done: done, Total: 1000})
+	}
+	report(app.Progress{Stage: "saving"})
+
+	// Two stage changes, the last file, and about ten per second.
+	if len(sent) > 14 || sent[len(sent)-2].Done != 1000 || sent[len(sent)-1].Stage != "saving" {
+		t.Errorf("sent %d events: %+v", len(sent), sent)
 	}
 }
 
