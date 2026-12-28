@@ -3,8 +3,8 @@ package contract
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
-	"net/url"
 	"os"
 	"path"
 	"strconv"
@@ -75,7 +75,8 @@ func (s *sources) node(l loc) any {
 }
 
 // target follows the references written at a node, to the node that holds the
-// content.
+// content. A reference that is not followed, or goes round, is left where it
+// is; one that leads nowhere makes the contract invalid.
 func (s *sources) target(l loc) loc {
 	for range maxRefChain {
 		m, ok := s.node(l).(map[string]any)
@@ -86,15 +87,16 @@ func (s *sources) target(l loc) loc {
 		if !ok {
 			break
 		}
-		u, err := url.Parse(ref)
-		if err != nil || u.Scheme != "" || u.Host != "" {
+		next, why := s.destination(l.file, ref)
+		if why != "" {
 			break
 		}
-		next := loc{file: l.file, pointer: u.Fragment}
-		if u.Path != "" {
-			next.file = path.Join(path.Dir(l.file), u.Path)
+		if err := s.read(next.file); err != nil {
+			s.fail(err)
+			break
 		}
-		if _, ok := s.docs[next.file]; !ok {
+		if s.node(next) == nil {
+			s.fail(fmt.Errorf("%s: the reference %q leads nowhere: %w", l.file, ref, ErrInvalid))
 			break
 		}
 		l = next
@@ -115,4 +117,22 @@ func (s *sources) evidence(l loc) []knowledge.Evidence {
 	return []knowledge.Evidence{{Type: knowledge.EvidenceContract, Contract: &knowledge.ContractRef{
 		Path: l.file, Pointer: pointer, Hash: knowledge.HashSnippet(string(data)),
 	}}}
+}
+
+// object returns the mapping at a place, following references. It returns nil
+// when nothing is there or the reference is not followed. A value of another
+// shape makes the contract invalid.
+func (b *builder) object(l loc) (map[string]any, loc) {
+	l = b.src.target(l)
+	switch node := b.src.node(l).(type) {
+	case nil:
+		return nil, l
+	case map[string]any:
+		if _, unfollowed := node["$ref"]; unfollowed {
+			return nil, l
+		}
+		return node, l
+	}
+	b.src.fail(fmt.Errorf("%s %s: not an object: %w", l.file, l.pointer, ErrInvalid))
+	return nil, l
 }

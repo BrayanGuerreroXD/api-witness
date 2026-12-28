@@ -1,14 +1,12 @@
 package contract
 
 import (
-	"maps"
 	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/getkin/kin-openapi/openapi3"
 )
 
 // idSuffix keeps the id of a contract fact apart from that of the code fact
@@ -19,7 +17,7 @@ const idSuffix = "@contract"
 type builder struct {
 	file  string
 	src   *sources
-	doc   *openapi3.T
+	root  map[string]any
 	facts []knowledge.Fact
 	notes []Note
 	seen  map[string]bool // fact ids
@@ -47,46 +45,45 @@ func (b *builder) note(at loc, message string) {
 	b.notes = append(b.notes, Note{File: at.file, Pointer: at.pointer, Message: message})
 }
 
-func (b *builder) document(doc *openapi3.T) {
-	b.doc = doc
-	if doc.Paths == nil {
-		return
-	}
+func (b *builder) document() {
 	root := loc{file: b.file}
-	base := b.basePath(doc.Servers, root.child("servers"), "")
-	items := doc.Paths.Map()
-	for _, route := range slices.Sorted(maps.Keys(items)) {
-		item := items[route]
-		if item == nil {
+	b.root, _ = b.object(root)
+	base := b.basePath(list(b.root, "servers"), root.child("servers"), "")
+	items, _ := b.object(root.child("paths"))
+	for _, route := range keys(items) {
+		if !strings.HasPrefix(route, "/") {
 			continue
 		}
-		at := b.src.target(root.child("paths", route))
-		prefix := b.basePath(item.Servers, at.child("servers"), base)
-		operations := item.Operations()
-		for _, method := range slices.Sorted(maps.Keys(operations)) {
-			op := operations[method]
-			opAt := at.child(strings.ToLower(method))
-			full := prefix
-			if op.Servers != nil {
-				full = b.basePath(*op.Servers, opAt.child("servers"), prefix)
+		item, at := b.object(root.child("paths", route))
+		prefix := b.basePath(list(item, "servers"), at.child("servers"), base)
+		for _, method := range methods {
+			op, opAt := b.object(at.child(method))
+			if op == nil {
+				continue
 			}
-			b.operation(method, joinPath(full, route), item, op, at, opAt)
+			full := b.basePath(list(op, "servers"), opAt.child("servers"), prefix)
+			b.operation(strings.ToUpper(method), joinPath(full, route), item, op, at, opAt)
 		}
 	}
 }
 
+// methods are the keys of a path item that are operations.
+var methods = []string{"delete", "get", "head", "options", "patch", "post", "put", "trace"}
+
 // basePath is the path the servers add to every route. It is fallback when
 // none are listed, and "" when they do not state one plain path.
-func (b *builder) basePath(servers openapi3.Servers, at loc, fallback string) string {
+func (b *builder) basePath(servers []any, at loc, fallback string) string {
 	if len(servers) == 0 {
 		return fallback
 	}
 	var found []string
-	for i, server := range servers {
-		if server == nil {
+	for i, entry := range servers {
+		server, ok := entry.(map[string]any)
+		if !ok {
 			continue
 		}
-		raw := server.URL
+		address := text(server, "url")
+		raw := address
 		if _, after, ok := strings.Cut(raw, "://"); ok {
 			_, rest, _ := strings.Cut(after, "/")
 			raw = "/" + rest
@@ -97,7 +94,7 @@ func (b *builder) basePath(servers openapi3.Servers, at loc, fallback string) st
 		}
 		u, err := url.Parse(raw)
 		if err != nil || strings.ContainsAny(raw, "{}") {
-			b.note(at.child(strconv.Itoa(i)), "The server URL "+strconv.Quote(server.URL)+
+			b.note(at.child(strconv.Itoa(i)), "The server URL "+strconv.Quote(address)+
 				" has no plain path; no base path is added.")
 			return ""
 		}
@@ -120,41 +117,42 @@ func joinPath(base, route string) string {
 	return base + "/" + strings.TrimPrefix(route, "/")
 }
 
-func (b *builder) operation(method, path string, item *openapi3.PathItem, op *openapi3.Operation, itemAt, at loc) {
+func (b *builder) operation(method, path string, item, op map[string]any, itemAt, at loc) {
 	id := knowledge.OperationID(method, path)
 	b.fact(knowledge.KindOperation, id, "", knowledge.Value{Method: method, Path: path}, at)
 
 	// Parameters of the operation replace those of the path with one name.
 	seen := map[string]bool{}
-	for _, list := range []struct {
-		params openapi3.Parameters
+	for _, group := range []struct {
+		params []any
 		at     loc
-	}{{op.Parameters, at.child("parameters")}, {item.Parameters, itemAt.child("parameters")}} {
-		for i, ref := range list.params {
-			if ref == nil || ref.Value == nil || ref.Value.Name == "" {
+	}{{list(op, "parameters"), at.child("parameters")}, {list(item, "parameters"), itemAt.child("parameters")}} {
+		for i := range group.params {
+			p, pAt := b.object(group.at.child(strconv.Itoa(i)))
+			if text(p, "name") == "" {
 				continue
 			}
-			p := ref.Value
-			subject := p.In + "." + p.Name
+			subject := text(p, "in") + "." + text(p, "name")
 			if !seen[subject] {
 				seen[subject] = true
-				b.parameter(id, subject, p, b.src.target(list.at.child(strconv.Itoa(i))))
+				b.parameter(id, subject, p, pAt)
 			}
 		}
 	}
-	if op.RequestBody != nil && op.RequestBody.Value != nil {
-		b.requestBody(id, op.RequestBody.Value, b.src.target(at.child("requestBody")))
+	if body, bodyAt := b.object(at.child("requestBody")); body != nil {
+		b.requestBody(id, body, bodyAt)
 	}
-	b.responses(id, op, at.child("responses"))
+	b.responses(id, at.child("responses"))
 	b.auth(id, op, at)
 }
 
-func (b *builder) parameter(id, subject string, p *openapi3.Parameter, at loc) {
-	required := p.Required || p.In == openapi3.ParameterInPath
-	value := knowledge.Value{Location: p.In, Name: p.Name, Required: &required, Type: "unknown"}
+func (b *builder) parameter(id, subject string, p map[string]any, at loc) {
+	in := text(p, "in")
+	required := flag(p, "required") || in == "path"
+	value := knowledge.Value{Location: in, Name: text(p, "name"), Required: &required, Type: "unknown"}
 	var t typed
-	if p.Schema != nil {
-		t = b.typeOf(p.Schema, at.child("schema"), inlineName(id, subject), 0)
+	if p["schema"] != nil {
+		t = b.typeOf(at.child("schema"), inlineName(id, subject), 0)
 		value.Type, value.Schema, value.Enum = t.name, t.ref, t.enum
 	}
 	b.fact(knowledge.KindParameter, id, subject, value, at)
@@ -163,29 +161,31 @@ func (b *builder) parameter(id, subject string, p *openapi3.Parameter, at loc) {
 	}
 }
 
-func (b *builder) requestBody(id string, body *openapi3.RequestBody, at loc) {
-	mediaType, media := jsonMedia(body.Content)
-	if media == nil || media.Schema == nil {
+func (b *builder) requestBody(id string, body map[string]any, at loc) {
+	_, schemaAt, ok := b.jsonMedia(at.child("content"))
+	if !ok {
 		return
 	}
-	t := b.typeOf(media.Schema, at.child("content", mediaType, "schema"), inlineName(id, "request"), 0)
-	required := body.Required
+	t := b.typeOf(schemaAt, inlineName(id, "request"), 0)
+	required := flag(body, "required")
 	b.fact(knowledge.KindParameter, id, "body", knowledge.Value{Location: "body", Name: "body",
 		Type: t.name, Schema: t.ref, Required: &required}, at)
 }
 
-// jsonMedia picks the JSON content, or else the first by name.
-func jsonMedia(content openapi3.Content) (string, *openapi3.MediaType) {
-	keys := slices.Sorted(maps.Keys(content))
-	for _, k := range keys {
-		if strings.Contains(k, "json") {
-			return k, content[k]
-		}
+// jsonMedia picks the JSON content, or else the first by name, and returns the
+// place of its schema, false when it has none.
+func (b *builder) jsonMedia(at loc) (string, loc, bool) {
+	content, at := b.object(at)
+	names := keys(content)
+	if len(names) == 0 {
+		return "", at, false
 	}
-	if len(keys) == 0 {
-		return "", nil
+	chosen := names[0]
+	if i := slices.IndexFunc(names, func(k string) bool { return strings.Contains(k, "json") }); i >= 0 {
+		chosen = names[i]
 	}
-	return keys[0], content[keys[0]]
+	media, mediaAt := b.object(at.child(chosen))
+	return chosen, mediaAt.child("schema"), media["schema"] != nil
 }
 
 // condition names the situation of a status, false for those without one.
@@ -207,13 +207,10 @@ func condition(status int) (knowledge.Condition, bool) {
 	return "", false
 }
 
-func (b *builder) responses(id string, op *openapi3.Operation, at loc) {
-	if op.Responses == nil {
-		return
-	}
-	responses := op.Responses.Map()
+func (b *builder) responses(id string, at loc) {
+	responses, at := b.object(at)
 	described := false
-	for _, code := range slices.Sorted(maps.Keys(responses)) {
+	for _, code := range keys(responses) {
 		status, err := strconv.Atoi(code)
 		if err != nil {
 			continue // "default" and ranges name no status
@@ -222,19 +219,17 @@ func (b *builder) responses(id string, op *openapi3.Operation, at loc) {
 		if !ok {
 			continue
 		}
-		respAt := b.src.target(at.child(code))
+		response, respAt := b.object(at.child(code))
 		b.fact(knowledge.KindOutcome, id, "", knowledge.Value{Condition: c, Status: status}, respAt)
-		ref := responses[code]
-		if c != knowledge.ConditionSuccess || described || ref == nil || ref.Value == nil {
+		if c != knowledge.ConditionSuccess || described || response == nil {
 			continue
 		}
-		mediaType, media := jsonMedia(ref.Value.Content)
-		if media == nil || media.Schema == nil {
+		_, schemaAt, ok := b.jsonMedia(respAt.child("content"))
+		if !ok {
 			continue
 		}
 		described = true
-		schemaAt := respAt.child("content", mediaType, "schema")
-		t := b.typeOf(media.Schema, schemaAt, inlineName(id, "response"), 0)
+		t := b.typeOf(schemaAt, inlineName(id, "response"), 0)
 		b.fact(knowledge.KindResponseSchema, id, "", knowledge.Value{Condition: c, Type: t.name,
 			Schema: t.ref, Enum: t.enum}, schemaAt)
 	}
@@ -242,22 +237,24 @@ func (b *builder) responses(id string, op *openapi3.Operation, at loc) {
 
 // auth records that an operation requires a scheme. An empty requirement among
 // the alternatives makes it optional.
-func (b *builder) auth(id string, op *openapi3.Operation, at loc) {
-	requirements, from := b.doc.Security, loc{file: b.file}.child("security")
-	if op.Security != nil {
-		requirements, from = *op.Security, at.child("security")
+func (b *builder) auth(id string, op map[string]any, at loc) {
+	requirements, from := list(b.root, "security"), loc{file: b.file}.child("security")
+	if _, own := op["security"]; own {
+		requirements, from = list(op, "security"), at.child("security")
 	}
-	if len(requirements) == 0 || slices.ContainsFunc(requirements, func(r openapi3.SecurityRequirement) bool { return len(r) == 0 }) {
+	optional := slices.ContainsFunc(requirements, func(r any) bool {
+		m, ok := r.(map[string]any)
+		return !ok || len(m) == 0
+	})
+	if len(requirements) == 0 || optional {
 		return
 	}
-	names := slices.Sorted(maps.Keys(requirements[0]))
-	scheme := names[0]
-	if b.doc.Components != nil {
-		if ref := b.doc.Components.SecuritySchemes[scheme]; ref != nil && ref.Value != nil {
-			scheme = ref.Value.Type
-			if ref.Value.Type == "http" && ref.Value.Scheme != "" {
-				scheme = strings.ToLower(ref.Value.Scheme)
-			}
+	scheme := keys(requirements[0].(map[string]any))[0]
+	declared, _ := b.object(loc{file: b.file}.child("components", "securitySchemes", scheme))
+	if kind := text(declared, "type"); kind != "" {
+		scheme = kind
+		if kind == "http" && text(declared, "scheme") != "" {
+			scheme = strings.ToLower(text(declared, "scheme"))
 		}
 	}
 	b.fact(knowledge.KindAuth, id, "", knowledge.Value{Scheme: scheme}, from)

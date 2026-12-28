@@ -6,11 +6,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"maps"
 	"math"
 	"net/url"
 	"path"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -29,38 +27,35 @@ const (
 	maxRefs     = 20_000
 )
 
-// unresolvedKey marks a reference that is not followed.
-const unresolvedKey = "x-apiwitness-unresolved"
-
 // sources reads the files of one contract, confined to one folder.
 type sources struct {
 	ctx         context.Context
 	root        *project.Root
 	docs        map[string]any // parsed files, as written
-	clean       map[string][]byte
+	err         error          // the first failure met while following references
 	notes       []Note
 	nodes, refs int
 }
 
 func newSources(ctx context.Context, root *project.Root) *sources {
-	return &sources{ctx: ctx, root: root, docs: map[string]any{}, clean: map[string][]byte{}}
+	return &sources{ctx: ctx, root: root, docs: map[string]any{}}
 }
 
-// read returns a file as JSON in which the references that may not be followed
-// are replaced by a marker.
-func (s *sources) read(rel string) ([]byte, error) {
+// read parses a file once and notes the references in it that are not
+// followed.
+func (s *sources) read(rel string) error {
 	if err := s.ctx.Err(); err != nil {
-		return nil, err
+		return err
 	}
-	if data, ok := s.clean[rel]; ok {
-		return data, nil
+	if _, ok := s.docs[rel]; ok {
+		return nil
 	}
-	if len(s.clean) >= maxFiles {
-		return nil, fmt.Errorf("more than %d files: %w", maxFiles, ErrTooLarge)
+	if len(s.docs) >= maxFiles {
+		return fmt.Errorf("more than %d files: %w", maxFiles, ErrTooLarge)
 	}
 	raw, err := s.bytes(rel)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	var parsed any
 	if trimmed := bytes.TrimSpace(raw); len(trimmed) > 0 && trimmed[0] == '{' {
@@ -69,19 +64,22 @@ func (s *sources) read(rel string) ([]byte, error) {
 		err = yaml.Unmarshal(raw, &parsed)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("parse %q: %w: %w", rel, ErrInvalid, err)
+		return fmt.Errorf("parse %q: %w: %w", rel, ErrInvalid, err)
 	}
 	doc, err := s.normalise(parsed, 0)
 	if err != nil {
-		return nil, fmt.Errorf("parse %q: %w", rel, err)
+		return fmt.Errorf("parse %q: %w", rel, err)
 	}
 	s.docs[rel] = doc
-	data, err := json.Marshal(s.sanitise(doc, rel, ""))
-	if err != nil {
-		return nil, fmt.Errorf("parse %q: %w: %w", rel, ErrInvalid, err)
+	s.check(doc, rel, "")
+	return nil
+}
+
+// fail keeps the first failure.
+func (s *sources) fail(err error) {
+	if s.err == nil {
+		s.err = err
 	}
-	s.clean[rel] = data
-	return data, nil
 }
 
 func (s *sources) bytes(rel string) ([]byte, error) {
@@ -160,51 +158,46 @@ func (s *sources) normalise(v any, depth int) (any, error) {
 	return v, nil
 }
 
-// sanitise copies a document, replacing the references that are not followed.
-func (s *sources) sanitise(v any, file, pointer string) any {
+// check notes every reference of a document that is not followed.
+func (s *sources) check(v any, file, pointer string) {
 	switch t := v.(type) {
 	case map[string]any:
 		if ref, ok := t["$ref"].(string); ok {
-			if why := s.refused(file, ref); why != "" {
+			if s.refs++; s.refs > maxRefs {
+				s.fail(fmt.Errorf("more than %d references: %w", maxRefs, ErrTooLarge))
+				return
+			}
+			if _, why := s.destination(file, ref); why != "" {
 				s.notes = append(s.notes, Note{File: file, Pointer: pointer,
 					Message: "The reference " + strconv.Quote(ref) + " " + why})
-				return map[string]any{unresolvedKey: ref}
 			}
 		}
-		out := make(map[string]any, len(t))
-		for _, k := range slices.Sorted(maps.Keys(t)) {
-			out[k] = s.sanitise(t[k], file, pointer+"/"+escape(k))
+		for _, k := range keys(t) {
+			s.check(t[k], file, pointer+"/"+escape(k))
 		}
-		return out
 	case []any:
-		out := make([]any, len(t))
 		for i, value := range t {
-			out[i] = s.sanitise(value, file, pointer+"/"+strconv.Itoa(i))
+			s.check(value, file, pointer+"/"+strconv.Itoa(i))
 		}
-		return out
 	}
-	return v
 }
 
-// refused says why a reference is not followed, "" when it is.
-func (s *sources) refused(file, ref string) string {
-	if s.refs++; s.refs > maxRefs {
-		return "is not followed: the contract has too many references."
-	}
+// destination is where a reference points, or why it is not followed.
+func (s *sources) destination(file, ref string) (loc, string) {
 	u, err := url.Parse(ref)
 	switch {
 	case err != nil:
-		return "is not a valid reference."
+		return loc{}, "is not a valid reference."
 	case u.Scheme != "" || u.Host != "":
-		return "is remote and is not fetched."
+		return loc{}, "is remote and is not fetched."
 	case u.Path == "":
-		return ""
+		return loc{file: file, pointer: u.Fragment}, ""
 	case strings.HasPrefix(u.Path, "/") || strings.Contains(u.Path, `\`):
-		return "is not a relative path and is not followed."
+		return loc{}, "is not a relative path and is not followed."
 	}
 	target := path.Join(path.Dir(file), u.Path)
 	if _, err := s.root.Resolve(target); err != nil {
-		return "leaves the allowed folder or cannot be read, and is not followed."
+		return loc{}, "leaves the allowed folder or cannot be read, and is not followed."
 	}
-	return ""
+	return loc{file: target, pointer: u.Fragment}, ""
 }

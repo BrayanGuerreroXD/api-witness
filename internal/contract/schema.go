@@ -3,13 +3,11 @@ package contract
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
-	"github.com/getkin/kin-openapi/openapi3"
 )
 
 // maxSchemaDepth bounds types that contain themselves without a named object.
@@ -21,7 +19,7 @@ type typed struct {
 	ref      string   // schema name of a direct reference
 	enum     []string // values, if it is an enumeration
 	nullable *bool    // nil when the contract does not say
-	schema   *openapi3.Schema
+	schema   *schema
 	at       loc
 }
 
@@ -60,33 +58,37 @@ func (b *builder) schemaName(at loc, wanted string) string {
 
 // typeOf reads a schema written at a place, and emits the fields of the
 // objects it holds. inline names an object that is not referenced.
-func (b *builder) typeOf(ref *openapi3.SchemaRef, at loc, inline string, depth int) typed {
-	if ref == nil || ref.Value == nil || depth > maxSchemaDepth {
+func (b *builder) typeOf(at loc, inline string, depth int) typed {
+	if depth > maxSchemaDepth {
 		return unknownType
 	}
-	s := ref.Value
-	if _, ok := s.Extensions[unresolvedKey]; ok {
+	written := at
+	node, at := b.object(at)
+	if node == nil {
 		return unknownType
 	}
-	if ref.Ref != "" {
-		at = b.src.target(at)
+	if at != written {
 		inline = at.name()
 	}
-	kinds := s.Type.Slice()
+	s := newSchema(node)
+	kinds := s.types
 	var nullable *bool
-	if s.Nullable || slices.Contains(kinds, "null") {
+	if flag(node, "nullable") || slices.Contains(kinds, "null") {
 		nullable = new(true)
 	}
 	kinds = slices.DeleteFunc(slices.Clone(kinds), func(k string) bool { return k == "null" })
+	properties, allOf := s.properties(), list(node, "allOf")
 
 	// "one type or null" is that type, nullable.
-	for key, list := range map[string]openapi3.SchemaRefs{"anyOf": s.AnyOf, "oneOf": s.OneOf} {
-		if len(list) == 0 || len(kinds) > 0 || len(s.Properties) > 0 {
+	for _, key := range []string{"anyOf", "oneOf"} {
+		members := list(node, key)
+		if len(members) == 0 || len(kinds) > 0 || len(properties) > 0 {
 			continue
 		}
 		rest := -1
-		for i, member := range list {
-			if member == nil || member.Value == nil || !member.Value.Type.Is("null") {
+		for i := range members {
+			member, _ := b.object(at.child(key, strconv.Itoa(i)))
+			if member == nil || member["type"] != "null" {
 				if rest >= 0 {
 					b.note(at, "Alternatives ("+key+") are not compared.")
 					return typed{name: "object", nullable: nullable}
@@ -95,40 +97,41 @@ func (b *builder) typeOf(ref *openapi3.SchemaRef, at loc, inline string, depth i
 			}
 		}
 		if rest >= 0 {
-			t := b.typeOf(list[rest], at.child(key, strconv.Itoa(rest)), inline, depth+1)
-			if len(list) > 1 {
+			t := b.typeOf(at.child(key, strconv.Itoa(rest)), inline, depth+1)
+			if len(members) > 1 {
 				t.nullable = new(true)
 			}
 			return t
 		}
 	}
 	// A single member of allOf with nothing of its own is that member.
-	if len(s.AllOf) == 1 && len(s.Properties) == 0 && len(kinds) == 0 {
-		t := b.typeOf(s.AllOf[0], at.child("allOf", "0"), inline, depth+1)
+	if len(allOf) == 1 && len(properties) == 0 && len(kinds) == 0 {
+		t := b.typeOf(at.child("allOf", "0"), inline, depth+1)
 		if nullable != nil {
 			t.nullable = nullable
 		}
 		return t
 	}
-	t := typed{nullable: nullable, schema: s, at: at, name: "unknown"}
+	t := typed{nullable: nullable, schema: &s, at: at, name: "unknown"}
 	kind := ""
 	if len(kinds) == 1 {
 		kind = kinds[0]
 	}
+	_, mapped := node["additionalProperties"].(map[string]any)
 	switch {
-	case kind == "array" || kind == "" && s.Items != nil:
-		elem := b.typeOf(s.Items, at.child("items"), inline+"[]", depth+1)
+	case kind == "array" || kind == "" && node["items"] != nil:
+		elem := b.typeOf(at.child("items"), inline+"[]", depth+1)
 		t.name = knowledge.TypeArray + "<" + elem.name + ">"
 	case kind == "string":
-		t.name = stringType(s.Format)
+		t.name = stringType(s.format)
 	case kind == "integer" || kind == "number" || kind == "boolean":
 		t.name = kind
-	case len(s.Properties) > 0 || len(s.AllOf) > 0:
+	case len(properties) > 0 || len(allOf) > 0:
 		name := b.schemaName(at, inline)
 		t.name, t.ref = knowledge.TypeRef+":"+name, name
-		b.object(name, s, at, map[loc]bool{})
-	case s.AdditionalProperties.Schema != nil:
-		elem := b.typeOf(s.AdditionalProperties.Schema, at.child("additionalProperties"), inline+"{}", depth+1)
+		b.members(name, s, s.required(), at, map[loc]bool{})
+	case mapped:
+		elem := b.typeOf(at.child("additionalProperties"), inline+"{}", depth+1)
 		t.name = knowledge.TypeMap + "<" + elem.name + ">"
 	case kind == "object":
 		t.name = "object"
@@ -136,7 +139,7 @@ func (b *builder) typeOf(ref *openapi3.SchemaRef, at loc, inline string, depth i
 	if !knowledge.ValidType(t.name) {
 		t.name, t.ref = "unknown", ""
 	}
-	for _, v := range s.Enum {
+	for _, v := range list(node, "enum") {
 		if v != nil {
 			t.enum = append(t.enum, fmt.Sprint(v))
 		}
@@ -158,8 +161,8 @@ func stringType(format string) string {
 	return "string"
 }
 
-// object emits the fields of a named object, those of allOf members included.
-func (b *builder) object(name string, s *openapi3.Schema, at loc, visited map[loc]bool) {
+// members emits the fields of a named object, those of allOf members included.
+func (b *builder) members(name string, s schema, required []string, at loc, visited map[loc]bool) {
 	if len(visited) == 0 {
 		if b.done[at] {
 			return
@@ -170,26 +173,22 @@ func (b *builder) object(name string, s *openapi3.Schema, at loc, visited map[lo
 		return
 	}
 	visited[at] = true
-	b.fields(name, s, s.Required, at)
-	for i, member := range s.AllOf {
-		if member == nil || member.Value == nil {
+	b.fields(name, s, required, at)
+	for i := range list(s.node, "allOf") {
+		member, memberAt := b.object(at.child("allOf", strconv.Itoa(i)))
+		if member == nil {
 			continue
 		}
-		memberAt := at.child("allOf", strconv.Itoa(i))
-		if member.Ref != "" {
-			memberAt = b.src.target(memberAt)
-		}
 		// Names required here may be declared by a member, and the reverse.
-		merged := *member.Value
-		merged.Required = append(slices.Clone(merged.Required), s.Required...)
-		b.object(name, &merged, memberAt, visited)
+		part := newSchema(member)
+		b.members(name, part, append(part.required(), required...), memberAt, visited)
 	}
 }
 
-func (b *builder) fields(name string, s *openapi3.Schema, requiredNames []string, at loc) {
-	for _, field := range slices.Sorted(maps.Keys(s.Properties)) {
+func (b *builder) fields(name string, s schema, requiredNames []string, at loc) {
+	for _, field := range keys(s.properties()) {
 		fieldAt := at.child("properties", field)
-		t := b.typeOf(s.Properties[field], fieldAt, name+"."+field, 1)
+		t := b.typeOf(fieldAt, name+"."+field, 1)
 		required := slices.Contains(requiredNames, field)
 		subject := name + "." + field
 		b.fact(knowledge.KindSchemaField, "", subject, knowledge.Value{Name: field, Type: t.name,
@@ -203,29 +202,27 @@ func (b *builder) fields(name string, s *openapi3.Schema, requiredNames []string
 // constraints emits the rules of a value, named as the framework readers name
 // them.
 func (b *builder) constraints(operation, subject string, t typed) {
-	s := t.schema
+	node := t.schema.node
 	add := func(rule string, args map[string]string, enum []string) {
 		b.fact(knowledge.KindConstraint, operation, subject,
 			knowledge.Value{Rule: rule, Args: args, Enum: enum}, t.at)
 	}
 	size := map[string]string{}
-	for _, n := range []uint64{s.MinLength, s.MinItems} {
-		if n > 0 {
-			size["min"] = strconv.FormatUint(n, 10)
-		}
-	}
-	for _, n := range []*uint64{s.MaxLength, s.MaxItems} {
-		if n != nil {
-			size["max"] = strconv.FormatUint(*n, 10)
+	for side, names := range map[string][]string{"min": {"minLength", "minItems"}, "max": {"maxLength", "maxItems"}} {
+		for _, keyword := range names {
+			if n := numberOf(node[keyword]); n != nil && *n >= 0 && (side == "max" || *n > 0) {
+				size[side] = number(*n)
+			}
 		}
 	}
 	if len(size) > 0 {
 		add("size", size, nil)
 	}
-	bound := func(rule string, inclusive *float64, exclusive openapi3.ExclusiveBound) {
-		value, open := inclusive, exclusive.IsTrue()
-		if exclusive.Value != nil {
-			value, open = exclusive.Value, true
+	// 3.0 writes an exclusive bound as a flag, 3.1 as the value.
+	bound := func(rule, inclusive, exclusive string) {
+		value, open := numberOf(node[inclusive]), flag(node, exclusive)
+		if n := numberOf(node[exclusive]); n != nil {
+			value, open = n, true
 		}
 		if value == nil {
 			return
@@ -237,12 +234,12 @@ func (b *builder) constraints(operation, subject string, t typed) {
 		}
 		add(rule, args, nil)
 	}
-	bound("min", s.Min, s.ExclusiveMin)
-	bound("max", s.Max, s.ExclusiveMax)
-	if s.Pattern != "" {
-		add("pattern", map[string]string{"regexp": s.Pattern}, nil)
+	bound("min", "minimum", "exclusiveMinimum")
+	bound("max", "maximum", "exclusiveMaximum")
+	if pattern := text(node, "pattern"); pattern != "" {
+		add("pattern", map[string]string{"regexp": pattern}, nil)
 	}
-	switch s.Format {
+	switch t.schema.format {
 	case "email":
 		add("email", nil, nil)
 	case "uri", "url":
