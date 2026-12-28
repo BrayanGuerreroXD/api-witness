@@ -1,51 +1,47 @@
-import { type ApiClient, sourceContext } from "./client";
-import { ApiError, toApiError } from "./errors";
-import type { OperationSummary, ProjectSummary, Wire } from "./types";
+import { type ApiClient, sourceContext, type WindowClient } from "./client";
+import { ApiError } from "./errors";
+import type { GapView, OperationSummary, ProjectSummary, ProjectView, SourceView } from "./types";
+import { all, call, pageSize, services } from "./wails-call";
+import { createScenarioClient, createSettingsClient } from "./wails-files";
+import { createRunClient } from "./wails-runs";
 
-const pageSize = 500;
-
-/** Reads every page of a list. */
-async function all<T>(
-  read: (cursor: string) => PromiseLike<{ items: T[] | null; next_cursor?: string }>,
-): Promise<T[]> {
-  const items: T[] = [];
-  let cursor = "";
-  do {
-    const page = await read(cursor);
-    items.push(...(page.items ?? []));
-    cursor = page.next_cursor ?? "";
-  } while (cursor);
-  return items;
+function createWindowClient(): WindowClient {
+  return {
+    info: async () => (await services()).System.Info(),
+    setDirty: (dirty) => void services().then(({ Window }) => Window.SetDirty(dirty)),
+    quit: () => void services().then(({ Window }) => Window.Quit()),
+    onCloseRequested: (callback) => {
+      let off: (() => void) | undefined;
+      let done = false;
+      Promise.all([import("../../bindings/events"), import("@wailsio/runtime")]).then(
+        ([{ CloseRequested }, { Events }]) => {
+          if (!done) off = Events.On(CloseRequested, () => callback());
+        },
+      );
+      return () => {
+        done = true;
+        off?.();
+      };
+    },
+  };
 }
-
-async function call<T>(run: () => PromiseLike<T>): Promise<Wire<T>> {
-  try {
-    return (await run()) as Wire<T>;
-  } catch (error) {
-    throw toApiError(error);
-  }
-}
-
-/*
- * The bindings are loaded on demand, so that the Wails runtime never starts in
- * a plain browser.
- */
-const services = () =>
-  import("../../bindings/github.com/brayanguerrero/apiwitness/desktop/services");
 
 /** Client backed by the generated Wails bindings. */
 export function createWailsClient(): ApiClient {
   return {
-    info: async () => (await services()).System.Info(),
+    ...createWindowClient(),
+    ...createScenarioClient(),
+    ...createRunClient(),
+    ...createSettingsClient(),
     chooseFolder: () => call(async () => (await services()).Projects.ChooseFolder()),
     listProjects: async () => {
       const { Projects } = await services();
-      return all<ProjectSummary>((cursor) =>
-        call(() => Projects.ListProjects({ cursor, limit: pageSize })),
-      );
+      return all<ProjectSummary>((cursor) => Projects.ListProjects({ cursor, limit: pageSize }));
     },
     getProject: (id) =>
-      call(async () => (await services()).Projects.GetProject({ project_id: id })),
+      call(async () =>
+        (await services()).Projects.GetProject({ project_id: id }),
+      ) as Promise<ProjectView>,
     analyze: async (path, { onProgress, signal }) => {
       const [{ Projects }, { AnalyzeProgress }, { Events }] = await Promise.all([
         services(),
@@ -61,7 +57,7 @@ export function createWailsClient(): ApiClient {
       const cancel = () => void running.cancel();
       signal.addEventListener("abort", cancel);
       try {
-        return await call(() => running);
+        return (await call(() => running)) as ProjectView;
       } catch (error) {
         // Wails rejects a cancelled call without the answer of the core.
         if (signal.aborted) throw new ApiError("cancelled", "the analysis was cancelled");
@@ -74,11 +70,17 @@ export function createWailsClient(): ApiClient {
     listOperations: async (id) => {
       const { Knowledge } = await services();
       return all<OperationSummary>((cursor) =>
-        call(() => Knowledge.ListOperations({ project_id: id, cursor, limit: pageSize })),
+        Knowledge.ListOperations({ project_id: id, cursor, limit: pageSize }),
       );
     },
     getOperation: (id, operation) =>
       call(async () => (await services()).Knowledge.GetOperation({ project_id: id, operation })),
+    listGaps: async (id) => {
+      const { Knowledge } = await services();
+      return all<GapView>((cursor) =>
+        Knowledge.ListGaps({ project_id: id, cursor, limit: pageSize }),
+      );
+    },
     getSource: (id, ref) =>
       call(async () => {
         const start = ref.start_line ?? 1;
@@ -88,7 +90,7 @@ export function createWailsClient(): ApiClient {
           start_line: Math.max(1, start - sourceContext),
           end_line: (ref.end_line ?? start) + sourceContext,
         });
-      }),
+      }) as Promise<SourceView>,
     openInEditor: (id, path, line) =>
       call(async () => (await services()).Knowledge.OpenInEditor({ project_id: id, path, line })),
     changes: (id, since) =>
