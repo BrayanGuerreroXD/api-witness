@@ -151,6 +151,7 @@ What it can and cannot say:
 A useful next comparison would take endpoints from large repositories that
 ApiWitness was not developed with, and a truth written by someone else.
 
-All answers were scored a second time with separate code, which agreed: the same
-claims were correct, and the few not in the truth fall under its undecided items
-or name the wrapper object itself.
+All answers were scored a second time with separate code. It also found the arms
+equal on every endpoint. Its totals differ by one in some places, because it
+counts a status once for each condition. Claims that are not in the truth fall
+under its undecided items or name the wrapper object itself.
