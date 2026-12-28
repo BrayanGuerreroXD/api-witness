@@ -86,7 +86,7 @@ func (s *Service) CompareContract(ctx context.Context, req app.ContractRequest) 
 	for _, d := range report.Different {
 		out.Different = append(out.Different, app.ContractDifference{
 			Code: app.NewFactView(d.Code), Contract: app.NewFactView(s.maskFact(d.Contract)),
-			Fields: d.Fields, Gaps: d.Gaps,
+			Fields: append([]string{}, d.Fields...), Gaps: d.Gaps,
 		})
 	}
 	return out, nil

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["path", "version", "operations", "imported", "only_in_code", "only_in_contract", "different", "matched"],
+  "additionalProperties": false,
+  "properties": {
+    "path": {"type": "string"},
+    "version": {"type": "string"},
+    "operations": {"type": "integer"},
+    "imported": {"type": "boolean"},
+    "matched": {"type": "integer"},
+    "notes": {"type": "array", "items": {"type": "object", "required": ["file", "message"]}},
+    "only_in_code": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+    "only_in_contract": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+    "different": {"type": "array", "items": {
+      "type": "object",
+      "required": ["code", "contract", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "code": {"$ref": "#/$defs/fact"},
+        "contract": {"$ref": "#/$defs/fact"},
+        "fields": {"type": "array", "items": {"type": "string"}},
+        "gaps": {"type": "array"}
+      }
+    }},
+    "gaps": {"type": "array"}
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["fact"],
+      "additionalProperties": false,
+      "properties": {"fact": {"$ref": "#/$defs/fact"}, "gaps": {"type": "array"}}
+    },
+    "fact": {"type": "object", "required": ["id", "kind", "value", "origin", "label", "evidence"]}
+  }
+}
