@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
+	"github.com/brayanguerrero/apiwitness/internal/config"
 	"github.com/brayanguerrero/apiwitness/internal/knowledge"
+	"github.com/brayanguerrero/apiwitness/internal/runner"
 	"github.com/brayanguerrero/apiwitness/internal/store"
 )
 
@@ -31,6 +33,9 @@ func (db *projectDB) analyzedAt(ctx context.Context) (time.Time, error) {
 	return time.Parse(time.RFC3339, at.String)
 }
 
+// lastRuns is how many runs the overview of a project shows.
+const lastRuns = 5
+
 // GetProject returns the overview of a project.
 func (s *Service) GetProject(ctx context.Context, req app.ProjectRequest) (app.ProjectView, error) {
 	var none app.ProjectView
@@ -42,7 +47,7 @@ func (s *Service) GetProject(ctx context.Context, req app.ProjectRequest) (app.P
 		return none, err
 	}
 	view := app.ProjectView{ProjectSummary: p.summary()}
-	var errs [6]error
+	var errs [7]error
 	view.Frameworks, errs[0] = db.Frameworks(ctx)
 	_, view.Operations, errs[1] = db.Facts(ctx, store.FactFilter{Kind: knowledge.KindOperation, Page: store.Page{Limit: 1}})
 	_, view.Facts, errs[2] = db.Facts(ctx, store.FactFilter{Page: store.Page{Limit: 1}})
@@ -50,6 +55,8 @@ func (s *Service) GetProject(ctx context.Context, req app.ProjectRequest) (app.P
 	gaps, view.Gaps, errs[3] = db.Gaps(ctx, store.GapFilter{})
 	view.StaleFacts, errs[4] = db.staleCount(ctx)
 	view.AnalyzedAt, errs[5] = db.analyzedAt(ctx)
+	history := runner.NewHistory(db.DB, config.History{})
+	view.LastRuns, errs[6] = runSummaries(ctx, history, "", lastRuns)
 	if err := errors.Join(errs[:]...); err != nil {
 		return none, wrap(err)
 	}

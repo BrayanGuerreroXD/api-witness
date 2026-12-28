@@ -142,17 +142,22 @@ func TestColourNeedsATerminalWithoutNoColor(t *testing.T) {
 	}
 }
 
-// An operation without gaps omits the list from its JSON.
+// An operation without gaps keeps both the count and an empty list.
 func TestAC_CL_2_ShowWithoutGaps(t *testing.T) {
 	f := newFake()
 	view, err := f.GetOperation(t.Context(), app.OperationRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	view.Gaps = nil
+	view.GapDetails = []app.GapView{}
 	data, err := json.Marshal(view)
 	if err != nil {
 		t.Fatal(err)
+	}
+	for _, want := range []string{`"gaps":1`, `"gap_details":[]`} {
+		if !bytes.Contains(data, []byte(want)) {
+			t.Errorf("missing %s in %s", want, data)
+		}
 	}
 	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
 	if err != nil {

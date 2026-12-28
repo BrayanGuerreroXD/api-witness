@@ -16,6 +16,7 @@ var (
 		regexp.MustCompile(`spring-boot-(?:dependencies|gradle-plugin):([0-9][\w.-]*)`),
 		regexp.MustCompile(`(?im)^\s*(?:ext\.|set\()?['"]?spring[-_.]?boot[-_.]?version['"]?\s*[=:,]\s*['"]?([0-9][\w.-]*)`),
 	}
+	gradleProject  = regexp.MustCompile(`(?m)^\s*(?:implementation|api|compile|runtimeOnly|compileOnly)\s*\(?\s*project\(\s*['":]+([\w:.-]+)`)
 	catalogVersion = regexp.MustCompile(`(?im)^\s*spring[-_.]?boot(?:[-_.]?version)?\s*=\s*"([0-9][\w.-]*)"`)
 )
 
@@ -25,6 +26,9 @@ func (m *module) readGradle(idx *reader.Index, file string) {
 		return
 	}
 	var web, flux bool
+	for _, match := range gradleProject.FindAllStringSubmatch(text, -1) {
+		m.dependencies = append(m.dependencies, strings.ReplaceAll(match[1], ":", "/"))
+	}
 	for i, line := range strings.Split(text, "\n") {
 		if strings.HasPrefix(strings.TrimSpace(line), "//") {
 			continue

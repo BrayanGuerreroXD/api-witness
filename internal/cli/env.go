@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -66,7 +68,7 @@ func (s *session) envRemoveCommand() *cobra.Command {
 }
 
 func printEnvironments(w io.Writer, environments []app.EnvironmentView) {
-	rows := [][]string{{"NAME", "ADDRESS", "AUTH", "SECRETS", "ALLOWS"}}
+	rows := [][]string{{"NAME", "ADDRESS", "AUTH", "SECRETS", "ALLOWS", "VARS"}}
 	for _, e := range environments {
 		var references, allows []string
 		for _, reference := range []string{e.Auth.Token, e.Auth.Password, e.Auth.Value} {
@@ -82,8 +84,12 @@ func printEnvironments(w io.Writer, environments []app.EnvironmentView) {
 				allows = append(allows, allowed.name)
 			}
 		}
+		var vars []string
+		for _, name := range slices.Sorted(maps.Keys(e.Vars)) {
+			vars = append(vars, name+"="+e.Vars[name])
+		}
 		rows = append(rows, []string{e.Name, e.BaseURL, e.Auth.Type,
-			strings.Join(references, " "), strings.Join(allows, " ")})
+			strings.Join(references, " "), strings.Join(allows, " "), strings.Join(vars, " ")})
 	}
 	table(w, rows)
 }

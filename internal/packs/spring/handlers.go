@@ -103,7 +103,7 @@ func (a *analysis) applies(h *handler, controller *class) bool {
 			}
 		}
 	}
-	return (!restricted || matched) && !a.otherService(h.class, controller)
+	return (!restricted || matched) && (a.scope.app != nil || !a.otherService(h.class, controller))
 }
 
 // otherService reports an advice of another module that serves requests of its

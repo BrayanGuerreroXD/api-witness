@@ -13,7 +13,7 @@ func TestDiscoverSkipsBuildOutputOnly(t *testing.T) {
 		"src/main/java/com/acme/out/pom.xml",
 		"src/main/java/com/acme/out/target/A.java",
 		"mod/src/test/java/dist/B.java",
-		"mod/src/main/kotlin/bin/C.kt",
+		"mod/src/main/kotlin/bin/C.java",
 		"module-a/build.gradle",
 		"web/package.json",
 		"kts/settings.gradle.kts",

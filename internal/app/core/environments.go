@@ -13,6 +13,7 @@ func environmentView(name string, e config.Environment) app.EnvironmentView {
 	return app.EnvironmentView{
 		Name: name, BaseURL: e.BaseURL, Auth: app.AuthView(e.Auth), AllowNonLoopback: e.AllowNonLoopback,
 		AllowUnattended: e.AllowUnattended, FollowRedirects: e.FollowRedirects,
+		Vars: maps.Clone(e.Vars),
 	}
 }
 
@@ -46,6 +47,7 @@ func (s *Service) SaveEnvironment(ctx context.Context, req app.SaveEnvironmentRe
 	environment := config.Environment{
 		BaseURL: view.BaseURL, Auth: config.Auth(view.Auth), AllowNonLoopback: view.AllowNonLoopback,
 		AllowUnattended: view.AllowUnattended, FollowRedirects: view.FollowRedirects,
+		Vars: maps.Clone(view.Vars),
 	}
 	// The message of Validate never repeats a configured value.
 	if err := environment.Validate(); err != nil {

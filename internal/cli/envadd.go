@@ -3,6 +3,8 @@ package cli
 import (
 	"context"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/brayanguerrero/apiwitness/internal/app"
@@ -12,6 +14,7 @@ import (
 func (s *session) envAddCommand() *cobra.Command {
 	var environment app.EnvironmentView
 	var setSecret bool
+	var vars []string
 	cmd := &cobra.Command{
 		Use:   "add <name> --url <address>",
 		Short: "Add or replace an environment",
@@ -21,7 +24,8 @@ func (s *session) envAddCommand() *cobra.Command {
 		Example: "  apiwitness env add local --url http://localhost:8080\n" +
 			"  apiwitness env add ci --url http://localhost:8080 --token env:API_TOKEN --allow-unattended\n" +
 			"  apiwitness env add staging --url https://staging.example.com --allow-non-loopback " +
-			"--token keyring:staging --set-secret",
+			"--token keyring:staging --set-secret\n" +
+			"  apiwitness env add local --url http://localhost:8080 --var tenant=acme --var key=env:API_KEY",
 		Args: cobra.ExactArgs(1),
 		RunE: s.body(func(ctx context.Context, args []string) error {
 			environment.Name = args[0]
@@ -33,6 +37,10 @@ func (s *session) envAddCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if environment.Vars, err = parseVars(vars); err != nil {
+				return err
+			}
+			keyrings = append(keyrings, varKeyrings(environment.Vars)...)
 			if environment.BaseURL == "" {
 				return invalid("--url is required", "apiwitness env add local --url http://localhost:8080")
 			}
@@ -82,12 +90,41 @@ func (s *session) envAddCommand() *cobra.Command {
 	flags.BoolVar(&environment.AllowNonLoopback, "allow-non-loopback", false, "allow addresses outside this machine")
 	flags.BoolVar(&environment.AllowUnattended, "allow-unattended", false, "allow run --yes")
 	flags.BoolVar(&environment.FollowRedirects, "follow-redirects", false, "follow redirects")
+	flags.StringArrayVar(&vars, "var", nil, "name=value for {{env.name}}; a value may be env:NAME or keyring:name (repeatable)")
 	flags.BoolVar(&setSecret, "set-secret", false, "read the secret and store it under the keyring reference")
 	// A flag error repeats what was typed, which may be a secret.
 	cmd.SetFlagErrorFunc(func(*cobra.Command, error) error {
 		return invalid("invalid flags for env add", "see apiwitness env add --help; secrets are never flag values")
 	})
 	return cmd
+}
+
+// parseVars reads name=value pairs. Its errors never repeat what was typed,
+// which may be a secret.
+func parseVars(pairs []string) (map[string]string, error) {
+	var out map[string]string
+	for _, pair := range pairs {
+		name, value, found := strings.Cut(pair, "=")
+		if _, twice := out[name]; !found || name == "" || twice {
+			return nil, invalid("--var takes name=value, once for each name", "for example --var tenant=acme")
+		}
+		if out == nil {
+			out = map[string]string{}
+		}
+		out[name] = value
+	}
+	return out, nil
+}
+
+// varKeyrings returns the keyring names the variables refer to.
+func varKeyrings(vars map[string]string) []string {
+	var out []string
+	for _, key := range slices.Sorted(maps.Keys(vars)) {
+		if name, ok := strings.CutPrefix(vars[key], "keyring:"); ok && name != "" {
+			out = append(out, name)
+		}
+	}
+	return out
 }
 
 func inferAuth(a app.AuthView) string {

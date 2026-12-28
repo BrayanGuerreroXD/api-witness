@@ -27,6 +27,9 @@ func (r *Runner) prepare(input Input) (*execution, error) {
 	if err := e.authenticate(); err != nil {
 		return nil, fmt.Errorf("environment %q: %w", input.EnvironmentName, err)
 	}
+	if err := maskVariables(e.redactor, input); err != nil {
+		return nil, fmt.Errorf("environment %q: vars: %w", input.EnvironmentName, err)
+	}
 	e.sender = sender{
 		policy: Policy{
 			AllowNonLoopback: input.Environment.AllowNonLoopback,

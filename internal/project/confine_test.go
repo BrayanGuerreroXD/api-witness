@@ -120,3 +120,23 @@ func TestNewRootThroughAJunction(t *testing.T) {
 		t.Fatal("a file was accepted as root")
 	}
 }
+
+func TestFolderReplacedByAJunctionIsRefused(t *testing.T) {
+	dir, outside := t.TempDir(), t.TempDir()
+	write(t, filepath.Join(dir, "src", "a.txt"), "in")
+	write(t, filepath.Join(outside, "a.txt"), "out")
+	root, err := NewRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Join(dir, "src")); err != nil {
+		t.Fatal(err)
+	}
+	linkDir(t, filepath.Join(dir, "src"), outside)
+	if f, err := root.Open("src/a.txt"); !errors.Is(err, ErrOutsideRoot) {
+		if err == nil {
+			_ = f.Close()
+		}
+		t.Fatalf("Open = %v, want %v", err, ErrOutsideRoot)
+	}
+}

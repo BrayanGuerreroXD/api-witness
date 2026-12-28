@@ -84,3 +84,13 @@ func TestAC_CL_3_RunStates(t *testing.T) {
 		}
 	}
 }
+
+func TestDoctorFailsWithItsChecks(t *testing.T) {
+	for _, args := range [][]string{{"doctor"}, {"doctor", "--json"}} {
+		f := newFake()
+		f.unhealthy = true
+		if got := f.do(t, invocation{args: args}); got.code != ExitFailed || got.stdout == "" {
+			t.Errorf("%v: %+v", args, got)
+		}
+	}
+}
