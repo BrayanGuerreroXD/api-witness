@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["requests", "total"],
+  "additionalProperties": false,
+  "properties": {
+    "requests": {"type": "array", "items": {
+      "type": "object",
+      "required": ["id", "state", "requested_by", "created_at", "expires_at", "plan"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string"},
+        "state": {"enum": ["pending", "running", "finished", "rejected", "expired"]},
+        "requested_by": {"type": "string"},
+        "created_at": {"type": "string"},
+        "expires_at": {"type": "string"},
+        "plan": {"type": "object", "required": ["scenario_id", "environment", "base_url", "requests"]}
+      }
+    }},
+    "total": {"type": "integer"}
+  }
+}

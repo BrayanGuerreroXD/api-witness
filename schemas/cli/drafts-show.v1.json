@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "name", "file", "draft", "approved", "scenario", "yaml", "hash", "report"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string"}, "name": {"type": "string"}, "file": {"type": "string"},
+    "created_by": {"type": "string"}, "draft": {"type": "boolean"}, "approved": {"type": "boolean"},
+    "problem": {"type": "string"},
+    "scenario": {"type": "object"},
+    "yaml": {"type": "string"},
+    "hash": {"type": "string"},
+    "report": {
+      "type": "object",
+      "required": ["valid"],
+      "additionalProperties": false,
+      "properties": {
+        "valid": {"type": "boolean"},
+        "issues": {"type": "array", "items": {"type": "object"}},
+        "labels": {"type": "array", "items": {"type": "object"}},
+        "comments_lost": {"type": "boolean"}
+      }
+    }
+  }
+}
