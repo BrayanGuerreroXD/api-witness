@@ -21,6 +21,7 @@ control is removed. `TestEveryThreatHasATestThatExists` checks this file.
 |---|---|
 | Deleting a project leaves nothing of it | `internal/security/delete_test.go: TestAC_SE_4_DeletingAProjectLeavesNothingOfIt` |
 | Deleted history leaves no copy | `internal/security/history_test.go: TestDeletedHistoryIsGoneFromTheFiles`, `internal/store/backups_test.go: TestAMigrationLeavesOneBackup` |
+| Uninstalling with data removes every file | `internal/security/uninstall_test.go: TestTheUninstallerKnowsEveryNameInTheCode`, `internal/security/uninstall_test.go: TestTheUninstallerDeletesWhatTheProductWrote` |
 | Hostile files cost bounded memory and time | `internal/security/hostile_test.go: TestHostileRepositoryIsAnalysedInBoundedTime`, `internal/security/hostile_test.go: TestHostileDocumentsAreRefused`, `internal/yamlguard/guard_test.go: TestCheck`, `internal/security/bomb_test.go: TestAliasBombsDoNotExpand` |
 | Hidden and reordering characters are shown | `internal/cli/output_test.go: TestEscapeSequencesAreNeutralised`, `desktop/frontend/src/security.test.tsx: Trojan Source` |
 | Only the runner uses the network | `cmd/apiwitness/network_test.go: TestAC_SE_2_OnlyTheRunnerImportsANetworkClient` |
