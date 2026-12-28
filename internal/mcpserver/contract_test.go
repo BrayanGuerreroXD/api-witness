@@ -43,3 +43,19 @@ func TestCompareContractReadsOnlyTheProject(t *testing.T) {
 		}
 	}
 }
+
+func TestCompareContractOffersABasePath(t *testing.T) {
+	f := newFixture(t)
+	write(t, filepath.Join(f.root, "openapi.yaml"), "openapi: 3.0.3\ninfo: {title: t, version: '1'}\n"+
+		"paths: {/users: {get: {responses: {}}, post: {responses: {}}}}\n")
+	session := connect(t, f.service, f.project)
+
+	_, text := call(t, session, "compare_contract", args{"path": "openapi.yaml"})
+	if !strings.Contains(text, `"base_path_hint":{"add":"/api","shared":2}`) {
+		t.Errorf("no hint: %s", text)
+	}
+	_, text = call(t, session, "compare_contract", args{"path": "openapi.yaml", "base_path": "/api"})
+	if !strings.Contains(text, "Operations: 2 in both") {
+		t.Errorf("with the base path: %s", text)
+	}
+}

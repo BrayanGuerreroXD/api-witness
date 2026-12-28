@@ -52,7 +52,7 @@ func TestAC_CL_6_NoToolReadsOutsideTheProject(t *testing.T) {
 		"request_run":         func(v string) args { return args{"scenario_id": v, "environment": v} },
 		"get_run":             func(v string) args { return args{"run_id": v} },
 		"export_postman":      func(v string) args { return args{"scenario_id": v, "environment": v} },
-		"compare_contract":    func(v string) args { return args{"path": v} },
+		"compare_contract":    func(v string) args { return args{"path": v, "base_path": v, "strip_base_path": v} },
 	}
 	for _, trick := range tricks {
 		for tool, probe := range probes {
